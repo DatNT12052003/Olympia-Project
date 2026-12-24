@@ -1,0 +1,698 @@
+/*
+ * Chuyển động của theme Ninja (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `theme-rock` và `theme-beat` (themes.css): lắc chậm và nhịp nhanh, hai đầu lắc là --a và --b.
+ * - Ninja, khói và khúc gỗ dùng chung chu kỳ --ninja-run: khói nổ đúng lúc ninja biến mất hoặc hiện ra, nên
+ *   đổi mốc trong ninja-dash thì phải đổi `at` của PUFFS và LOGS trong ninja.tsx.
+ * - Tay ném, phi tiêu và bia dùng chung chu kỳ --ninja-throw.
+ */
+.ninja-sky {
+  container-type: inline-size;
+  --ninja-run: 30s;
+  --ninja-throw: 4.4s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --ninja-h: max(10cqw, 128px);
+  --ninja-w: calc(var(--ninja-h) * 0.4);
+  --ninja-kite: 84px;
+  --ninja-drop: 36px;
+}
+
+.ninja-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .ninja-sky {
+    --ninja-run: 44s;
+    --ninja-h: max(10cqw, 160px);
+    --ninja-kite: 176px;
+    --ninja-drop: 110px;
+  }
+}
+
+.ninja-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 28%,
+    rgb(88 52 160 / 0.45) 55%,
+    rgb(176 78 170 / 0.62) 80%,
+    rgb(255 150 140 / 0.72) 95%
+  );
+}
+
+.ninja-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(74 50 132 / 0.5) 100%);
+}
+
+.ninja-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 22%,
+    rgb(214 200 246 / 0.7) 72%,
+    rgb(255 214 206 / 0.85) 100%
+  );
+}
+
+.ninja-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--ninja-h) * 10);
+  height: var(--ninja-h);
+  transform: translateX(-50%);
+}
+
+/* Tường thành cao 114 trên 240 đơn vị của cảnh, ô lặp rộng 240 đơn vị. */
+.ninja-wall {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(var(--ninja-h) * 114 / 240);
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: var(--ninja-h) 100%;
+}
+
+/* Nóc tường, nơi ninja chạy. */
+.ninja-lane {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--ninja-h) * 108 / 240);
+  height: 0;
+}
+
+.ninja-dash,
+.ninja-chase {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--ninja-w);
+}
+
+.ninja-dash {
+  transform: translate3d(24cqw, 0, 0);
+}
+
+.ninja-chase {
+  opacity: 0;
+}
+
+.ninja-puff {
+  position: absolute;
+  bottom: calc(var(--ninja-h) * -0.05);
+  width: calc(var(--ninja-h) * 0.5);
+  opacity: 0;
+}
+
+.ninja-log {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--ninja-h) * 0.17);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+.ninja-leg {
+  transform: rotate(-40deg);
+}
+
+.ninja-leg-back {
+  transform: rotate(44deg);
+}
+
+.ninja-kite {
+  position: absolute;
+  left: 0;
+  width: var(--ninja-kite);
+  transform: translate3d(calc(100cqw - var(--ninja-kite) - 24px), 0, 0);
+}
+
+.ninja-parachute {
+  opacity: 0;
+}
+
+.ninja-cranes {
+  position: absolute;
+  left: 0;
+  width: 120px;
+  transform: translate3d(12cqw, 0, 0);
+}
+
+.ninja-star {
+  opacity: 0;
+}
+
+.ninja-mini {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  width: 56px;
+  opacity: 0;
+}
+
+.ninja-eaves {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 11px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ninja-dash {
+    animation: ninja-dash var(--ninja-run) linear infinite;
+  }
+  .ninja-chase {
+    animation: ninja-chase var(--ninja-run) linear infinite;
+  }
+  .ninja-face {
+    animation: ninja-face var(--ninja-run) linear infinite;
+  }
+  .ninja-puff {
+    animation: ninja-puff var(--ninja-run) ease-out backwards infinite;
+  }
+  .ninja-log {
+    animation: ninja-log var(--ninja-run) linear backwards infinite;
+  }
+  .ninja-leg {
+    --t: 4s;
+    --a: rotate(-52deg);
+    --b: rotate(56deg);
+  }
+  .ninja-leg-back {
+    --t: 4s;
+    --a: rotate(56deg);
+    --b: rotate(-52deg);
+  }
+  .ninja-bounce {
+    --t: 2s;
+    --a: translateY(0);
+    --b: translateY(-4%);
+  }
+  .ninja-stream {
+    --t: 4s;
+    --a: skewY(-5deg) scaleX(0.96);
+    --b: skewY(7deg) scaleX(1.05);
+  }
+
+  .ninja-body {
+    --t: 15s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .ninja-balance {
+    --t: 11s;
+    --a: rotate(-6deg);
+    --b: rotate(5deg);
+  }
+  .ninja-head {
+    --t: 18s;
+    --a: rotate(-5deg);
+    --b: rotate(6deg);
+  }
+  .ninja-nod {
+    --t: 17s;
+    --a: rotate(-4deg);
+    --b: rotate(5deg);
+  }
+  .ninja-scarf {
+    --t: 8s;
+    --a: skewY(-7deg) scaleX(0.94);
+    --b: skewY(8deg) scaleX(1.05);
+  }
+  .ninja-wave {
+    --t: 6s;
+    --a: rotate(-22deg);
+    --b: rotate(16deg);
+  }
+  .ninja-blink {
+    animation: ninja-blink 4.6s linear infinite;
+  }
+
+  .ninja-throw {
+    animation: ninja-throw var(--ninja-throw) linear infinite;
+  }
+  .ninja-star {
+    animation: ninja-star var(--ninja-throw) linear infinite;
+  }
+  .ninja-spin {
+    animation: ninja-spin var(--ninja-throw) linear infinite;
+  }
+  .ninja-hit {
+    animation: ninja-hit var(--ninja-throw) linear infinite;
+  }
+
+  .ninja-levitate {
+    --t: 26s;
+    --a: translateY(1%);
+    --b: translateY(-9%);
+  }
+  .ninja-aura {
+    --t: 26s;
+    --a: scale(1);
+    --b: scale(0.76);
+  }
+  .ninja-tail {
+    --t: 11s;
+    --a: rotate(-8deg);
+    --b: rotate(16deg);
+  }
+  .ninja-munch {
+    --t: 6s;
+    --a: rotate(-3deg);
+    --b: rotate(5deg) translateY(1.5%);
+  }
+  .ninja-croak {
+    --t: 7s;
+    --a: scale(0.96);
+    --b: scale(1.14, 1.05);
+  }
+  .ninja-hop {
+    animation: ninja-hop 9s linear infinite;
+  }
+
+  .ninja-bamboo {
+    --t: 30s;
+    --a: rotate(-1.8deg);
+    --b: rotate(2.2deg);
+  }
+  .ninja-crown {
+    --t: 24s;
+    --a: rotate(-1.4deg);
+    --b: rotate(1.8deg) scale(1.015);
+  }
+  .ninja-glow {
+    animation: ninja-glow 7s ease-in-out infinite;
+  }
+  .ninja-cloud {
+    animation: ninja-cloud 52s ease-in-out infinite alternate;
+  }
+
+  .ninja-kite {
+    animation: ninja-fly 48s linear 3s backwards infinite;
+  }
+  .ninja-hover {
+    --t: 21s;
+    --a: rotate(-7deg) translateY(-2%);
+    --b: rotate(8deg) translateY(3%);
+    transform-origin: 50% 36%;
+  }
+  .ninja-cling {
+    --t: 13s;
+    --a: rotate(-4deg);
+    --b: rotate(5deg);
+  }
+  .ninja-kite-tail {
+    --t: 9s;
+    --a: rotate(-9deg) skewX(6deg);
+    --b: rotate(9deg) skewX(-6deg);
+  }
+  .ninja-parachute {
+    animation: ninja-parachute 48s linear 3s backwards infinite;
+  }
+  .ninja-parachute-swing {
+    --t: 15s;
+    --a: rotate(-10deg);
+    --b: rotate(10deg);
+    transform-origin: 50% 0;
+  }
+  .ninja-cranes {
+    animation: ninja-cranes 38s linear -5s infinite;
+  }
+  .ninja-flap {
+    --t: 7s;
+    --a: scaleY(1.05);
+    --b: scaleY(0.2) skewX(10deg);
+  }
+
+  .ninja-mini {
+    animation: ninja-mini 26s linear 4s backwards infinite;
+  }
+  .ninja-tails {
+    --t: 8s;
+    --a: rotate(-6deg);
+    --b: rotate(9deg);
+  }
+}
+
+/* Lượt đi biến mất ở 24% và hiện lại ở 62% bề ngang; lượt về biến mất ở 74%, hiện lại ở 34%. */
+@keyframes ninja-dash {
+  0% {
+    opacity: 1;
+    transform: translate3d(calc(-1.1 * var(--ninja-w)), 0, 0);
+  }
+  5.5% {
+    opacity: 1;
+    transform: translate3d(24cqw, 0, 0);
+  }
+  5.6% {
+    opacity: 0;
+    transform: translate3d(24cqw, 0, 0);
+  }
+  8.9% {
+    opacity: 0;
+    transform: translate3d(62cqw, 0, 0);
+  }
+  9% {
+    opacity: 1;
+    transform: translate3d(62cqw, 0, 0);
+  }
+  15.5%,
+  49.9% {
+    opacity: 1;
+    transform: translate3d(calc(100cqw + 0.1 * var(--ninja-w)), 0, 0);
+  }
+  54.5% {
+    opacity: 1;
+    transform: translate3d(74cqw, 0, 0);
+  }
+  54.6% {
+    opacity: 0;
+    transform: translate3d(74cqw, 0, 0);
+  }
+  57.9% {
+    opacity: 0;
+    transform: translate3d(34cqw, 0, 0);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(34cqw, 0, 0);
+  }
+  65%,
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(-1.1 * var(--ninja-w)), 0, 0);
+  }
+}
+
+/* Hai bạn đuổi theo sau: đi ở 24–42%, về ở 72–90%. */
+@keyframes ninja-chase {
+  0%,
+  24% {
+    opacity: 1;
+    transform: translate3d(calc(-2.6 * var(--ninja-w)), 0, 0);
+  }
+  42%,
+  72% {
+    opacity: 1;
+    transform: translate3d(calc(100cqw + 1.4 * var(--ninja-w)), 0, 0);
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(-2.6 * var(--ninja-w)), 0, 0);
+  }
+}
+
+@keyframes ninja-face {
+  0%,
+  46% {
+    transform: scaleX(1);
+  }
+  46.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Bom khói: nở bật ra rồi tan dần lên trên. */
+@keyframes ninja-puff {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  0.5% {
+    opacity: 1;
+    transform: scale(1.05) rotate(4deg);
+  }
+  1.6% {
+    opacity: 0.95;
+    transform: scale(1.16) rotate(-3deg);
+  }
+  3.6%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34%, 0) scale(1.5) rotate(8deg);
+  }
+}
+
+/* Khúc gỗ thế thân rơi ra từ đám khói, lảo đảo rồi biến mất. */
+@keyframes ninja-log {
+  0%,
+  0.4% {
+    opacity: 0;
+    transform: translate3d(0, -60%, 0) rotate(-20deg);
+  }
+  0.5% {
+    opacity: 1;
+  }
+  1.2% {
+    transform: translate3d(0, 0, 0) rotate(12deg);
+  }
+  1.8% {
+    transform: rotate(-10deg);
+  }
+  2.4% {
+    transform: rotate(6deg);
+  }
+  3%,
+  14% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+  15.5%,
+  100% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ninja-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Vung tay ra sau rồi phóng: phi tiêu rời tay ở 34%, trúng bia ở 44%. */
+@keyframes ninja-throw {
+  0%,
+  8% {
+    transform: rotate(0deg);
+  }
+  26%,
+  30% {
+    transform: rotate(-112deg);
+  }
+  35% {
+    transform: rotate(16deg);
+  }
+  52%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ninja-star {
+  0%,
+  33.9% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  34% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  44%,
+  82% {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes ninja-spin {
+  0%,
+  34% {
+    transform: rotate(0deg);
+  }
+  44%,
+  100% {
+    transform: rotate(1100deg);
+  }
+}
+
+@keyframes ninja-hit {
+  0%,
+  44%,
+  58%,
+  100% {
+    transform: rotate(0deg);
+  }
+  46% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+  54% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Ếch nhảy sang lá sen bên phải rồi nhảy về; 118% bề ngang của hình là khoảng cách hai lá. */
+@keyframes ninja-hop {
+  0%,
+  28% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  31% {
+    transform: translate3d(0, 0, 0) scale(1.12, 0.8);
+  }
+  36% {
+    transform: translate3d(59%, -70%, 0) scale(0.92, 1.12);
+  }
+  41% {
+    transform: translate3d(118%, 0, 0) scale(1.14, 0.78);
+  }
+  44%,
+  74% {
+    transform: translate3d(118%, 0, 0) scale(1);
+  }
+  77% {
+    transform: translate3d(118%, 0, 0) scale(1.12, 0.8);
+  }
+  82% {
+    transform: translate3d(59%, -70%, 0) scale(0.92, 1.12);
+  }
+  87% {
+    transform: translate3d(0, 0, 0) scale(1.14, 0.78);
+  }
+  90%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ninja-glow {
+  0%,
+  26%,
+  52%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  13%,
+  40%,
+  74% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes ninja-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes ninja-fly {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--ninja-kite)), 20px, 0);
+  }
+  12% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--ninja-kite)), -14px, 0);
+  }
+  22% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--ninja-kite)), 10px, 0);
+  }
+  32% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--ninja-kite)), -16px, 0);
+  }
+  44%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--ninja-kite)), 16px, 0);
+  }
+  62% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--ninja-kite)), -10px, 0);
+  }
+  72% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--ninja-kite)), 12px, 0);
+  }
+  82% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--ninja-kite)), -14px, 0);
+  }
+  94%,
+  100% {
+    transform: translate3d(calc(-1.1 * var(--ninja-kite)), 20px, 0);
+  }
+}
+
+@keyframes ninja-parachute {
+  0%,
+  21% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  23% {
+    opacity: 1;
+    transform: translate3d(0, 10px, 0) scale(1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(0, var(--ninja-drop), 0) scale(1);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--ninja-drop), 0) scale(1);
+  }
+}
+
+@keyframes ninja-cranes {
+  0% {
+    transform: translate3d(-130px, 30px, 0) rotate(-5deg);
+  }
+  20% {
+    transform: translate3d(24cqw, -30px, 0) rotate(4deg);
+  }
+  40% {
+    transform: translate3d(52cqw, 8px, 0) rotate(-6deg);
+  }
+  66%,
+  100% {
+    transform: translate3d(calc(100cqw + 20px), -50px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes ninja-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-60px, 0, 0);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  38.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

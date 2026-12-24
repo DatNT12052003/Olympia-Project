@@ -175,3 +175,29 @@
   --color-correct-900: #17603a;
   --color-wrong-900: #7a3210;
 }
+
+/* Ninja: tím đêm trăng và vàng ấm. Tím ngả xanh để không lẫn với đỏ mận của Tết. */
+[data-theme='ninja'] {
+  --color-canvas: #f9f6fe;
+
+  --color-brand-50: #f2edfc;
+  --color-brand-100: #e2d8f8;
+  --color-brand-600: #5f3dab;
+  --color-brand-700: #492d88;
+
+  --color-stage-active: #452f80;
+  --color-stage-selected: #523993;
+  --color-stage-200: #dcd0f5;
+  --color-stage-500: #8a68cf;
+  --color-stage-700: #6547a6;
+  --color-stage-750: #453079;
+  --color-stage-800: #311f60;
+  --color-stage-900: #1e1140;
+
+  --color-accent-400: #ffc857;
+  --color-accent-500: #f0ae30;
+  --color-accent-950: #42300a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
