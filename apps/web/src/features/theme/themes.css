@@ -58,3 +58,32 @@
   --color-correct-900: #166534;
   --color-wrong-900: #5a2412;
 }
+
+/*
+ * Tết Nguyên đán: đỏ mận và vàng. Nền sân khấu ngả tím để cam (sai) và đỏ (nguy hiểm) không lẫn vào;
+ * nền "sai" là nâu cam.
+ */
+[data-theme='tet'] {
+  --color-canvas: #fdf8f1;
+
+  --color-brand-50: #fdf0ee;
+  --color-brand-100: #fadfdb;
+  --color-brand-600: #a81f2d;
+  --color-brand-700: #861522;
+
+  --color-stage-active: #6c1c30;
+  --color-stage-selected: #7d263b;
+  --color-stage-200: #f4d3d0;
+  --color-stage-500: #b4506a;
+  --color-stage-700: #8b2f47;
+  --color-stage-750: #6d1d32;
+  --color-stage-800: #571425;
+  --color-stage-900: #3b0a16;
+
+  --color-accent-400: #ffce47;
+  --color-accent-500: #efb526;
+  --color-accent-950: #45290a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #7c3a06;
+}

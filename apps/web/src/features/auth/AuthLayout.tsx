@@ -97,7 +97,7 @@ export function AuthLayout({
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
       <aside className="relative isolate hidden flex-col justify-between gap-12 bg-stage-900 px-14 py-12 text-white lg:flex lg:flex-[1_1_520px]">
-        <ThemeBackdrop />
+        <ThemeBackdrop openSky />
         <PitchContent pitch={pitch} />
         <div>
           <JoinRoomLink pitch={pitch} onDark />

@@ -1,39 +1,10 @@
-import { type Box, Piece, PieceGroup, Place } from './rig';
+import { type ActorProps, type Box, Gradient, Piece, PieceGroup, Place } from './rig';
 
 /**
  * Hình vẽ của theme Giáng sinh, mỗi hình đứng trên gốc (0, 0). `Tree`, `Gift`, `Cabin` là hình tĩnh
  * đặt trong <svg>; các hình còn lại ghép từ nhiều mảnh và lấp đầy khung `*_BOX` của mình. Màu
  * chuyển (`url(#xm-…)`) khai báo một lần trong `ArtDefs`.
  */
-
-function Gradient({
-  id,
-  stops,
-  radial = false,
-  flat = false,
-}: {
-  id: string;
-  stops: readonly (readonly [offset: number, color: string, opacity?: number])[];
-  radial?: boolean;
-  /** Chuyển màu theo chiều ngang. */
-  flat?: boolean;
-}) {
-  const content = stops.map(([offset, color, opacity]) => (
-    <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />
-  ));
-  if (radial) {
-    return (
-      <radialGradient id={id} cx="0.36" cy="0.3" r="0.8">
-        {content}
-      </radialGradient>
-    );
-  }
-  return (
-    <linearGradient id={id} x1="0" y1="0" x2={flat ? 1 : 0} y2={flat ? 0 : 1}>
-      {content}
-    </linearGradient>
-  );
-}
 
 /**
  * Bảng màu chuyển dùng chung. Thẻ này không được nằm trong phần tử `display: none`, nếu không mọi
@@ -826,15 +797,6 @@ export function Sleigh() {
       </Place>
     </>
   );
-}
-
-interface ActorProps {
-  scene: Box;
-  x: number;
-  y: number;
-  s?: number;
-  delay?: number;
-  className?: string;
 }
 
 export function PlacedSnowman(props: ActorProps) {

@@ -13,7 +13,7 @@ import {
 } from './christmas-art';
 import { FallingLayer } from './FallingLayer';
 import { dots, svgImage } from './theme-images';
-import { type Box, Piece, Place } from './rig';
+import { type Box, Piece, Place, Slope } from './rig';
 import type { BackdropVariant } from './theme-types';
 
 /**
@@ -142,18 +142,6 @@ const SCENE_COLORS: Record<
     ground: ['#1f606b', '#103f47'],
   },
 };
-
-function Slope({ id, colors, d }: { id: string; colors: [string, string]; d: string }) {
-  return (
-    <>
-      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={colors[0]} />
-        <stop offset="1" stopColor={colors[1]} />
-      </linearGradient>
-      <path d={d} fill={`url(#${id})`} />
-    </>
-  );
-}
 
 /** Núi, rừng xa và đồi tuyết: phần đứng yên phía sau các nhân vật. */
 function Landscape({ tone }: { tone: SceneTone }) {

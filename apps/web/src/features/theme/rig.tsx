@@ -81,3 +81,56 @@ export function Place({
     </div>
   );
 }
+
+/** Vị trí của một nhân vật trong cảnh. */
+export interface ActorProps {
+  scene: Box;
+  x: number;
+  y: number;
+  s?: number;
+  delay?: number;
+  className?: string;
+}
+
+/** Màu chuyển khai báo trong `ArtDefs` của từng theme. */
+export function Gradient({
+  id,
+  stops,
+  radial = false,
+  flat = false,
+}: {
+  id: string;
+  stops: readonly (readonly [offset: number, color: string, opacity?: number])[];
+  radial?: boolean;
+  /** Chuyển màu theo chiều ngang. */
+  flat?: boolean;
+}) {
+  const content = stops.map(([offset, color, opacity]) => (
+    <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />
+  ));
+  if (radial) {
+    return (
+      <radialGradient id={id} cx="0.36" cy="0.3" r="0.8">
+        {content}
+      </radialGradient>
+    );
+  }
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2={flat ? 1 : 0} y2={flat ? 0 : 1}>
+      {content}
+    </linearGradient>
+  );
+}
+
+/** Dải đồi hoặc mặt đất chuyển màu từ trên xuống. */
+export function Slope({ id, colors, d }: { id: string; colors: [string, string]; d: string }) {
+  return (
+    <>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={colors[0]} />
+        <stop offset="1" stopColor={colors[1]} />
+      </linearGradient>
+      <path d={d} fill={`url(#${id})`} />
+    </>
+  );
+}

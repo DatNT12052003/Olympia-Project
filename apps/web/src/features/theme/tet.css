@@ -1,0 +1,795 @@
+/*
+ * Chuyển động của theme Tết (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `tet-rock`: lắc chậm 5 nhịp mỗi vòng; `tet-beat`: nhịp nhanh 10 lần mỗi vòng. Hai đầu lắc đặt bằng
+ *   --a và --b của từng hình.
+ * - Lân và lì xì dùng chung chu kỳ --tet-run: phong bao hiện đúng lúc lân dừng, nên đổi mốc dừng
+ *   trong tet-run thì phải đổi `at` của RUNNER_GIFTS trong tet.tsx.
+ */
+.tet-sky {
+  container-type: inline-size;
+  --tet-run: 40s;
+  --tet-lion: 112px;
+  --tet-dragon: 220px;
+  --tet-drop: 100px;
+  --tet-spark: 96px;
+}
+
+.tet-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .tet-sky {
+    --tet-run: 56s;
+    --tet-lion: 168px;
+    --tet-dragon: 330px;
+    --tet-drop: 150px;
+    --tet-spark: 170px;
+  }
+
+  .tet-sky .tet-firework {
+    opacity: 0.85;
+  }
+}
+
+.tet-night {
+  background: linear-gradient(
+    to bottom,
+    transparent 25%,
+    rgb(120 28 58 / 0.35) 60%,
+    rgb(214 88 62 / 0.62) 100%
+  );
+}
+
+.tet-night-still {
+  background: linear-gradient(to bottom, transparent 30%, rgb(120 34 60 / 0.45) 100%);
+}
+
+.tet-day {
+  background: linear-gradient(to bottom, transparent 35%, rgb(255 208 168 / 0.6) 100%);
+}
+
+/* Làng Tết: 10 × 1, luôn phủ hết bề ngang; hình trong làng đặt theo % nên không bao giờ lệch. */
+.tet-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 1280px);
+  aspect-ratio: 10 / 1;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 40rem) {
+  .tet-scene {
+    width: max(100%, 1600px);
+  }
+}
+
+.tet-lion {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: var(--tet-lion);
+  transform: translate3d(24cqw, 0, 0);
+}
+
+.tet-gift {
+  position: absolute;
+  bottom: 5px;
+  width: calc(var(--tet-lion) * 0.17);
+  transform-origin: 50% 100%;
+}
+
+.tet-dragon {
+  position: absolute;
+  left: 0;
+  width: var(--tet-dragon);
+  transform: translate3d(calc(100cqw - var(--tet-dragon) - 16px), 0, 0);
+}
+
+.tet-firework {
+  position: absolute;
+  width: calc(var(--tet-spark) * var(--tet-size));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Điện thoại: chữ phủ gần hết bề ngang nên pháo hoa phải mờ hơn. */
+  opacity: 0.35;
+}
+
+.tet-swallows {
+  position: absolute;
+  left: 0;
+  width: 90px;
+  transform: translate3d(12cqw, 0, 0);
+}
+
+.tet-parachute,
+.tet-steam {
+  opacity: 0;
+}
+
+.tet-lids {
+  opacity: 0;
+}
+
+.tet-mini-dragon {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 188px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tet-rock {
+    animation: tet-rock var(--t, 12s) ease-in-out infinite;
+  }
+  .tet-beat {
+    animation: tet-beat var(--t, 5s) ease-in-out infinite;
+  }
+
+  .tet-tree {
+    --a: rotate(-1.4deg);
+    --b: rotate(1.6deg);
+    animation: tet-rock 22s ease-in-out infinite;
+  }
+  .tet-bamboo {
+    --a: rotate(-2deg);
+    --b: rotate(2.4deg);
+    animation: tet-rock 26s ease-in-out infinite;
+  }
+  .tet-neu {
+    --a: rotate(-0.8deg);
+    --b: rotate(1deg);
+    animation: tet-rock 24s ease-in-out infinite;
+  }
+  .tet-charms {
+    --t: 14s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .tet-flag {
+    --t: 7s;
+    --a: skewY(-7deg) scaleX(0.94);
+    --b: skewY(8deg) scaleX(1.04);
+  }
+  .tet-banner {
+    --t: 15s;
+    --a: rotate(-4deg);
+    --b: rotate(4deg);
+  }
+
+  .tet-glow {
+    animation: tet-glow 9s ease-in-out infinite;
+  }
+  .tet-flame {
+    animation: tet-flame 4s ease-in-out infinite;
+  }
+  .tet-steam {
+    animation: tet-steam 5s ease-out infinite;
+  }
+
+  .tet-body {
+    --t: 13s;
+    --a: rotate(-3deg);
+    --b: rotate(3deg);
+  }
+  .tet-head {
+    --t: 19s;
+    --a: rotate(-7deg);
+    --b: rotate(7deg);
+  }
+  .tet-wave {
+    --t: 5s;
+    --a: rotate(-34deg);
+    --b: rotate(12deg);
+  }
+  .tet-fan {
+    --t: 6s;
+    --a: rotate(-12deg);
+    --b: rotate(16deg);
+  }
+  .tet-blink {
+    animation: tet-blink 4.4s linear infinite;
+  }
+  .tet-stick {
+    --t: 6s;
+    --a: rotate(0deg);
+    --b: rotate(-34deg);
+  }
+  .tet-stick-left {
+    --b: rotate(34deg);
+    animation-delay: -0.3s;
+  }
+
+  .tet-lion {
+    animation: tet-run var(--tet-run) linear infinite;
+  }
+  .tet-lion-face {
+    animation: tet-turn var(--tet-run) linear infinite;
+  }
+  .tet-lion-look {
+    animation: tet-look var(--tet-run) ease-in-out infinite;
+  }
+  .tet-lion-body {
+    --t: 6s;
+    --a: translateY(0) rotate(-1.5deg);
+    --b: translateY(-3.5%) rotate(1.5deg);
+  }
+  .tet-nod {
+    --t: 9s;
+    --a: rotate(-7deg);
+    --b: rotate(8deg) translateY(2%);
+  }
+  .tet-jaw {
+    --t: 9s;
+    --a: rotate(-13deg);
+    --b: rotate(7deg);
+  }
+  .tet-ear {
+    --t: 5s;
+    --a: rotate(-16deg);
+    --b: rotate(14deg);
+  }
+  .tet-pom {
+    --t: 5s;
+    --a: rotate(-5deg);
+    --b: rotate(5deg);
+  }
+  .tet-step {
+    --t: 6s;
+    --a: rotate(-30deg);
+    --b: rotate(30deg);
+  }
+  .tet-step-back {
+    animation-delay: -0.3s;
+  }
+  .tet-tail {
+    --t: 4s;
+    --a: rotate(-16deg);
+    --b: rotate(14deg);
+  }
+  .tet-lids {
+    animation: tet-lids 5.2s linear infinite;
+  }
+  .tet-gift {
+    animation: tet-gift var(--tet-run) linear backwards infinite;
+  }
+
+  .tet-dragon {
+    animation: tet-fly 44s linear 3s backwards infinite;
+  }
+  .tet-dragon-face {
+    animation: tet-turn 44s linear 3s backwards infinite;
+  }
+  /* Thân rồng uốn sóng: từng lát thân lệch nhau một bước, xem WavyDragon trong tet-figures.tsx. */
+  .tet-wave {
+    animation: tet-wave 2.4s linear infinite;
+  }
+  .tet-wave-head {
+    animation: tet-wave-head 2.4s linear infinite;
+  }
+  .tet-chase {
+    --t: 8s;
+    --a: translateY(-5%);
+    --b: translateY(6%);
+  }
+  .tet-mane {
+    --t: 6s;
+    --a: rotate(-5deg);
+    --b: rotate(6deg) scaleX(1.06);
+  }
+  .tet-whisker {
+    --t: 7s;
+    --a: rotate(-14deg);
+    --b: rotate(14deg);
+  }
+  .tet-parachute {
+    animation: tet-parachute 44s linear 3s backwards infinite;
+  }
+  .tet-parachute-swing {
+    --a: rotate(-11deg);
+    --b: rotate(11deg);
+    transform-origin: 50% 0;
+    animation: tet-rock 15s ease-in-out infinite;
+  }
+  /* Rồng ở header nhỏ nên chỉ uốn thân, bờm râu miệng đứng yên cho nhẹ. */
+  .tet-mini-dragon .tet-wave-head * {
+    animation: none;
+  }
+  .tet-mini-dragon {
+    animation: tet-mini 38s linear 6s backwards infinite;
+  }
+  .tet-swallows {
+    animation: tet-swallows 34s linear -4s infinite;
+  }
+  .tet-flap {
+    --t: 4s;
+    --a: scaleY(1);
+    --b: scaleY(-0.55);
+  }
+
+  .tet-burst {
+    animation: tet-burst 12s cubic-bezier(0.1, 0.7, 0.3, 1) infinite;
+  }
+  .tet-burst-inner {
+    animation-name: tet-burst-inner;
+  }
+  .tet-cloud {
+    animation: tet-cloud 48s ease-in-out infinite alternate;
+  }
+  .tet-sky-lantern {
+    animation: tet-sky-lantern 40s linear infinite;
+  }
+}
+
+@keyframes tet-rock {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: var(--a);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: var(--b);
+  }
+}
+
+@keyframes tet-beat {
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: var(--a);
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: var(--b);
+  }
+}
+
+@keyframes tet-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes tet-lids {
+  0%,
+  90%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  91%,
+  96% {
+    opacity: 1;
+  }
+}
+
+@keyframes tet-glow {
+  0%,
+  22%,
+  47%,
+  71%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  11%,
+  34%,
+  58%,
+  86% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes tet-flame {
+  0%,
+  26%,
+  50%,
+  78%,
+  100% {
+    transform: scale(1, 0.9) skewX(4deg);
+  }
+  13%,
+  64% {
+    transform: scale(0.92, 1.22) skewX(-5deg);
+  }
+  38%,
+  90% {
+    transform: scale(1.06, 1.06) skewX(6deg);
+  }
+}
+
+@keyframes tet-steam {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -44px) scale(1.8);
+  }
+}
+
+/* Lượt đi dừng ở 24% và 56% bề ngang, lượt về dừng ở 70% và 32%. */
+@keyframes tet-run {
+  0% {
+    transform: translate3d(calc(-1.2 * var(--tet-lion)), 0, 0);
+  }
+  10%,
+  15% {
+    transform: translate3d(24cqw, 0, 0);
+  }
+  25%,
+  30% {
+    transform: translate3d(56cqw, 0, 0);
+  }
+  41%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.2 * var(--tet-lion)), 0, 0);
+  }
+  60%,
+  65% {
+    transform: translate3d(70cqw, 0, 0);
+  }
+  76%,
+  81% {
+    transform: translate3d(32cqw, 0, 0);
+  }
+  92%,
+  100% {
+    transform: translate3d(calc(-1.2 * var(--tet-lion)), 0, 0);
+  }
+}
+
+@keyframes tet-turn {
+  0%,
+  45% {
+    transform: scaleX(1);
+  }
+  45.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Lúc dừng, lân ngẩng đầu rồi cúi chào. */
+@keyframes tet-look {
+  0%,
+  10%,
+  15%,
+  25%,
+  30%,
+  60%,
+  65%,
+  76%,
+  81%,
+  100% {
+    transform: rotate(0deg);
+  }
+  11%,
+  26%,
+  61%,
+  77% {
+    transform: rotate(-20deg) translateY(-4%);
+  }
+  13%,
+  28%,
+  63%,
+  79% {
+    transform: rotate(14deg) translateY(3%);
+  }
+}
+
+/* Lì xì bay ra từ miệng lân, nảy trên đất, nằm một lúc rồi có người nhận. */
+@keyframes tet-gift {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--tet-from), -58px, 0) scale(0.4);
+  }
+  0.4% {
+    opacity: 1;
+  }
+  1% {
+    transform: translate3d(calc(var(--tet-from) * 0.45), -78px, 0) rotate(24deg) scale(0.9);
+  }
+  2.2% {
+    transform: translate3d(0, 0, 0) scale(1.18, 0.78);
+  }
+  2.9% {
+    transform: translate3d(0, -9px, 0) scale(0.95, 1.06);
+  }
+  3.6%,
+  20% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20.8% {
+    opacity: 1;
+    transform: translate3d(0, -12px, 0) scale(1.15);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(0.2);
+  }
+}
+
+@keyframes tet-fly {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--tet-dragon)), 30px, 0) rotate(-6deg);
+  }
+  10% {
+    transform: translate3d(calc(25cqw - 0.75 * var(--tet-dragon)), -8px, 0) rotate(3deg);
+  }
+  20% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--tet-dragon)), 4px, 0) rotate(-3deg);
+  }
+  30% {
+    transform: translate3d(calc(75cqw - 0.2 * var(--tet-dragon)), -12px, 0) rotate(3deg);
+  }
+  40%,
+  49.9% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--tet-dragon)), 14px, 0) rotate(5deg);
+  }
+  50% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--tet-dragon)), 34px, 0) rotate(6deg);
+  }
+  60% {
+    transform: translate3d(calc(75cqw - 0.2 * var(--tet-dragon)), -6px, 0) rotate(-3deg);
+  }
+  70% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--tet-dragon)), 8px, 0) rotate(3deg);
+  }
+  80% {
+    transform: translate3d(calc(25cqw - 0.75 * var(--tet-dragon)), -10px, 0) rotate(-3deg);
+  }
+  90%,
+  100% {
+    transform: translate3d(calc(-1.05 * var(--tet-dragon)), 20px, 0) rotate(-5deg);
+  }
+}
+
+/* Một bước sóng chia 12 nấc theo hình sin: cao thấp và độ dốc luôn đi cùng nhau. */
+@keyframes tet-wave {
+  0% {
+    transform: translateY(0%) skewY(25.87deg);
+  }
+  8.333% {
+    transform: translateY(4.9%) skewY(22.78deg);
+  }
+  16.667% {
+    transform: translateY(8.49%) skewY(13.63deg);
+  }
+  25% {
+    transform: translateY(9.8%) skewY(0deg);
+  }
+  33.333% {
+    transform: translateY(8.49%) skewY(-13.63deg);
+  }
+  41.667% {
+    transform: translateY(4.9%) skewY(-22.78deg);
+  }
+  50% {
+    transform: translateY(0%) skewY(-25.87deg);
+  }
+  58.333% {
+    transform: translateY(-4.9%) skewY(-22.78deg);
+  }
+  66.667% {
+    transform: translateY(-8.49%) skewY(-13.63deg);
+  }
+  75% {
+    transform: translateY(-9.8%) skewY(0deg);
+  }
+  83.333% {
+    transform: translateY(-8.49%) skewY(13.63deg);
+  }
+  91.667% {
+    transform: translateY(-4.9%) skewY(22.78deg);
+  }
+  100% {
+    transform: translateY(0%) skewY(25.87deg);
+  }
+}
+
+@keyframes tet-wave-head {
+  0% {
+    transform: translateY(0%) rotate(12.94deg);
+  }
+  8.333% {
+    transform: translateY(4.9%) rotate(11.39deg);
+  }
+  16.667% {
+    transform: translateY(8.49%) rotate(6.82deg);
+  }
+  25% {
+    transform: translateY(9.8%) rotate(0deg);
+  }
+  33.333% {
+    transform: translateY(8.49%) rotate(-6.82deg);
+  }
+  41.667% {
+    transform: translateY(4.9%) rotate(-11.39deg);
+  }
+  50% {
+    transform: translateY(0%) rotate(-12.94deg);
+  }
+  58.333% {
+    transform: translateY(-4.9%) rotate(-11.39deg);
+  }
+  66.667% {
+    transform: translateY(-8.49%) rotate(-6.82deg);
+  }
+  75% {
+    transform: translateY(-9.8%) rotate(0deg);
+  }
+  83.333% {
+    transform: translateY(-8.49%) rotate(6.82deg);
+  }
+  91.667% {
+    transform: translateY(-4.9%) rotate(11.39deg);
+  }
+  100% {
+    transform: translateY(0%) rotate(12.94deg);
+  }
+}
+
+@keyframes tet-parachute {
+  0%,
+  19% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  21% {
+    opacity: 1;
+    transform: translate3d(0, 10px, 0) scale(1);
+  }
+  36% {
+    opacity: 1;
+    transform: translate3d(0, var(--tet-drop), 0) scale(1);
+  }
+  38%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--tet-drop), 0) scale(1);
+  }
+}
+
+@keyframes tet-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-192px, 0, 0);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  42.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}
+
+@keyframes tet-swallows {
+  0% {
+    transform: translate3d(-100px, 30px, 0) rotate(-6deg);
+  }
+  20% {
+    transform: translate3d(24cqw, -34px, 0) rotate(5deg);
+  }
+  38% {
+    transform: translate3d(52cqw, 6px, 0) rotate(-8deg);
+  }
+  60%,
+  100% {
+    transform: translate3d(calc(100cqw + 20px), -60px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes tet-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  1% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08) translateY(5%);
+  }
+}
+
+/* Vòng trong nở chậm hơn rồi mới tắt. */
+@keyframes tet-burst-inner {
+  0%,
+  1.5% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  3% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06) rotate(10deg) translateY(6%);
+  }
+}
+
+@keyframes tet-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes tet-sky-lantern {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(0.8);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(22px, -9vh, 0) scale(0.9);
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, -20vh, 0) scale(0.75);
+  }
+}

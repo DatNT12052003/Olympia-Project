@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// Font tải từ Google: không để mạng chậm làm trang quá giờ.
+test.beforeEach(({ page }) => page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()));
+
 // E2E ở P0 chỉ kiểm tra frontend; API được giả lập qua page.route.
 // Từ P1 sẽ chạy cùng backend thật.
 
@@ -58,40 +61,42 @@ test('header nằm đúng một chỗ ở mọi trang của khách (DL-060)', as
   }
 });
 
-test('theme Giáng sinh: đổi màu, không tràn ngang, không chặn thao tác (DL-061)', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.route('**/api/**', (route) => route.fulfill({ json: { items: [] } }));
-  await page.route('**/api/settings/public', (route) =>
-    route.fulfill({
-      json: {
-        reactions: ['👍'],
-        mediaMaxBytes: { image: 1, video: 1, audio: 1 },
-        theme: 'christmas',
-      },
-    }),
-  );
+for (const theme of ['christmas', 'tet'])
+  test(`theme ${theme}: đổi màu, không tràn ngang, không chặn thao tác (DL-061)`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/api/**', (route) => route.fulfill({ json: { items: [] } }));
+    await page.route('**/api/settings/public', (route) =>
+      route.fulfill({
+        json: {
+          reactions: ['👍'],
+          mediaMaxBytes: { image: 1, video: 1, audio: 1 },
+          theme,
+        },
+      }),
+    );
 
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
-  await page.getByRole('link', { name: 'Vào phòng bằng mã' }).click();
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.getByRole('link', { name: 'Vào phòng bằng mã' }).click();
 
-  const backdrop = page.getByTestId('theme-backdrop');
-  await expect(backdrop).toBeVisible();
-  const code = page.getByRole('textbox', { name: 'Mã phòng' });
-  await code.fill('ABC234');
-  await expect(code).toHaveValue('ABC234');
-  await page.getByRole('link', { name: 'Đăng nhập', exact: true }).last().click();
-  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
+    const backdrop = page.getByTestId('theme-backdrop');
+    await expect(backdrop).toBeVisible();
+    const code = page.getByRole('textbox', { name: 'Mã phòng' });
+    // Chưa đủ 6 ký tự nên trang chưa tra mã, các nút đứng yên khi bấm.
+    await code.fill('ABC23');
+    await expect(code).toHaveValue('ABC23');
+    await page.getByRole('link', { name: 'Đăng nhập', exact: true }).last().click();
+    await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
 
-  await page.goto('/vao-phong');
-  await expect(backdrop).toBeVisible();
-  const { overflow, moving } = await page.evaluate(() => ({
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    moving: document.getAnimations().length,
-  }));
-  expect(overflow).toBeLessThanOrEqual(0);
-  // Người bật "giảm chuyển động" thấy trang trí đứng yên.
-  expect(moving).toBe(0);
-});
+    await page.goto('/vao-phong');
+    await expect(backdrop).toBeVisible();
+    const { overflow, moving } = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      moving: document.getAnimations().length,
+    }));
+    expect(overflow).toBeLessThanOrEqual(0);
+    // Người bật "giảm chuyển động" thấy trang trí đứng yên.
+    expect(moving).toBe(0);
+  });

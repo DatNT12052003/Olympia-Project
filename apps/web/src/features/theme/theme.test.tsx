@@ -1,4 +1,4 @@
-import type { SystemSettings } from '@olympia/shared';
+import type { SystemSettings, UiTheme } from '@olympia/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -46,19 +46,22 @@ afterEach(() => {
 });
 
 describe('Theme giao diện (DL-061)', () => {
-  it('khách thấy theme của hệ thống; lần tải sau dùng ngay theme đã nhớ', async () => {
-    mockApi({ 'GET /settings/public': () => publicSettings('christmas') });
-    renderApp('/vao-phong');
-    await waitFor(() => expect(activeTheme()).toBe('christmas'));
-    // Trang trí không được lọt vào trình đọc màn hình hay chặn thao tác.
-    const backdrop = await screen.findByTestId('theme-backdrop');
-    expect(backdrop).toHaveAttribute('aria-hidden', 'true');
-    expect(backdrop).toHaveClass('pointer-events-none');
+  it.each(['christmas', 'tet'])(
+    'khách thấy theme %s; lần tải sau dùng ngay theme đã nhớ',
+    async (theme) => {
+      mockApi({ 'GET /settings/public': () => publicSettings(theme) });
+      renderApp('/vao-phong');
+      await waitFor(() => expect(activeTheme()).toBe(theme));
+      // Trang trí không được lọt vào trình đọc màn hình hay chặn thao tác.
+      const backdrop = await screen.findByTestId('theme-backdrop');
+      expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+      expect(backdrop).toHaveClass('pointer-events-none');
 
-    document.documentElement.dataset.theme = 'default';
-    initTheme();
-    expect(activeTheme()).toBe('christmas');
-  });
+      document.documentElement.dataset.theme = 'default';
+      initTheme();
+      expect(activeTheme()).toBe(theme);
+    },
+  );
 
   it.each([
     ['API cũ chưa có theme', () => publicSettings()],
@@ -143,7 +146,7 @@ describe('Theme giao diện (DL-061)', () => {
 });
 
 describe('Hiệu ứng ăn mừng theo theme', () => {
-  const show = (theme: 'default' | 'christmas', result: 'correct' | 'wrong') => {
+  const show = (theme: UiTheme, result: 'correct' | 'wrong') => {
     mockApi({ 'GET /settings/public': () => publicSettings(theme) });
     previewTheme(theme);
     const { container } = render(
@@ -157,6 +160,8 @@ describe('Hiệu ứng ăn mừng theo theme', () => {
   it('trả lời đúng thì có quà rơi, trả lời sai thì không', () => {
     expect(show('christmas', 'correct')).toContain('🎁');
     expect(show('christmas', 'wrong')).toBe('');
+    expect(show('tet', 'correct')).toContain('🧧');
+    expect(show('tet', 'wrong')).toBe('');
   });
 
   it('theme mặc định giữ nguyên: chỉ viền sáng và pháo giấy màu', () => {
@@ -217,6 +222,8 @@ describe('Màu của theme đủ tương phản', () => {
       [white, 'correct-900'],
       ['#86efac', 'correct-900'],
       [white, 'wrong-900'],
+      ['#fdba74', 'stage-800'],
+      ['#fca5a5', 'stage-800'],
     ] as const;
     const weak = pairs
       .map(([fg, bg]) => [`${fg} / ${bg}`, contrast(color(fg), color(bg))] as const)

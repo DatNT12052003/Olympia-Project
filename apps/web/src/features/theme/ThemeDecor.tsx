@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Outlet } from 'react-router';
-import type { BackdropVariant } from './theme-types';
+import type { BackdropProps } from './theme-types';
 import { THEMES } from './themes';
 import { useApplyTheme, useTheme } from './use-theme';
 
@@ -17,11 +17,9 @@ export function ThemeRoot() {
  */
 export const ThemeBackdrop = memo(function ThemeBackdrop({
   variant = 'full',
+  openSky,
   fixed = false,
-}: {
-  variant?: BackdropVariant;
-  fixed?: boolean;
-}) {
+}: Partial<BackdropProps> & { fixed?: boolean }) {
   const Backdrop = THEMES[useTheme()].decor?.Backdrop;
   if (!Backdrop) return null;
   return (
@@ -32,7 +30,7 @@ export const ThemeBackdrop = memo(function ThemeBackdrop({
         fixed ? 'fixed' : 'absolute'
       }`}
     >
-      <Backdrop variant={variant} />
+      <Backdrop variant={variant} openSky={openSky} />
     </div>
   );
 });

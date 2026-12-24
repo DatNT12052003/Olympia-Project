@@ -1,5 +1,5 @@
 import type { UiTheme } from '@olympia/shared';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Badge } from '../../components/Card';
@@ -8,8 +8,11 @@ import { useUpdateSystemSettings } from '../admin/admin-api';
 import { THEME_LIST, THEMES, type ThemeDefinition } from './themes';
 import { previewTheme } from './use-theme';
 
-/** Hình thu nhỏ của màn thi trong theme. */
-function ThemeSample({ theme }: { theme: ThemeDefinition }) {
+/**
+ * Hình thu nhỏ của màn thi trong theme. Đứng yên và `memo` vì trang vẽ cùng lúc cảnh của mọi theme;
+ * bấm chọn thì cả trang chạy thử theme đó.
+ */
+const ThemeSample = memo(function ThemeSample({ theme }: { theme: ThemeDefinition }) {
   const { stage, panel, accent, brand } = theme.colors;
   const Backdrop = theme.decor?.Backdrop;
   return (
@@ -19,8 +22,8 @@ function ThemeSample({ theme }: { theme: ThemeDefinition }) {
       style={{ background: stage }}
     >
       {Backdrop && (
-        <span className="absolute inset-0 -z-10 block [&_svg]:h-20">
-          <Backdrop variant="full" />
+        <span className="absolute inset-0 -z-10 block [&_*]:animate-none! [&_svg]:h-20">
+          <Backdrop variant="full" openSky />
         </span>
       )}
       <span className="text-sm font-extrabold text-white">
@@ -36,7 +39,7 @@ function ThemeSample({ theme }: { theme: ThemeDefinition }) {
       </span>
     </span>
   );
-}
+});
 
 /** Chọn theme cho toàn hệ thống (DL-061): bấm để xem thử trên máy mình, bấm Áp dụng để lưu. */
 export function ThemePicker({ current }: { current: UiTheme }) {

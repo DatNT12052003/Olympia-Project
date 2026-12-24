@@ -1,5 +1,6 @@
 import { UI_THEMES, type UiTheme } from '@olympia/shared';
 import * as christmas from './christmas';
+import * as tet from './tet';
 import type { ThemeDecor } from './theme-types';
 
 export interface ThemeDefinition {
@@ -22,6 +23,12 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
     description: 'Xanh thông, tuyết rơi, ông già Noel phát quà, xe tuần lộc và làng tuyết.',
     colors: { stage: '#07261f', panel: '#0f3a30', accent: '#fbcb4a', brand: '#13694a' },
     decor: { ...christmas, hasScene: true, confetti: ['🎁', '❄️', '⭐', '🎄', '🔔'] },
+  },
+  tet: {
+    label: 'Tết Nguyên đán',
+    description: 'Đỏ mận và vàng, hoa đào hoa mai rơi, múa lân phát lì xì, rồng bay và pháo hoa.',
+    colors: { stage: '#3b0a16', panel: '#571425', accent: '#ffce47', brand: '#a81f2d' },
+    decor: { ...tet, hasScene: true, confetti: ['🧧', '🌸', '🏮', '🌼', '🍊'] },
   },
 };
 
