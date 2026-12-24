@@ -1,4 +1,5 @@
 import {
+  type CreateSetQuestionRequest,
   createUploadResponseSchema,
   type ImportQuestionsRequest,
   importQuestionsResponseSchema,
@@ -33,6 +34,7 @@ const setChangeEnvelope = z.object({ added: z.number().int(), set: questionSetDe
 
 export const qbKeys = {
   all: ['question-bank'] as const,
+  questionLists: ['question-bank', 'questions'] as const,
   questions: (query: QuestionListQuery) => ['question-bank', 'questions', query] as const,
   question: (id: string) => ['question-bank', 'question', id] as const,
   facets: ['question-bank', 'facets'] as const,
@@ -211,6 +213,10 @@ export const setApi = {
       { questionIds, round },
       { schema: setChangeEnvelope, auth: true },
     ),
+  /** Soạn câu mới ngay trong bộ đề (DL-059). */
+  createQuestion: async (id: string, input: CreateSetQuestionRequest) =>
+    (await apiPost(`/question-sets/${id}/questions`, input, { schema: setEnvelope, auth: true }))
+      .set,
   random: (id: string, input: RandomFillRequest) =>
     apiPost(`/question-sets/${id}/random`, input, { schema: setChangeEnvelope, auth: true }),
   publish: async (id: string) =>

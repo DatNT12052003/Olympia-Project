@@ -1,5 +1,6 @@
 import {
   appendSetItemsRequestSchema,
+  createSetQuestionRequestSchema,
   importQuestionsRequestSchema,
   publicSetListQuerySchema,
   questionIdsRequestSchema,
@@ -110,6 +111,13 @@ export function createQuestionSetsRouter(sets: QuestionSetsService): Router {
     const { id } = idParams.parse(req.params);
     const input = appendSetItemsRequestSchema.parse(req.body);
     res.json(await sets.appendItems(userPrincipal(req), id, input));
+  });
+
+  /** Soạn câu mới ngay trong bộ đề (DL-059). */
+  router.post('/:id/questions', async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    const input = createSetQuestionRequestSchema.parse(req.body);
+    res.status(201).json({ set: await sets.createQuestion(userPrincipal(req), id, input) });
   });
 
   router.post('/:id/random', async (req, res) => {

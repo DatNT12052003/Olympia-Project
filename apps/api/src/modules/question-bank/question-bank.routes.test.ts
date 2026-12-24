@@ -352,6 +352,47 @@ describe('Bộ đề (5.3)', () => {
   });
 });
 
+describe('Soạn câu ngay trong bộ đề (DL-059)', () => {
+  it('lưu câu vào ngân hàng và xếp vào cuối vòng đang soạn', async () => {
+    const { api } = await host();
+    const created = await api.post('/api/question-sets', { name: 'Đố vui lớp 4' });
+    const { id } = questionSetDetailSchema.parse(created.body.set);
+    const add = (content: string, round: string | null) =>
+      api.post(`/api/question-sets/${id}/questions`, {
+        question: { ...mcq, content, rounds: ['warmup'] },
+        round,
+      });
+
+    expect((await add('Câu 1', 'finish')).status).toBe(201);
+    await add('Câu 2', 'warmup');
+    const last = await add('Câu 3', null);
+
+    const set = questionSetDetailSchema.parse(last.body.set);
+    expect(set.items.map((i) => [i.question.content, i.round, i.question.rounds])).toEqual([
+      ['Câu 1', 'finish', ['warmup', 'finish']],
+      ['Câu 2', 'warmup', ['warmup']],
+      ['Câu 3', null, ['warmup']],
+    ]);
+    const bank = questionListSchema.parse((await api.get('/api/questions')).body);
+    expect(bank.total).toBe(3);
+  });
+
+  it('không lưu câu nào khi dữ liệu sai hoặc bộ đề của người khác', async () => {
+    const owner = await host();
+    const other = await host();
+    const created = await owner.api.post('/api/question-sets', { name: 'Bộ của tôi' });
+    const { id } = questionSetDetailSchema.parse(created.body.set);
+    const path = `/api/question-sets/${id}/questions`;
+
+    const invalid = { ...mcq, content: ' ' };
+    expect((await owner.api.post(path, { question: invalid, round: 'warmup' })).status).toBe(400);
+    expect((await other.api.post(path, { question: mcq, round: 'warmup' })).status).toBe(404);
+    for (const { api } of [owner, other]) {
+      expect(questionListSchema.parse((await api.get('/api/questions')).body).total).toBe(0);
+    }
+  });
+});
+
 describe('Chia sẻ public và kiểm duyệt (5.4)', () => {
   it('luồng đầy đủ: chờ duyệt → từ chối → gửi lại → duyệt → sao chép → phiên bản mới', async () => {
     const owner = await host({ displayName: 'Cô Thu Hà' });

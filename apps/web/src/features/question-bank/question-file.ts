@@ -388,6 +388,13 @@ function parseRow(cells: Map<ColumnKey, CellValue>): FileQuestion | string[] {
   return result.success ? result.data : [...new Set(result.error.issues.map((i) => i.message))];
 }
 
+/** Kiểm tra một câu có sẵn từng ô (đoạn văn bản dán vào, DL-059): câu hỏi hoặc danh sách lỗi. */
+export function parseQuestionCells(
+  cells: Partial<Record<ColumnKey, string>>,
+): FileQuestion | string[] {
+  return parseRow(new Map(Object.entries(cells) as [ColumnKey, string][]));
+}
+
 function titleOf(key: ColumnKey): string {
   return FILE_COLUMNS.find((column) => column.key === key)?.title ?? key;
 }

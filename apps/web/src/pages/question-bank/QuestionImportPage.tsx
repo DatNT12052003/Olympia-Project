@@ -244,7 +244,7 @@ export function QuestionImportPage() {
         </Alert>
         <div className="flex flex-wrap gap-3">
           <Link
-            to={result.setId ? `/ngan-hang/bo-de/${result.setId}` : '/ngan-hang'}
+            to={result.setId ? `/ngan-hang/bo-de/${result.setId}` : '/ngan-hang?tab=cau-hoi'}
             className={linkButton}
           >
             {result.setId ? 'Mở bộ đề' : 'Về ngân hàng câu hỏi'}

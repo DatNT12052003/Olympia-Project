@@ -2,7 +2,13 @@ import type { QuestionSetDetail, QuestionView, ReviewDetail } from '@olympia/sha
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { makeUser, mockApi, sessionResponse, withStoredSession } from '../../test/mock-api';
+import {
+  errorResponse,
+  makeUser,
+  mockApi,
+  sessionResponse,
+  withStoredSession,
+} from '../../test/mock-api';
 import { jsonResponse, renderApp } from '../../test/render';
 
 const Q1 = '00000000-0000-4000-8000-0000000000d1';
@@ -66,11 +72,11 @@ describe('Ngân hàng câu hỏi', () => {
       'GET /public-question-sets': () => jsonResponse({ items: [] }),
       'POST /questions/delete': () => jsonResponse({ deleted: 1 }),
     });
-    renderApp('/ngan-hang');
+    renderApp('/ngan-hang?tab=cau-hoi');
 
     const table = await screen.findByRole('table', { name: 'Câu hỏi trong ngân hàng của bạn' });
     expect(within(table).getByText('Trắc nghiệm')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Của tôi · 1' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Kho câu hỏi · 1' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -108,11 +114,11 @@ describe('Soạn câu hỏi', () => {
     const { router } = renderApp('/ngan-hang/cau-hoi/moi');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Lưu câu hỏi' }));
-    expect(await screen.findByLabelText(/Nội dung câu hỏi/)).toHaveAccessibleDescription(
+    expect(await screen.findByLabelText('Câu hỏi')).toHaveAccessibleDescription(
       'Nhập nội dung câu hỏi.',
     );
 
-    await userEvent.type(screen.getByLabelText(/Nội dung câu hỏi/), 'Thủ đô của Việt Nam?');
+    await userEvent.type(screen.getByLabelText('Câu hỏi'), 'Thủ đô của Việt Nam?');
     for (const [key, text] of [
       ['A', 'Huế'],
       ['B', 'Hà Nội'],
@@ -121,7 +127,11 @@ describe('Soạn câu hỏi', () => {
     ] as const) {
       await userEvent.type(screen.getByLabelText(`Phương án ${key}`), text);
     }
+    // Không chọn sẵn đáp án A: quên chọn thì được nhắc.
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
+    expect(screen.getByText('Bấm vào chữ cái của phương án đúng.')).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('Phương án B là đáp án đúng'));
+    await userEvent.click(screen.getByText(/Thêm ảnh, giải thích/));
     await userEvent.click(screen.getByLabelText('Tăng tốc'));
     await userEvent.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
 
@@ -141,7 +151,7 @@ describe('Soạn câu hỏi', () => {
     renderApp('/ngan-hang/cau-hoi/moi');
 
     await userEvent.click(await screen.findByRole('radio', { name: 'Trả lời ngắn' }));
-    await userEvent.type(screen.getByLabelText('Đáp án chuẩn *'), 'Hà Nội');
+    await userEvent.type(screen.getByLabelText('Đáp án'), 'Hà Nội');
     const tester = screen.getByLabelText('Thử câu trả lời của người chơi');
     await userEvent.type(tester, '  hà   NỘI ');
     expect(screen.getByText('✓ Khớp đáp án')).toBeInTheDocument();
@@ -149,7 +159,7 @@ describe('Soạn câu hỏi', () => {
     await userEvent.clear(tester);
     await userEvent.type(tester, 'ha noi');
     expect(screen.getByText('Không khớp – chờ Host xác nhận')).toBeInTheDocument();
-    await userEvent.click(screen.getByLabelText(/Chấp nhận câu trả lời không dấu/));
+    await userEvent.click(screen.getByLabelText(/Gõ không dấu vẫn đúng/));
     expect(screen.getByText('✓ Khớp đáp án')).toBeInTheDocument();
   });
 });
@@ -183,6 +193,173 @@ describe('Bộ đề', () => {
     expect(await screen.findByText('Đã gửi bộ đề cho Manager duyệt.')).toBeInTheDocument();
     expect(screen.getByText(/đang chờ Manager duyệt/)).toBeInTheDocument();
     expect(requests.some((r) => r.path === `/question-sets/${SET_ID}/publish`)).toBe(true);
+  });
+});
+
+describe('Soạn ngay trong bộ đề (DL-059)', () => {
+  const ids = [1, 2, 3].map((n) => `00000000-0000-4000-8000-0000000000a${n}`);
+  const [idA, idB, idC] = ids as [string, string, string];
+  const item = (id: string, content: string, round: 'warmup' | 'finish') => ({
+    round,
+    question: question({ id, content }),
+  });
+
+  function openSet(items: QuestionSetDetail['items'], extra: Parameters<typeof mockApi>[0] = {}) {
+    const session = signIn();
+    const set = setDetail({ items, questionCount: items.length });
+    const { requests } = mockApi({
+      'POST /auth/refresh': () => jsonResponse(session),
+      'GET /questions/facets': facets,
+      'GET /question-sets': () => jsonResponse({ items: [] }),
+      [`GET /question-sets/${SET_ID}`]: () => jsonResponse({ set }),
+      ...extra,
+    });
+    renderApp(`/ngan-hang/bo-de/${SET_ID}`);
+    return { requests, set };
+  }
+
+  it('mở ngân hàng là thấy bộ đề, có hướng dẫn khi chưa có bộ nào', async () => {
+    const session = signIn();
+    mockApi({
+      'POST /auth/refresh': () => jsonResponse(session),
+      'GET /questions/facets': facets,
+      'GET /question-sets': () => jsonResponse({ items: [] }),
+      'GET /public-question-sets': () => jsonResponse({ items: [] }),
+    });
+    renderApp('/ngan-hang');
+
+    expect(await screen.findByText('Bạn chưa có bộ đề nào.')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Bộ đề của tôi · 0' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('link', { name: 'Thêm câu hỏi' })).not.toBeInTheDocument();
+  });
+
+  it('soạn liền nhiều câu trong một vòng, bỏ ô phương án trống ở cuối', async () => {
+    const path = `/question-sets/${SET_ID}/questions`;
+    const { requests } = openSet([], {
+      [`POST ${path}`]: () => jsonResponse({ set: setDetail() }, 201),
+    });
+
+    const group = await screen.findByRole('group', { name: 'Thêm câu vào Khởi động' });
+    await userEvent.click(within(group).getByRole('button', { name: 'Soạn câu mới' }));
+    const form = screen.getByRole('form', { name: 'Câu mới · Khởi động' });
+    expect(within(form).getByLabelText('Câu hỏi')).toHaveFocus();
+
+    await userEvent.type(within(form).getByLabelText('Câu hỏi'), '1 + 1 = ?');
+    // Enter ở ô phương án chuyển sang ô kế tiếp, chưa gửi form.
+    await userEvent.type(within(form).getByLabelText('Phương án A'), '2{Enter}3');
+    expect(within(form).getByLabelText('Phương án B')).toHaveValue('3');
+    await userEvent.click(within(form).getByLabelText('Phương án A là đáp án đúng'));
+    await userEvent.click(within(form).getByRole('button', { name: 'Lưu và thêm câu tiếp' }));
+
+    expect(await within(form).findByText(/Đã lưu 1 câu/)).toBeInTheDocument();
+    expect(within(form).getByLabelText('Câu hỏi')).toHaveValue('');
+    expect(within(form).getByLabelText('Câu hỏi')).toHaveFocus();
+    expect(within(form).getByLabelText('Phương án A là đáp án đúng')).not.toBeChecked();
+    expect(requests.find((r) => r.method === 'POST' && r.path === path)?.body).toMatchObject({
+      round: 'warmup',
+      question: {
+        content: '1 + 1 = ?',
+        answer: { type: 'mcq', options: ['2', '3'], correctIndex: 0 },
+        // Lấy theo bộ đề.
+        subject: 'Toán',
+        grade: 11,
+      },
+    });
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Xong' }));
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it('giữ nội dung đang soạn khi lưu lỗi; vòng Vượt CNV chỉ soạn câu trả lời ngắn', async () => {
+    openSet([], {
+      [`POST /question-sets/${SET_ID}/questions`]: () =>
+        errorResponse(409, 'CONFLICT', 'Bộ đề tối đa 200 câu hỏi.'),
+    });
+
+    const group = await screen.findByRole('group', { name: 'Thêm câu vào Vượt CNV' });
+    await userEvent.click(within(group).getByRole('button', { name: 'Soạn câu mới' }));
+    const form = screen.getByRole('form', { name: 'Câu mới · Vượt CNV' });
+    expect(within(form).queryByRole('radio')).not.toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText('Câu hỏi'), 'Từ khóa?');
+    await userEvent.type(within(form).getByLabelText('Đáp án'), 'Biển');
+    await userEvent.click(within(form).getByRole('button', { name: 'Lưu' }));
+
+    expect(await within(form).findByText('Bộ đề tối đa 200 câu hỏi.')).toBeInTheDocument();
+    expect(within(form).getByLabelText('Câu hỏi')).toHaveValue('Từ khóa?');
+  });
+
+  it('đổi thứ tự trong cùng vòng dù câu của vòng khác nằm xen giữa', async () => {
+    const { requests, set } = openSet(
+      [item(idA, 'Câu A', 'warmup'), item(idB, 'Câu B', 'finish'), item(idC, 'Câu C', 'warmup')],
+      { [`PUT /question-sets/${SET_ID}/items`]: () => jsonResponse({ set: setDetail() }) },
+    );
+    expect(set.items).toHaveLength(3);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Đưa câu 2 Khởi động lên' }));
+    await waitFor(() =>
+      expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({
+        items: [
+          { questionId: idC, round: 'warmup' },
+          { questionId: idB, round: 'finish' },
+          { questionId: idA, round: 'warmup' },
+        ],
+      }),
+    );
+  });
+
+  it('dán nhiều câu: xem trước, lưu câu đúng và giữ lại câu lỗi để sửa', async () => {
+    const { requests } = openSet([], {
+      'POST /questions/import': () =>
+        jsonResponse({ created: 1, reused: 0, added: 1, setId: SET_ID }, 201),
+    });
+
+    const group = await screen.findByRole('group', { name: 'Thêm câu vào Tăng tốc' });
+    await userEvent.click(within(group).getByRole('button', { name: 'Dán nhiều câu' }));
+    const dialog = screen.getByRole('dialog');
+    const box = within(dialog).getByLabelText('Các câu hỏi');
+    await userEvent.click(box);
+    await userEvent.paste('Câu 1: 1 + 1 = ?\nA. 1\n*B. 2\n\nCâu 2: Quên đánh dấu?\nA. Một\nB. Hai');
+
+    expect(within(dialog).getByText('Xem trước: 1 câu dùng được')).toBeInTheDocument();
+    expect(within(dialog).getByText('✓ B. 2')).toBeInTheDocument();
+    expect(within(dialog).getByText('Dòng 5')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Thêm 1 câu' }));
+
+    expect(await within(dialog).findByText(/Còn 1 câu cần sửa/)).toBeInTheDocument();
+    expect(box).toHaveValue('Câu 2: Quên đánh dấu?\nA. Một\nB. Hai');
+    expect(requests.find((r) => r.path === '/questions/import')?.body).toMatchObject({
+      target: { kind: 'set', setId: SET_ID },
+      questions: [{ content: '1 + 1 = ?', rounds: ['acceleration'] }],
+    });
+  });
+
+  it('lấy câu có sẵn vào vòng, không chọn lại được câu đã có trong bộ', async () => {
+    const { requests } = openSet([item(idA, 'Câu A', 'warmup')], {
+      'GET /questions': () =>
+        jsonResponse({
+          items: [question({ id: idA, content: 'Câu A' }), question({ id: idB, content: 'Câu B' })],
+          page: 1,
+          pageSize: 20,
+          total: 2,
+        }),
+      [`POST /question-sets/${SET_ID}/items`]: () => jsonResponse({ added: 1, set: setDetail() }),
+    });
+
+    const group = await screen.findByRole('group', { name: 'Thêm câu vào Về đích' });
+    await userEvent.click(within(group).getByRole('button', { name: 'Lấy câu có sẵn' }));
+    const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByRole('checkbox', { name: /Câu A/ })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: /Câu B/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Thêm 1 câu' }));
+
+    expect(await screen.findByText('Đã thêm 1 câu vào Về đích.')).toBeInTheDocument();
+    expect(requests.find((r) => r.path === `/question-sets/${SET_ID}/items`)?.body).toEqual({
+      questionIds: [idB],
+      round: 'finish',
+    });
   });
 });
 

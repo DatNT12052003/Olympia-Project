@@ -10,7 +10,7 @@ import {
   type RoundKey,
 } from '@olympia/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
@@ -36,6 +36,7 @@ import {
   useQuestionSets,
 } from '../../features/question-bank/qb-api';
 import { errorMessage } from '../../lib/api-client';
+import { useDebounced } from '../../lib/use-debounced';
 
 type Tab = 'cau-hoi' | 'bo-de' | 'public';
 const PAGE_SIZE = 20;
@@ -62,15 +63,6 @@ function DifficultyBars({ level }: { level: Difficulty }) {
 function questionTypeLabel(question: QuestionView): string {
   const base = ANSWER_TYPE_LABELS[question.answer.type];
   return question.media ? `${base} · ${MEDIA_LABELS[question.media.kind]}` : base;
-}
-
-function useDebounced<T>(value: T, delay = 300): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
 }
 
 /** Chọn bộ đề (và vòng) để thêm các câu hỏi đã chọn. */
@@ -517,9 +509,9 @@ function SetsTab() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">
-          Bộ đề nhóm câu hỏi theo vòng để dùng trong kịch bản trận và chia sẻ public.
+          Mỗi bộ đề gồm các câu hỏi xếp theo vòng. Mở bộ đề để soạn câu.
         </p>
-        <Button variant="secondary" onClick={() => setCreating(true)}>
+        <Button onClick={() => setCreating(true)}>
           <PlusIcon />
           Tạo bộ đề
         </Button>
@@ -527,9 +519,14 @@ function SetsTab() {
       {sets.isPending && <Spinner label="Đang tải bộ đề…" />}
       {sets.isError && <Alert tone="error">{errorMessage(sets.error)}</Alert>}
       {sets.data?.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          Bạn chưa có bộ đề nào.
-        </p>
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <p className="font-semibold">Bạn chưa có bộ đề nào.</p>
+          <ol className="flex list-inside list-decimal flex-col gap-1 text-left text-sm text-slate-600">
+            <li>Bấm “Tạo bộ đề” và đặt tên.</li>
+            <li>Soạn câu ngay trong bộ đề, hoặc dán nhiều câu từ Word, Zalo.</li>
+            <li>Dùng bộ đề trong kịch bản để mở trận.</li>
+          </ol>
+        </div>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
         {sets.data?.map((set) => {
@@ -613,18 +610,21 @@ function PublicTab() {
   );
 }
 
-/** Ngân hàng câu hỏi (màn QuestionBank): câu hỏi của tôi, bộ đề của tôi, bộ public. */
+/** Ngân hàng câu hỏi (màn QuestionBank, DL-059): bộ đề của tôi, kho câu hỏi, bộ public. */
 export function QuestionBankPage() {
   const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab | null) ?? 'cau-hoi';
+  const tab = (params.get('tab') as Tab | null) ?? 'bo-de';
   const facets = useQuestionFacets();
   const questionCount = facets.data?.total ?? null;
   const sets = useQuestionSets();
   const publicSets = usePublicSets('');
 
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'cau-hoi', label: `Của tôi${questionCount !== null ? ` · ${questionCount}` : ''}` },
-    { value: 'bo-de', label: `Bộ đề${sets.data ? ` · ${sets.data.length}` : ''}` },
+    { value: 'bo-de', label: `Bộ đề của tôi${sets.data ? ` · ${sets.data.length}` : ''}` },
+    {
+      value: 'cau-hoi',
+      label: `Kho câu hỏi${questionCount !== null ? ` · ${questionCount}` : ''}`,
+    },
     {
       value: 'public',
       label: `Bộ public${publicSets.data ? ` · ${publicSets.data.length} bộ` : ''}`,
@@ -643,13 +643,15 @@ export function QuestionBankPage() {
             <UploadIcon />
             Nhập từ file
           </Link>
-          <Link
-            to="/ngan-hang/cau-hoi/moi"
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white no-underline hover:bg-brand-700 hover:text-white hover:no-underline"
-          >
-            <PlusIcon />
-            Thêm câu hỏi
-          </Link>
+          {tab === 'cau-hoi' && (
+            <Link
+              to="/ngan-hang/cau-hoi/moi"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white no-underline hover:bg-brand-700 hover:text-white hover:no-underline"
+            >
+              <PlusIcon />
+              Thêm câu hỏi
+            </Link>
+          )}
         </div>
       </header>
 
@@ -666,7 +668,7 @@ export function QuestionBankPage() {
             id={`tab-${item.value}`}
             aria-selected={tab === item.value}
             aria-controls={`panel-${item.value}`}
-            onClick={() => setParams(item.value === 'cau-hoi' ? {} : { tab: item.value })}
+            onClick={() => setParams(item.value === 'bo-de' ? {} : { tab: item.value })}
             className={`h-11 shrink-0 border-b-[3px] text-[15px] ${
               tab === item.value
                 ? 'border-brand-600 font-bold text-slate-900'

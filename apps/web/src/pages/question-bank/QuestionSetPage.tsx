@@ -3,6 +3,7 @@ import {
   answerTypeSchema,
   type Difficulty,
   difficultySchema,
+  type QuestionInput,
   type QuestionSetDetail,
   ROUND_KEYS,
   type RoundKey,
@@ -16,7 +17,8 @@ import { Badge, Spinner } from '../../components/Card';
 import { ChevronLeftIcon } from '../../components/icons';
 import { Modal } from '../../components/Modal';
 import { SelectField, TextField } from '../../components/TextField';
-import { QuestionSummary } from '../../features/question-bank/QuestionSummary';
+import { PasteQuestionsDialog } from '../../features/question-bank/PasteQuestionsDialog';
+import { PickQuestionsDialog } from '../../features/question-bank/PickQuestionsDialog';
 import {
   qbKeys,
   setApi,
@@ -30,16 +32,16 @@ import {
   publicationLabel,
   ROUND_LABELS,
 } from '../../features/question-bank/qb-format';
+import { SetRoundSection } from '../../features/question-bank/SetRoundSection';
 import { errorMessage } from '../../lib/api-client';
 
 type Item = QuestionSetDetail['items'][number];
 type Dialog = 'edit' | 'random' | 'delete' | 'unpublish' | null;
+type AddDialog = { kind: 'pick' | 'paste'; round: RoundKey | null } | null;
 
 const GROUPS: (RoundKey | null)[] = [...ROUND_KEYS, null];
 
-function groupLabel(round: RoundKey | null): string {
-  return round ? ROUND_LABELS[round] : 'Chưa xếp vòng';
-}
+const roundLabel = (round: RoundKey | null) => (round ? ROUND_LABELS[round] : 'Chưa xếp vòng');
 
 function EditSetDialog({
   set,
@@ -313,6 +315,7 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [adding, setAdding] = useState<AddDialog>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const status = publicationLabel(set.publication);
@@ -320,6 +323,9 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
   function apply(next: QuestionSetDetail, message?: string) {
     queryClient.setQueryData(qbKeys.set(set.id), next);
     void queryClient.invalidateQueries({ queryKey: qbKeys.sets });
+    // Câu soạn trong bộ đề cũng nằm trong kho câu hỏi.
+    void queryClient.invalidateQueries({ queryKey: qbKeys.questionLists });
+    void queryClient.invalidateQueries({ queryKey: qbKeys.facets });
     if (message) setNotice({ tone: 'success', text: message });
   }
 
@@ -344,19 +350,22 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
       ),
     );
 
-  function move(index: number, delta: -1 | 1) {
-    const items = [...set.items];
-    const target = index + delta;
-    if (target < 0 || target >= items.length) return;
-    [items[index], items[target]] = [items[target]!, items[index]!];
-    void saveItems(items);
+  /** Lỗi được ném lại để form đang soạn hiển thị tại chỗ. */
+  async function createQuestion(question: QuestionInput, round: RoundKey | null) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      apply(await setApi.createQuestion(set.id, { question, round }));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">
         <Link
-          to="/ngan-hang?tab=bo-de"
+          to="/ngan-hang"
           className="inline-flex items-center gap-1 self-start text-sm font-medium"
         >
           <ChevronLeftIcon size={16} />
@@ -382,12 +391,6 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
             <Button variant="secondary" onClick={() => setDialog('random')}>
               Thêm câu ngẫu nhiên
             </Button>
-            <Link
-              to="/ngan-hang"
-              className="inline-flex h-11 items-center rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white no-underline hover:bg-brand-700 hover:text-white hover:no-underline"
-            >
-              Chọn câu từ ngân hàng
-            </Link>
           </div>
         </div>
       </header>
@@ -396,93 +399,22 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
-          {set.items.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-              Bộ đề chưa có câu hỏi. Chọn câu ở trang Ngân hàng câu hỏi (“Thêm vào bộ đề”) hoặc thêm
-              câu ngẫu nhiên.
-            </div>
-          )}
-          {GROUPS.map((round) => {
-            const entries = set.items
-              .map((item, index) => ({ item, index }))
-              .filter(({ item }) => item.round === round);
-            if (entries.length === 0) return null;
-            return (
-              <section
-                key={round ?? 'none'}
-                aria-labelledby={`group-${round ?? 'none'}`}
-                className="flex flex-col gap-2.5"
-              >
-                <h2 id={`group-${round ?? 'none'}`} className="text-base font-bold">
-                  {groupLabel(round)}{' '}
-                  <span className="font-medium text-slate-500">· {entries.length} câu</span>
-                </h2>
-                {entries.map(({ item, index }) => (
-                  <QuestionSummary
-                    key={item.question.id}
-                    question={item.question}
-                    index={index + 1}
-                    actions={
-                      <>
-                        <label className="sr-only" htmlFor={`round-${item.question.id}`}>
-                          Vòng của câu {index + 1}
-                        </label>
-                        <select
-                          id={`round-${item.question.id}`}
-                          value={item.round ?? ''}
-                          disabled={busy}
-                          onChange={(e) =>
-                            void saveItems(
-                              set.items.map((it, i) =>
-                                i === index
-                                  ? { ...it, round: (e.target.value || null) as RoundKey | null }
-                                  : it,
-                              ),
-                            )
-                          }
-                          className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-[13px]"
-                        >
-                          <option value="">Chưa xếp vòng</option>
-                          {ROUND_KEYS.map((key) => (
-                            <option key={key} value={key}>
-                              {ROUND_LABELS[key]}
-                            </option>
-                          ))}
-                        </select>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={busy || index === 0}
-                          aria-label={`Đưa câu ${index + 1} lên`}
-                          onClick={() => move(index, -1)}
-                        >
-                          ↑
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={busy || index === set.items.length - 1}
-                          aria-label={`Đưa câu ${index + 1} xuống`}
-                          onClick={() => move(index, 1)}
-                        >
-                          ↓
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={busy}
-                          aria-label={`Bỏ câu ${index + 1} khỏi bộ đề`}
-                          onClick={() => void saveItems(set.items.filter((_, i) => i !== index))}
-                        >
-                          Bỏ
-                        </Button>
-                      </>
-                    }
-                  />
-                ))}
-              </section>
-            );
-          })}
+          <p className="text-sm text-slate-600">
+            Thêm câu vào từng vòng bên dưới. Không cần đủ bốn vòng: trận chỉ dùng những vòng bạn
+            chọn trong kịch bản.
+          </p>
+          {GROUPS.filter((round) => round || set.roundCounts.none).map((round) => (
+            <SetRoundSection
+              key={round ?? 'none'}
+              set={set}
+              round={round}
+              busy={busy}
+              onReplaceItems={(items) => void saveItems(items)}
+              onCreate={createQuestion}
+              onPick={() => setAdding({ kind: 'pick', round })}
+              onPaste={() => setAdding({ kind: 'paste', round })}
+            />
+          ))}
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
@@ -494,23 +426,37 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
             }
             onUnpublish={() => setDialog('unpublish')}
           />
-          <section className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="text-base font-bold">Theo vòng</h2>
-            <ul className="flex flex-col gap-1.5 text-sm">
-              {GROUPS.map((round) => (
-                <li key={round ?? 'none'} className="flex justify-between">
-                  <span className="text-slate-600">{groupLabel(round)}</span>
-                  <span className="font-semibold">{set.roundCounts[round ?? 'none'] ?? 0}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
           <Button variant="danger" onClick={() => setDialog('delete')}>
             Xóa bộ đề
           </Button>
         </aside>
       </div>
 
+      {adding?.kind === 'pick' && (
+        <PickQuestionsDialog
+          set={set}
+          round={adding.round}
+          roundLabel={roundLabel(adding.round)}
+          onClose={() => setAdding(null)}
+          onAdd={async (ids) => {
+            const result = await setApi.append(set.id, ids, adding.round);
+            apply(result.set, `Đã thêm ${result.added} câu vào ${roundLabel(adding.round)}.`);
+            setAdding(null);
+          }}
+        />
+      )}
+      {adding?.kind === 'paste' && (
+        <PasteQuestionsDialog
+          setId={set.id}
+          round={adding.round}
+          roundLabel={roundLabel(adding.round)}
+          onClose={() => setAdding(null)}
+          onDone={(message) => {
+            setNotice({ tone: 'success', text: message });
+            setAdding(null);
+          }}
+        />
+      )}
       {dialog === 'edit' && (
         <EditSetDialog
           set={set}
@@ -560,7 +506,7 @@ function SetEditor({ set }: { set: QuestionSetDetail }) {
                     .remove(set.id)
                     .then(async () => {
                       await queryClient.invalidateQueries({ queryKey: qbKeys.sets });
-                      await navigate('/ngan-hang?tab=bo-de');
+                      await navigate('/ngan-hang');
                     })
                     .catch((err: unknown) => setNotice({ tone: 'error', text: errorMessage(err) }))
                     .finally(() => setBusy(false));

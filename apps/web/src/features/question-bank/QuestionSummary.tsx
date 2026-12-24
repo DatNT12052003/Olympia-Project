@@ -20,6 +20,7 @@ export function QuestionSummary({
     question.subject,
     question.grade ? `Lớp ${question.grade}` : null,
     question.difficulty ? DIFFICULTY_LABELS[question.difficulty] : null,
+    question.defaultPoints !== null ? `${question.defaultPoints} điểm` : null,
   ].filter(Boolean);
 
   return (

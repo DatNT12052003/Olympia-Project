@@ -1,5 +1,6 @@
 import {
   type appendSetItemsRequestSchema,
+  type createSetQuestionRequestSchema,
   MAX_SET_ITEMS,
   QuestionErrorCode,
   type QuestionSetDetail,
@@ -19,7 +20,7 @@ import { QuestionSetItemEntity } from './question-set-item.entity';
 import { QuestionSetVersionEntity } from './question-set-version.entity';
 import { QuestionSetEntity } from './question-set.entity';
 import { QuestionEntity } from './question.entity';
-import type { QuestionsService } from './questions.service';
+import { questionFields, type QuestionsService } from './questions.service';
 
 type SetInput = z.output<typeof questionSetInputSchema>;
 
@@ -272,6 +273,32 @@ export function createQuestionSetsService({
         return append(manager, actor, set, input.questionIds, input.round);
       });
       return { added, set: await detail(actor, setId) };
+    },
+
+    /**
+     * Soạn câu mới ngay trong bộ đề (DL-059): tạo câu trong ngân hàng và xếp vào vòng trong cùng
+     * một transaction, để không có câu đã lưu mà nằm ngoài bộ đề. Vòng đó cũng được ghi vào "vòng
+     * phù hợp" của câu.
+     */
+    async createQuestion(
+      actor: UserPrincipal,
+      setId: string,
+      { question, round }: z.output<typeof createSetQuestionRequestSchema>,
+    ): Promise<QuestionSetDetail> {
+      await questions.assertMediaUsable(actor, question);
+      const rounds =
+        round && !question.rounds.includes(round) ? [...question.rounds, round] : question.rounds;
+      await dataSource.transaction(async (manager) => {
+        const set = await loadOwn(manager, actor, setId, true);
+        const saved = await manager.save(
+          manager.create(QuestionEntity, {
+            ownerUserId: actor.userId,
+            ...questionFields({ ...question, rounds }),
+          }),
+        );
+        await append(manager, actor, set, [saved.id], round);
+      });
+      return detail(actor, setId);
     },
 
     /** Thêm câu ngẫu nhiên theo tiêu chí môn/lớp/độ khó/dạng câu/vòng (5.3). */

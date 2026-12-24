@@ -284,6 +284,13 @@ export const appendSetItemsRequestSchema = z.object({
   round: roundKeySchema.nullable().default(null),
 });
 
+/** Soạn câu mới ngay trong bộ đề (DL-059): lưu vào ngân hàng và xếp vào cuối vòng `round`. */
+export const createSetQuestionRequestSchema = z.object({
+  question: questionInputSchema,
+  round: roundKeySchema.nullable().default(null),
+});
+export type CreateSetQuestionRequest = z.input<typeof createSetQuestionRequestSchema>;
+
 /** Chọn câu ngẫu nhiên theo tiêu chí (5.3). */
 export const randomFillRequestSchema = z.object({
   count: z.number().int().min(1).max(50),

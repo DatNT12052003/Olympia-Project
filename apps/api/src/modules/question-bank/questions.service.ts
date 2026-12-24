@@ -62,6 +62,11 @@ export function createQuestionsService({ dataSource, media }: QuestionsServiceDe
     return question;
   }
 
+  /** Kiểm tra media của câu hỏi sắp tạo; gọi trước khi mở transaction. */
+  async function assertMediaUsable(actor: UserPrincipal, input: QuestionInput): Promise<void> {
+    if (input.mediaId) await media.assertUsable(actor, input.mediaId, null);
+  }
+
   return {
     views,
 
@@ -129,8 +134,10 @@ export function createQuestionsService({ dataSource, media }: QuestionsServiceDe
       return view!;
     },
 
+    assertMediaUsable,
+
     async create(actor: UserPrincipal, input: QuestionInput): Promise<QuestionView> {
-      if (input.mediaId) await media.assertUsable(actor, input.mediaId, null);
+      await assertMediaUsable(actor, input);
       const saved = await repo.save(
         repo.create({ ownerUserId: actor.userId, ...questionFields(input) }),
       );
