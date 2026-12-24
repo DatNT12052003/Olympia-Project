@@ -183,7 +183,7 @@ function Landscape({ tone }: { tone: SceneTone }) {
   const c = SCENE_COLORS[tone];
   return (
     <svg viewBox="0 0 2400 240" className="absolute inset-0 size-full overflow-visible">
-      <linearGradient id={`tet-rock-${tone}`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`theme-rock-${tone}`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor={c.rock[0]} />
         <stop offset="1" stopColor={c.rock[1]} />
       </linearGradient>
@@ -196,7 +196,7 @@ function Landscape({ tone }: { tone: SceneTone }) {
       )}
       {PEAKS.map(([x, y, w], i) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${i % 2 ? -w / 100 : w / 100} 1)`}>
-          <path d={KARSTS[i % 3]?.rock} fill={`url(#tet-rock-${tone})`} />
+          <path d={KARSTS[i % 3]?.rock} fill={`url(#theme-rock-${tone})`} />
           <path d={KARSTS[i % 3]?.cliff} fill={c.light} opacity="0.75" />
           <path d={KARSTS[i % 3]?.green} fill={c.forest} opacity="0.55" />
         </g>

@@ -1,0 +1,686 @@
+/*
+ * Chuyển động của theme Hải tặc (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `theme-rock` và `theme-beat` (themes.css): lắc chậm và nhịp nhanh, hai đầu lắc là --a và --b.
+ * - Tàu và kho báu dùng chung chu kỳ --pirate-run: món đồ rơi đúng lúc tàu dừng, nên đổi mốc dừng trong
+ *   pirate-voyage thì phải đổi `at` của TREASURES trong pirate.tsx.
+ */
+.pirate-sky {
+  container-type: inline-size;
+  --pirate-run: 46s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên biển tính theo chiều cao này nên luôn khớp mặt nước. */
+  --pirate-h: max(10cqw, 128px);
+  --pirate-ship: calc(var(--pirate-h) * 0.92);
+  --pirate-airship: 104px;
+  --pirate-drop: 36px;
+}
+
+.pirate-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .pirate-sky {
+    --pirate-run: 66s;
+    --pirate-h: max(10cqw, 160px);
+    --pirate-airship: 260px;
+    --pirate-drop: 110px;
+  }
+}
+
+/* Trang chủ trên máy tính không có chữ sát biển nên tàu được to hơn. */
+@media (min-width: 64rem) {
+  .pirate-wide-sky {
+    --pirate-ship: calc(var(--pirate-h) * 1.3);
+  }
+}
+
+.pirate-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 30%,
+    rgb(74 50 110 / 0.42) 58%,
+    rgb(196 86 108 / 0.72) 82%,
+    rgb(255 172 96 / 0.9) 94%
+  );
+}
+
+.pirate-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(20 84 112 / 0.5) 100%);
+}
+
+.pirate-day {
+  background: linear-gradient(to bottom, transparent 25%, rgb(150 216 240 / 0.75) 100%);
+}
+
+.pirate-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--pirate-h) * 10);
+  height: var(--pirate-h);
+  transform: translateX(-50%);
+}
+
+/* --pirate-tile và --pirate-deep là bề ngang một ô và chiều cao dải sóng, cảnh cao 240 đơn vị. */
+.pirate-wave {
+  --tile: calc(var(--pirate-h) * var(--pirate-tile) / 240);
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--pirate-h) * -0.03);
+  left: calc(var(--tile) * -1);
+  height: calc(var(--pirate-h) * (var(--pirate-deep) / 240 + 0.03));
+  background-repeat: repeat-x;
+  background-size: var(--tile) 100%;
+}
+
+.pirate-lane {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--pirate-h);
+}
+
+.pirate-ship {
+  position: absolute;
+  bottom: 13%;
+  left: 0;
+  width: var(--pirate-ship);
+  transform: translate3d(16cqw, 0, 0);
+}
+
+.pirate-gift {
+  position: absolute;
+  bottom: 21%;
+  width: calc(var(--pirate-h) * 0.24);
+  opacity: 0;
+}
+
+.pirate-airship {
+  position: absolute;
+  left: 0;
+  width: var(--pirate-airship);
+  transform: translate3d(calc(100cqw - var(--pirate-airship) - 24px), 0, 0);
+}
+
+.pirate-gulls {
+  position: absolute;
+  left: 0;
+  width: 110px;
+  transform: translate3d(12cqw, 0, 0);
+}
+
+.pirate-parachute {
+  opacity: 0;
+}
+
+.pirate-lid {
+  transform: rotate(-24deg);
+}
+
+.pirate-mini {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: 82px;
+  opacity: 0;
+}
+
+.pirate-ripple {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: -80px;
+  height: 12px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pirate-wave-run {
+    animation: pirate-wave linear infinite;
+  }
+  .pirate-swell {
+    animation: pirate-swell 7s ease-in-out infinite alternate;
+  }
+  .pirate-ripple {
+    animation: pirate-ripple 9s linear infinite;
+  }
+
+  .pirate-ship {
+    animation: pirate-voyage var(--pirate-run) linear infinite;
+  }
+  .pirate-ship-face {
+    animation: pirate-turn var(--pirate-run) linear infinite;
+  }
+  .pirate-sailing {
+    --t: 18s;
+    --a: rotate(-2.2deg);
+    --b: rotate(2.4deg) translateY(1.6%);
+    transform-origin: 46% 92%;
+  }
+  .pirate-sail {
+    --t: 14s;
+    --a: scaleX(0.97);
+    --b: scaleX(1.05) skewY(-0.8deg);
+  }
+  .pirate-flag {
+    --t: 7s;
+    --a: skewY(-6deg) scaleX(0.95);
+    --b: skewY(7deg) scaleX(1.04);
+  }
+  .pirate-gift {
+    animation: pirate-gift var(--pirate-run) linear backwards infinite;
+  }
+  .pirate-float {
+    --t: 13s;
+    --a: rotate(-9deg);
+    --b: rotate(10deg) translateY(5%);
+    transform-origin: 50% 90%;
+  }
+
+  .pirate-airship {
+    animation: pirate-fly 52s linear 3s backwards infinite;
+  }
+  .pirate-airship-face {
+    animation: pirate-turn 52s linear 3s backwards infinite;
+  }
+  .pirate-hover {
+    --t: 24s;
+    --a: rotate(-2deg) translateY(-2%);
+    --b: rotate(2deg) translateY(2.5%);
+    transform-origin: 50% 40%;
+  }
+  .pirate-rudder {
+    --t: 16s;
+    --a: scaleX(0.86) skewY(-3deg);
+    --b: scaleX(1.06) skewY(3deg);
+  }
+  .pirate-propeller {
+    --t: 3s;
+    --a: scaleY(1);
+    --b: scaleY(-1);
+  }
+  .pirate-parachute {
+    animation: pirate-parachute 52s linear 3s backwards infinite;
+  }
+  .pirate-parachute-swing {
+    --t: 15s;
+    --a: rotate(-10deg);
+    --b: rotate(10deg);
+    transform-origin: 50% 0;
+  }
+
+  .pirate-crown {
+    --t: 21s;
+    --a: rotate(-3.5deg);
+    --b: rotate(4deg) translateX(1.5%);
+  }
+  .pirate-body {
+    --t: 14s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .pirate-head {
+    --t: 18s;
+    --a: rotate(-6deg);
+    --b: rotate(6deg);
+  }
+  .pirate-arm {
+    --t: 6s;
+    --a: rotate(-24deg);
+    --b: rotate(14deg);
+  }
+  .pirate-hook {
+    --t: 9s;
+    --a: rotate(-16deg);
+    --b: rotate(14deg);
+  }
+  .pirate-blink {
+    animation: pirate-blink 4.6s linear infinite;
+  }
+  .pirate-nod {
+    --t: 8s;
+    --a: rotate(-9deg);
+    --b: rotate(11deg);
+  }
+  .pirate-wing {
+    animation: pirate-wing 6s ease-in-out infinite;
+  }
+  .pirate-claw {
+    --t: 7s;
+    --a: rotate(-14deg);
+    --b: rotate(14deg);
+  }
+  .pirate-claw-left {
+    --t: 7s;
+    --a: rotate(14deg);
+    --b: rotate(-14deg);
+  }
+  .pirate-crab {
+    animation: pirate-crab 14s ease-in-out infinite;
+  }
+
+  .pirate-rise {
+    animation: pirate-rise 22s ease-in-out infinite;
+  }
+  .pirate-tentacle {
+    --t: 13s;
+    --a: rotate(-7deg);
+    --b: rotate(12deg);
+  }
+  .pirate-tentacle-left {
+    --t: 13s;
+    --a: rotate(7deg);
+    --b: rotate(-12deg);
+  }
+  .pirate-bob {
+    --t: 17s;
+    --a: rotate(-3deg);
+    --b: rotate(3deg) translateY(3%);
+  }
+  .pirate-leap {
+    animation: pirate-leap 9s linear infinite;
+  }
+  .pirate-fluke {
+    --t: 15s;
+    --a: rotate(-6deg);
+    --b: rotate(10deg);
+  }
+  .pirate-spout {
+    animation: pirate-spout 7s ease-out infinite;
+  }
+  .pirate-gulls {
+    animation: pirate-gulls 38s linear -5s infinite;
+  }
+  .pirate-flap {
+    --t: 6s;
+    --a: scaleY(1);
+    --b: scaleY(-0.5);
+  }
+
+  .pirate-lid {
+    animation: pirate-lid 9s ease-in-out infinite;
+  }
+  .pirate-glow {
+    animation: pirate-glow 8s ease-in-out infinite;
+  }
+  .pirate-sparkle {
+    animation: pirate-sparkle 3.4s ease-in-out infinite;
+  }
+  .pirate-flame {
+    animation: pirate-flame 4s ease-in-out infinite;
+  }
+  .pirate-cloud {
+    animation: pirate-cloud 52s ease-in-out infinite alternate;
+  }
+  .pirate-mini {
+    animation: pirate-mini 40s linear 5s backwards infinite;
+  }
+}
+
+@keyframes pirate-wave {
+  to {
+    transform: translate3d(var(--tile), 0, 0);
+  }
+}
+
+@keyframes pirate-swell {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--pirate-h) * 0.022), 0);
+  }
+}
+
+@keyframes pirate-ripple {
+  to {
+    transform: translate3d(80px, 0, 0);
+  }
+}
+
+/* Lượt đi dừng ở 16% và 56% bề ngang, lượt về dừng ở 68% và 30%. */
+@keyframes pirate-voyage {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--pirate-ship)), 0, 0);
+  }
+  10%,
+  15% {
+    transform: translate3d(16cqw, 0, 0);
+  }
+  25%,
+  30% {
+    transform: translate3d(56cqw, 0, 0);
+  }
+  41%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--pirate-ship)), 0, 0);
+  }
+  60%,
+  65% {
+    transform: translate3d(68cqw, 0, 0);
+  }
+  76%,
+  81% {
+    transform: translate3d(30cqw, 0, 0);
+  }
+  92%,
+  100% {
+    transform: translate3d(calc(-1.1 * var(--pirate-ship)), 0, 0);
+  }
+}
+
+@keyframes pirate-turn {
+  0%,
+  45% {
+    transform: scaleX(1);
+  }
+  45.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Kho báu văng từ tàu xuống, nảy trên sóng, nổi một lúc rồi chìm. */
+@keyframes pirate-gift {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--pirate-from), -60px, 0) scale(0.4);
+  }
+  0.3% {
+    opacity: 1;
+  }
+  0.9% {
+    transform: translate3d(calc(var(--pirate-from) * 0.45), -92px, 0) rotate(160deg) scale(0.9);
+  }
+  1.8% {
+    transform: translate3d(0, 10px, 0) rotate(360deg) scale(1);
+  }
+  2.4% {
+    transform: translate3d(0, -7px, 0) rotate(360deg);
+  }
+  3%,
+  20% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(360deg);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) rotate(372deg);
+  }
+}
+
+@keyframes pirate-fly {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--pirate-airship)), 26px, 0);
+  }
+  12% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--pirate-airship)), -8px, 0);
+  }
+  22% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--pirate-airship)), 6px, 0);
+  }
+  32% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--pirate-airship)), -10px, 0);
+  }
+  44%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--pirate-airship)), 14px, 0);
+  }
+  62% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--pirate-airship)), -6px, 0);
+  }
+  72% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--pirate-airship)), 8px, 0);
+  }
+  82% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--pirate-airship)), -10px, 0);
+  }
+  94%,
+  100% {
+    transform: translate3d(calc(-1.05 * var(--pirate-airship)), 18px, 0);
+  }
+}
+
+@keyframes pirate-parachute {
+  0%,
+  21% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  23% {
+    opacity: 1;
+    transform: translate3d(0, 10px, 0) scale(1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(0, var(--pirate-drop), 0) scale(1);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--pirate-drop), 0) scale(1);
+  }
+}
+
+@keyframes pirate-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Vẹt đập cánh hai cái rồi nghỉ. */
+@keyframes pirate-wing {
+  0%,
+  12%,
+  24%,
+  100% {
+    transform: rotate(0deg);
+  }
+  6%,
+  18% {
+    transform: rotate(58deg) scaleY(1.1);
+  }
+}
+
+@keyframes pirate-crab {
+  0%,
+  8%,
+  100% {
+    transform: translateX(0);
+  }
+  14%,
+  26%,
+  38% {
+    transform: translateX(30%) translateY(-3%);
+  }
+  20%,
+  32% {
+    transform: translateX(18%);
+  }
+  46%,
+  56% {
+    transform: translateX(62%);
+  }
+  64%,
+  76%,
+  88% {
+    transform: translateX(34%) translateY(-3%);
+  }
+  70%,
+  82% {
+    transform: translateX(46%);
+  }
+}
+
+/* Bạch tuộc chơi trên mặt nước, lặn xuống một lúc rồi ngoi lên. */
+@keyframes pirate-rise {
+  0%,
+  66%,
+  100% {
+    transform: translateY(0);
+  }
+  70% {
+    transform: translateY(-5%);
+  }
+  77%,
+  88% {
+    transform: translateY(96%);
+  }
+  95% {
+    transform: translateY(-6%);
+  }
+}
+
+@keyframes pirate-leap {
+  0% {
+    transform: rotate(-125deg);
+  }
+  26%,
+  100% {
+    transform: rotate(125deg);
+  }
+}
+
+@keyframes pirate-spout {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.7, 0.1);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1, 1.08);
+  }
+  22%,
+  38% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.04, 0.92);
+  }
+  56% {
+    opacity: 0;
+    transform: scale(1.14, 0.5);
+  }
+}
+
+@keyframes pirate-gulls {
+  0% {
+    transform: translate3d(-120px, 30px, 0) rotate(-5deg);
+  }
+  20% {
+    transform: translate3d(24cqw, -30px, 0) rotate(4deg);
+  }
+  40% {
+    transform: translate3d(52cqw, 8px, 0) rotate(-6deg);
+  }
+  66%,
+  100% {
+    transform: translate3d(calc(100cqw + 20px), -50px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes pirate-lid {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  30%,
+  62% {
+    transform: rotate(-30deg);
+  }
+  46% {
+    transform: rotate(-20deg);
+  }
+  78% {
+    transform: rotate(-3deg);
+  }
+  86% {
+    transform: rotate(-34deg);
+  }
+}
+
+@keyframes pirate-glow {
+  0%,
+  26%,
+  52%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  13%,
+  40%,
+  74% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pirate-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(40deg);
+  }
+}
+
+@keyframes pirate-flame {
+  0%,
+  26%,
+  50%,
+  78%,
+  100% {
+    transform: scale(1, 0.9) skewX(4deg);
+  }
+  13%,
+  64% {
+    transform: scale(0.92, 1.2) skewX(-5deg);
+  }
+  38%,
+  90% {
+    transform: scale(1.06, 1.06) skewX(6deg);
+  }
+}
+
+@keyframes pirate-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes pirate-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-90px, 0, 0);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  55.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

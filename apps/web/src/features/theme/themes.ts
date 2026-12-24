@@ -1,5 +1,6 @@
 import { UI_THEMES, type UiTheme } from '@olympia/shared';
 import * as christmas from './christmas';
+import * as pirate from './pirate';
 import * as tet from './tet';
 import type { ThemeDecor } from './theme-types';
 
@@ -29,6 +30,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
     description: 'Đỏ mận và vàng, hoa đào hoa mai rơi, múa lân phát lì xì, rồng bay và pháo hoa.',
     colors: { stage: '#3b0a16', panel: '#571425', accent: '#ffce47', brand: '#a81f2d' },
     decor: { ...tet, hasScene: true, confetti: ['🧧', '🌸', '🏮', '🌼', '🍊'] },
+  },
+  pirate: {
+    label: 'Hải tặc',
+    description:
+      'Xanh biển và vàng, tàu cướp biển ra khơi, đảo kho báu, bạch tuộc và khinh khí cầu.',
+    colors: { stage: '#052635', panel: '#0b3b52', accent: '#ffc94d', brand: '#0b6586' },
+    decor: { ...pirate, hasScene: true, confetti: ['💰', '💎', '⚓', '🦜', '🏴‍☠️'] },
   },
 };
 

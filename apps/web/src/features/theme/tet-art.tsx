@@ -515,7 +515,7 @@ function BlossomTree({ kind }: { kind: 'dao' | 'mai' }) {
           key={group}
           box={box}
           pivot={[0, -120]}
-          className="tet-rock tet-charms"
+          className="theme-rock tet-charms"
           delay={group * -1.7}
         >
           {CHARMS.map(([x, y, lantern], i) =>
@@ -649,7 +649,7 @@ function NeuPole() {
         ))}
         <path d="M-12 4q14-9 28 0z" fill="#8f6b4c" />
       </Piece>
-      <Piece box={box} pivot={[2, -150]} className="tet-rock tet-flag" delay={-3}>
+      <Piece box={box} pivot={[2, -150]} className="theme-rock tet-flag" delay={-3}>
         {[
           ['#2f7fd0', 0],
           ['#ffd23d', 5],
@@ -663,7 +663,7 @@ function NeuPole() {
           />
         ))}
       </Piece>
-      <Piece box={box} pivot={[-26, -204]} className="tet-rock tet-banner" delay={-1.5}>
+      <Piece box={box} pivot={[-26, -204]} className="theme-rock tet-banner" delay={-1.5}>
         <path d="M-26-206v8" stroke="#ffcf52" strokeWidth="1.3" />
         <path d="M-40-198h28v100l-14 9-14-9z" fill="url(#tet-red-side)" />
         <path

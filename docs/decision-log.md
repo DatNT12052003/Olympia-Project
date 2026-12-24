@@ -79,7 +79,7 @@
 | DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 | DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
 | DL-060 | 2026-12-24 | Nghiệp vụ  | Header chung và menu bên trái theo vai trò; Super Admin chỉ có giao diện quản trị | Đề xuất         |
-| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
+| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết, Hải tặc…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
 
 ---
 
@@ -455,7 +455,7 @@
 ### DL-061 – Theme giao diện do Super Admin chọn
 
 - **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu.
-- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme, theme Giáng sinh và Tết Nguyên đán, chủ dự án đang dùng thử).
+- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme, theme Giáng sinh, Tết Nguyên đán và Hải tặc, chủ dự án đang dùng thử).
 - **Bối cảnh:** Muốn web đổi không khí theo dịp (Giáng sinh, Tết, Quốc khánh) hoặc theo sở thích của trẻ (hải tặc, ninja), nhưng không làm khó người đang thi.
 - **Quyết định:**
   - Theme là một khóa trong cấu hình hệ thống (DL-049), giá trị thuộc danh sách có sẵn `UI_THEMES`. Super Admin chọn ở `/quan-tri/cau-hinh`, bấm để xem thử trên máy mình rồi mới áp dụng cho cả web. Mỗi lần đổi được ghi nhật ký.
@@ -463,6 +463,7 @@
   - Theme chỉ ghi đè token màu và thêm hình trang trí nằm sau nội dung hoặc ở mép màn hình. Hình động (ông già Noel phát quà, xe tuần lộc, múa lân, rồng, pháo hoa...) có ở trang chủ, đăng nhập, vào phòng, sảnh chờ và trang kết quả; trang quản lý chỉ có vài hạt mờ và hình ở menu, header. Đang thi thì chỉ còn phong cảnh tối đứng yên và vài hạt mờ; trả lời đúng có vài biểu tượng của theme rơi xuống rồi hết ngay. Hình lớn bay ngang của theme Tết (rồng) chỉ có ở trang chủ và trang tài khoản, nơi bầu trời trống; ở trang nhiều thẻ và nút nó bị che thành từng khúc. Pháo hoa, mây và đèn trời nằm ở mép hoặc nửa dưới để không rối phần chữ đầu trang. Bật "giảm chuyển động" thì trang trí đứng yên.
   - Màu ghế thi giữ nguyên ở mọi theme. Đúng luôn là xanh lá, sai luôn là cam, kèm viền và chữ; chỉ độ đậm của nền được chỉnh cho tách khỏi nền sân khấu.
   - Theme Tết dùng nền đỏ mận ngả tím và nền "sai" nâu cam để cam (sai), đỏ (nguy hiểm) vẫn tách khỏi nền; nút chính trên trang quản lý là đỏ đậm, nút nguy hiểm vẫn là nền đỏ nhạt chữ đỏ. Không vẽ con giáp để dùng được mọi năm.
+  - Theme Hải tặc dùng quanh năm: xanh biển ngả lục lam (khác navy mặc định và xanh thông của Giáng sinh) và vàng kho báu. Khinh khí cầu và hải âu theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống; tàu chỉ to ở trang chủ trên máy tính, nơi khác thu nhỏ để buồm không che chữ sát mép biển.
   - Hình do dự án tự vẽ. Theme gợi anime (hải tặc, ninja) **không** dùng nhân vật, logo, tên hay hình lấy từ phim vì web mở công khai.
 - **Phương án đã cân nhắc:** Mỗi người tự chọn theme (chưa cần, có thể thêm sau); Super Admin tự nhập mã màu (dễ ra màu khó đọc); tự đổi theo ngày (để sau).
 - **Hệ quả:** Giao diện không được viết thẳng mã màu mà phải dùng token. Hình cử động phải ghép từ các mảnh trong `features/theme/rig.tsx` (chỉ đổi `transform`/`opacity`, không gắn animation bên trong SVG) để điện thoại yếu không phải vẽ lại liên tục. Test kiểm tra độ tương phản của từng theme. Không cần migration. Khác canvas: màn `Main` chỉ có bảng màu mặc định; trang Cấu hình chưa có board.

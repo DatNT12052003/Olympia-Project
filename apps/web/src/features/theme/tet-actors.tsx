@@ -111,7 +111,7 @@ function Kid({ look }: { look: 'girl' | 'boy' }) {
   const sleeve = { stroke: COATS[look].arm, strokeWidth: 7.5, strokeLinecap: 'round' } as const;
   return (
     <>
-      <Piece box={box} pivot={[9, -46]} className="tet-rock tet-wave">
+      <Piece box={box} pivot={[9, -46]} className="theme-rock tet-wave">
         <path d="M9-46 22-58" {...sleeve} />
         <circle cx="25.5" cy="-61.5" r="4.3" fill="url(#tet-skin)" />
       </Piece>
@@ -122,7 +122,7 @@ function Kid({ look }: { look: 'girl' | 'boy' }) {
         <LiXi x={-22} y={-20} s={0.72} turn={-12} />
         <circle cx="-19" cy="-31" r="4.2" fill="url(#tet-skin)" />
       </Piece>
-      <PieceGroup box={box} pivot={[0, -52]} className="tet-rock tet-head">
+      <PieceGroup box={box} pivot={[0, -52]} className="theme-rock tet-head">
         <KidHead look={look} />
       </PieceGroup>
     </>
@@ -139,7 +139,7 @@ function Drummer() {
     <Piece
       box={box}
       pivot={[side * 9, -62]}
-      className={`tet-beat ${side > 0 ? 'tet-stick' : 'tet-stick tet-stick-left'}`}
+      className={`theme-beat ${side > 0 ? 'tet-stick' : 'tet-stick tet-stick-left'}`}
     >
       <path
         d={`M${side * 25}-50 ${side * 8}-38`}
@@ -165,7 +165,7 @@ function Drummer() {
           <KidBody look="drummer" />
         </g>
       </Piece>
-      <PieceGroup box={box} pivot={[0, -68]} className="tet-rock tet-head">
+      <PieceGroup box={box} pivot={[0, -68]} className="theme-rock tet-head">
         <Place scene={box} box={KID_BOX} x={0} y={-16}>
           <KidHead look="drummer" />
         </Place>
@@ -201,7 +201,7 @@ function EarthGod() {
         <path d="M-17-18h14l-1 14h-12zM3-18h14l-1 14H4z" fill="#33304a" />
         <path d="M-20-4H-2V0h-20q-1-3 2-4zM2-4h18q3 1 2 4H2z" fill="#1f1826" />
       </Piece>
-      <Piece box={box} pivot={[24, -52]} className="tet-rock tet-fan">
+      <Piece box={box} pivot={[24, -52]} className="theme-rock tet-fan">
         <path d="M22-54 36-46" stroke="#f3a01f" strokeWidth="11" strokeLinecap="round" />
         <path d="M37-48 40-62" stroke="#8a5a34" strokeWidth="3.5" strokeLinecap="round" />
         <path
@@ -235,7 +235,7 @@ function EarthGod() {
         />
         <circle cx="-22" cy="-33" r="5.5" fill="url(#tet-skin)" />
       </Piece>
-      <PieceGroup box={box} pivot={[0, -62]} className="tet-rock tet-head">
+      <PieceGroup box={box} pivot={[0, -62]} className="theme-rock tet-head">
         <Piece box={box}>
           <circle cy="-115" r="5.5" fill="#33232c" />
           <path d="M-4-110h8v4h-8z" fill="#ff5a52" />
@@ -271,7 +271,7 @@ function EarthGod() {
 
 export function PlacedGirl(props: ActorProps) {
   return (
-    <Place {...props} box={KID_BOX} className={`tet-rock tet-body ${props.className ?? ''}`}>
+    <Place {...props} box={KID_BOX} className={`theme-rock tet-body ${props.className ?? ''}`}>
       <Kid look="girl" />
     </Place>
   );
@@ -279,7 +279,7 @@ export function PlacedGirl(props: ActorProps) {
 
 export function PlacedBoy(props: ActorProps) {
   return (
-    <Place {...props} box={KID_BOX} className={`tet-rock tet-body ${props.className ?? ''}`}>
+    <Place {...props} box={KID_BOX} className={`theme-rock tet-body ${props.className ?? ''}`}>
       <Kid look="boy" />
     </Place>
   );
@@ -295,7 +295,7 @@ export function PlacedDrummer(props: ActorProps) {
 
 export function PlacedEarthGod(props: ActorProps) {
   return (
-    <Place {...props} box={DIA_BOX} className={`tet-rock tet-body ${props.className ?? ''}`}>
+    <Place {...props} box={DIA_BOX} className={`theme-rock tet-body ${props.className ?? ''}`}>
       <EarthGod />
     </Place>
   );
@@ -308,7 +308,7 @@ export function Swallow({ delay }: { delay: number }) {
   const box = SWALLOW_BOX;
   return (
     <>
-      <Piece box={box} pivot={[0, 0]} className="tet-beat tet-flap" delay={delay}>
+      <Piece box={box} pivot={[0, 0]} className="theme-beat tet-flap" delay={delay}>
         <path d="M4 0Q2-12-12-15-6-6-6 1z" fill="#33415f" />
       </Piece>
       <Piece box={box}>
@@ -317,7 +317,7 @@ export function Swallow({ delay }: { delay: number }) {
         <circle cx="13" cy="-1" r="2.2" fill="#d8453a" />
         <circle cx="12.5" cy="-2.5" r="0.9" fill="#fff" />
       </Piece>
-      <Piece box={box} pivot={[2, 1]} className="tet-beat tet-flap" delay={delay}>
+      <Piece box={box} pivot={[2, 1]} className="theme-beat tet-flap" delay={delay}>
         <path d="M6 1Q6-12-6-15-3-7-6 2z" fill="#46587f" />
       </Piece>
     </>

@@ -3,12 +3,14 @@ import type { CSSProperties } from 'react';
 /**
  * Một lớp hạt rơi (tuyết, lá, cánh hoa): một nền lặp ô vuông trượt xuống đúng một ô. Cả lớp chỉ là
  * một phần tử nên điện thoại yếu vẫn chạy mượt. Người bật giảm chuyển động thấy hạt đứng yên.
+ * `rise` thì hạt bay lên (bong bóng).
  */
 export function FallingLayer({
   image,
   tile,
   seconds,
   opacity,
+  rise = false,
 }: {
   /** Giá trị `background-image`, vẽ trong ô `tile` × `tile` px. */
   image: string;
@@ -16,6 +18,7 @@ export function FallingLayer({
   /** Thời gian rơi hết một ô. */
   seconds: number;
   opacity: number;
+  rise?: boolean;
 }) {
   return (
     <div
@@ -27,6 +30,7 @@ export function FallingLayer({
           backgroundImage: image,
           backgroundSize: `${tile}px ${tile}px`,
           animationDuration: `${seconds}s`,
+          ...(rise && { animationDirection: 'reverse' }),
           '--theme-tile': `${tile}px`,
         } as CSSProperties
       }

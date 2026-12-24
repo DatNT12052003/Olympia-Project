@@ -3,7 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 /**
  * Ghép hình cử động từ nhiều mảnh: mỗi mảnh là một phần tử riêng xếp chồng trong cùng một khung nên
  * trình duyệt di chuyển bằng GPU, không phải vẽ lại. Đừng gắn animation vào thẻ nằm BÊN TRONG một
- * <svg>: cách đó làm điện thoại yếu phải vẽ lại liên tục.
+ * <svg>: cách đó làm điện thoại yếu phải vẽ lại liên tục. Hạn chế `clipPath`; nếu cần thì đặt id bằng
+ * `useId`, vì id trùng với bản nằm trong phần tử `display: none` làm khuôn cắt mất tác dụng.
  */
 
 /** Khung tọa độ `[x, y, rộng, cao]` như `viewBox` của SVG. */

@@ -46,7 +46,7 @@ afterEach(() => {
 });
 
 describe('Theme giao diện (DL-061)', () => {
-  it.each(['christmas', 'tet'])(
+  it.each(['christmas', 'tet', 'pirate'])(
     'khách thấy theme %s; lần tải sau dùng ngay theme đã nhớ',
     async (theme) => {
       mockApi({ 'GET /settings/public': () => publicSettings(theme) });
@@ -162,6 +162,8 @@ describe('Hiệu ứng ăn mừng theo theme', () => {
     expect(show('christmas', 'wrong')).toBe('');
     expect(show('tet', 'correct')).toContain('🧧');
     expect(show('tet', 'wrong')).toBe('');
+    expect(show('pirate', 'correct')).toContain('💎');
+    expect(show('pirate', 'wrong')).toBe('');
   });
 
   it('theme mặc định giữ nguyên: chỉ viền sáng và pháo giấy màu', () => {

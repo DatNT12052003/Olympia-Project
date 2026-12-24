@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useId } from 'react';
 import { type Box, Piece, PieceGroup, Place } from './rig';
 
 /** Lân và rồng của theme Tết; màu chuyển lấy từ `ArtDefs` của tet-art.tsx. */
@@ -11,7 +11,7 @@ function LionLeg({ x, far = false, back = false }: { x: number; far?: boolean; b
     <Piece
       box={LION_BOX}
       pivot={[x, -40]}
-      className={`tet-beat tet-step ${back ? 'tet-step-back' : ''}`}
+      className={`theme-beat tet-step ${back ? 'tet-step-back' : ''}`}
     >
       <g transform={`translate(${x} -40)`}>
         <path
@@ -54,6 +54,8 @@ const LION_SCALES = Array.from({ length: 6 }, (_, i) => 5 - i).map((r) => ({
 /** Con lân múa: đầu nhìn thẳng, mình vải phủ hai người, đầu gật, miệng đớp, tai vẫy, mắt chớp. */
 export function Lion() {
   const box = LION_BOX;
+  // Tên khuôn cắt phải riêng từng con: trùng tên với bản trong phần tử đang ẩn thì khuôn mất tác dụng.
+  const cloth = useId();
   return (
     <>
       <Piece box={box}>
@@ -63,8 +65,8 @@ export function Lion() {
       <LionLeg x={20} far />
       <LionLeg x={-68} />
       <LionLeg x={8} back />
-      <PieceGroup box={box} pivot={[-10, 0]} className="tet-beat tet-lion-body">
-        <Piece box={box} pivot={[-80, -66]} className="tet-rock tet-tail">
+      <PieceGroup box={box} pivot={[-10, 0]} className="theme-beat tet-lion-body">
+        <Piece box={box} pivot={[-80, -66]} className="theme-rock tet-tail">
           <path
             d="M-74-54Q-98-54-103-74-106-92-94-108-95-98-88-96-86-108-74-114-78-104-72-100-68-92-76-86-82-80-78-74-74-70-68-72z"
             fill="url(#tet-orange)"
@@ -79,10 +81,10 @@ export function Lion() {
             d="M42-90Q46-106 28-111 32-104 24-103 18-113 4-109 11-104 5-100-4-108-17-101-9-98-14-93-24-101-36-95-28-93-32-88-44-99-57-96-50-92-54-88-67-94-77-85-70-83-72-76z"
             fill="url(#tet-gold)"
           />
-          <clipPath id="tet-lion-cloth">
+          <clipPath id={cloth}>
             <path d={LION_CLOTH} />
           </clipPath>
-          <g clipPath="url(#tet-lion-cloth)">
+          <g clipPath={`url(#${cloth})`}>
             <path d={LION_CLOTH} fill="#c81f30" />
             {LION_SCALES.map(({ y, d, fill }) => (
               <path key={y} d={d} fill={fill} stroke="#ffce4a" strokeWidth="1.3" />
@@ -109,7 +111,7 @@ export function Lion() {
           />
         </Piece>
         <PieceGroup box={box} pivot={[24, -58]} className="tet-lion-look">
-          <PieceGroup box={box} pivot={[24, -58]} className="tet-beat tet-nod">
+          <PieceGroup box={box} pivot={[24, -58]} className="theme-beat tet-nod">
             <LionHead />
           </PieceGroup>
         </PieceGroup>
@@ -150,7 +152,7 @@ function LionHead() {
           <path d={MANE_INNER} fill="url(#tet-fur)" />
         </g>
       </Piece>
-      <Piece box={box} pivot={[50, -92]} className="tet-beat tet-ear">
+      <Piece box={box} pivot={[50, -92]} className="theme-beat tet-ear">
         <g transform={face}>
           {[-1, 1].map((side) => (
             <g key={side} transform={`translate(${side * 32} -26) rotate(${side * 52})`}>
@@ -162,7 +164,7 @@ function LionHead() {
           ))}
         </g>
       </Piece>
-      <Piece box={box} pivot={[50, -66]} className="tet-beat tet-jaw">
+      <Piece box={box} pivot={[50, -66]} className="theme-beat tet-jaw">
         <g transform={face}>
           <path
             d="M-30 14Q-33 32-24 42-22 38-19 37-17 47-9 52-8 46-5 44 0 54 7 56 7 49 9 45 16 50 21 48 20 42 22 38 28 41 32 34 35 26 32 14z"
@@ -240,7 +242,7 @@ function LionHead() {
           ))}
         </g>
       </Piece>
-      <Piece box={box} pivot={[50, -112]} className="tet-beat tet-pom">
+      <Piece box={box} pivot={[50, -112]} className="theme-beat tet-pom">
         <g transform={face}>
           {(
             [
@@ -335,7 +337,7 @@ function DragonHead() {
   const box = DRAGON_HEAD_BOX;
   return (
     <>
-      <Piece box={box} pivot={[0, -4]} className="tet-rock tet-mane">
+      <Piece box={box} pivot={[0, -4]} className="theme-rock tet-mane">
         <path
           d="M12-26Q-8-40-28-34-18-30-16-24-32-26-42-14-28-16-22-10-36-6-40 8-28 0-20 4-28 12-24 24-14 12-2 16L16 4z"
           fill="url(#tet-red)"
@@ -361,7 +363,7 @@ function DragonHead() {
           strokeLinecap="round"
         />
       </Piece>
-      <Piece box={box} pivot={[14, 8]} className="tet-beat tet-jaw">
+      <Piece box={box} pivot={[14, 8]} className="theme-beat tet-jaw">
         <path d="M6 6Q12 24 32 21 46 19 45 9z" fill="url(#tet-orange)" />
         <path d="M14 8Q20 17 32 15 40 14 41 8z" fill="#8f1226" />
         <path d="M20 10q14-3 24 2-10 6-24-2z" fill="#ff7f86" />
@@ -388,7 +390,7 @@ function DragonHead() {
         <path d="M10-20q8-10 20-3 5-5 9-2-5 2-7 7-10-6-22-2z" fill="url(#tet-red)" />
         <circle cx="10" cy="0" r="5" fill="#ff8a5c" opacity="0.6" />
       </Piece>
-      <Piece box={box} pivot={[48, -3]} className="tet-rock tet-whisker">
+      <Piece box={box} pivot={[48, -3]} className="theme-rock tet-whisker">
         <path
           d="M48-3Q64-2 60 12T68 30M46-2Q54 8 46 18T48 36"
           fill="none"
@@ -511,7 +513,7 @@ export function Dragon() {
         size={1}
         head={1}
       />
-      <Piece box={scene} className="tet-rock tet-chase">
+      <Piece box={scene} className="theme-rock tet-chase">
         <circle cx="366" cy="-6" r="20" fill="url(#tet-halo)" />
         <path
           d="M355-2Q344-16 358-26 356-18 361-16 360-26 369-31 367-22 372-19 376-22 375-27 384-16 377-2z"
