@@ -1,5 +1,7 @@
 import {
   createUploadResponseSchema,
+  type ImportQuestionsRequest,
+  importQuestionsResponseSchema,
   MEDIA_RULES,
   type MediaKind,
   type MediaView,
@@ -105,6 +107,13 @@ export function useDeleteQuestions() {
       { ids },
       { schema: z.object({ deleted: z.number() }), auth: true },
     ),
+  );
+}
+
+/** Nhập câu hỏi đã tách từ file (DL-058). */
+export function useImportQuestions() {
+  return useQbMutation((input: ImportQuestionsRequest) =>
+    apiPost('/questions/import', input, { schema: importQuestionsResponseSchema, auth: true }),
   );
 }
 

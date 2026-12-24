@@ -17,6 +17,26 @@ import { QuestionEntity } from './question.entity';
 
 type QuestionInput = z.output<typeof questionInputSchema>;
 
+/** Cột của câu hỏi từ dữ liệu nhập đã kiểm tra. */
+export function questionFields(input: QuestionInput) {
+  return {
+    answerType: input.answer.type,
+    content: input.content,
+    answer: input.answer,
+    explanation: input.explanation,
+    mediaId: input.mediaId,
+    subject: input.subject,
+    topic: input.topic,
+    grade: input.grade,
+    difficulty: input.difficulty,
+    rounds: input.rounds,
+    defaultPoints: input.defaultPoints,
+    defaultTimeSeconds: input.defaultTimeSeconds,
+    tags: input.tags,
+    searchText: buildSearchText(input),
+  };
+}
+
 /** Escape ký tự đặc biệt của LIKE. */
 function likePattern(term: string): string {
   return `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -40,25 +60,6 @@ export function createQuestionsService({ dataSource, media }: QuestionsServiceDe
     const question = await repo.findOneBy({ id, ownerUserId: actor.userId, deletedAt: IsNull() });
     if (!question) throw new NotFoundError('Không tìm thấy câu hỏi.');
     return question;
-  }
-
-  function fields(input: QuestionInput) {
-    return {
-      answerType: input.answer.type,
-      content: input.content,
-      answer: input.answer,
-      explanation: input.explanation,
-      mediaId: input.mediaId,
-      subject: input.subject,
-      topic: input.topic,
-      grade: input.grade,
-      difficulty: input.difficulty,
-      rounds: input.rounds,
-      defaultPoints: input.defaultPoints,
-      defaultTimeSeconds: input.defaultTimeSeconds,
-      tags: input.tags,
-      searchText: buildSearchText(input),
-    };
   }
 
   return {
@@ -130,7 +131,9 @@ export function createQuestionsService({ dataSource, media }: QuestionsServiceDe
 
     async create(actor: UserPrincipal, input: QuestionInput): Promise<QuestionView> {
       if (input.mediaId) await media.assertUsable(actor, input.mediaId, null);
-      const saved = await repo.save(repo.create({ ownerUserId: actor.userId, ...fields(input) }));
+      const saved = await repo.save(
+        repo.create({ ownerUserId: actor.userId, ...questionFields(input) }),
+      );
       const [view] = await views([saved]);
       return view!;
     },
@@ -139,7 +142,7 @@ export function createQuestionsService({ dataSource, media }: QuestionsServiceDe
     async update(actor: UserPrincipal, id: string, input: QuestionInput): Promise<QuestionView> {
       const question = await loadOwn(actor, id);
       if (input.mediaId) await media.assertUsable(actor, input.mediaId, question.mediaId);
-      Object.assign(question, fields(input));
+      Object.assign(question, questionFields(input));
       const saved = await repo.save(question);
       const [view] = await views([saved]);
       return view!;

@@ -1,5 +1,6 @@
 import {
   appendSetItemsRequestSchema,
+  importQuestionsRequestSchema,
   publicSetListQuerySchema,
   questionIdsRequestSchema,
   questionInputSchema,
@@ -14,6 +15,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requirePermission, userPrincipal } from '../../shared/auth/http-auth';
 import type { PublicSetsService } from './public-sets.service';
+import type { QuestionImportService } from './question-import.service';
 import type { QuestionSetsService } from './question-sets.service';
 import type { QuestionsService } from './questions.service';
 
@@ -21,7 +23,10 @@ const idParams = z.object({ id: z.uuid() });
 const versionParams = z.object({ versionId: z.uuid() });
 
 /** `/api/questions`: ngân hàng câu hỏi của Host (5.1, 5.2). */
-export function createQuestionsRouter(questions: QuestionsService): Router {
+export function createQuestionsRouter(
+  questions: QuestionsService,
+  imports: QuestionImportService,
+): Router {
   const router = Router();
   router.use(requirePermission(SystemPermission.ManageOwnQuestions));
 
@@ -36,6 +41,12 @@ export function createQuestionsRouter(questions: QuestionsService): Router {
   router.post('/', async (req, res) => {
     const input = questionInputSchema.parse(req.body);
     res.status(201).json({ question: await questions.create(userPrincipal(req), input) });
+  });
+
+  /** Nhập nhiều câu hỏi đã tách từ file Excel/CSV (DL-058). */
+  router.post('/import', async (req, res) => {
+    const input = importQuestionsRequestSchema.parse(req.body);
+    res.status(201).json(await imports.importQuestions(userPrincipal(req), input));
   });
 
   /** Ẩn nhiều câu hỏi (xóa mềm, BR-QB-03). */

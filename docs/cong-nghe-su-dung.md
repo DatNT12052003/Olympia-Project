@@ -62,7 +62,7 @@ PostgreSQL        Redis                 Object Storage (S3)
 | Hàng đợi / job        | BullMQ (Redis)                                  |  Đề xuất   | Gửi email, đóng phòng không hoạt động (BR-ROOM-02), xóa dữ liệu (BR-DATA-03). Đồng hồ câu hỏi **không** chạy qua queue. |
 | Logging               | Pino                                            |  Đề xuất   | Log JSON có cấu trúc, không ghi token/mật khẩu.                                                         |
 | Tài liệu API          | OpenAPI (sinh từ schema Zod)                    |  Đề xuất   |                                                                                                         |
-| Import Excel/CSV      | SheetJS hoặc `csv-parse`                        |  Đề xuất   | Giai đoạn sau (mục 5.3 đặc tả).                                                                         |
+| Import Excel/CSV | `read-excel-file`, `write-excel-file` (trình duyệt) | Đã dùng | DL-058. CSV tự tách. |
 
 ### 3.1. Game Engine và đồng hồ phía server
 

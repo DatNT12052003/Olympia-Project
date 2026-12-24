@@ -15,7 +15,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Badge, Spinner } from '../../components/Card';
-import { PlusIcon } from '../../components/icons';
+import { PlusIcon, UploadIcon } from '../../components/icons';
 import { Modal } from '../../components/Modal';
 import { SelectField, TextField } from '../../components/TextField';
 import {
@@ -635,13 +635,22 @@ export function QuestionBankPage() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[28px] font-bold leading-tight">Ngân hàng câu hỏi</h1>
-        <Link
-          to="/ngan-hang/cau-hoi/moi"
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white no-underline hover:bg-brand-700 hover:text-white hover:no-underline"
-        >
-          <PlusIcon />
-          Thêm câu hỏi
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/ngan-hang/nhap"
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-900 no-underline hover:bg-slate-50 hover:text-slate-900 hover:no-underline"
+          >
+            <UploadIcon />
+            Nhập từ file
+          </Link>
+          <Link
+            to="/ngan-hang/cau-hoi/moi"
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white no-underline hover:bg-brand-700 hover:text-white hover:no-underline"
+          >
+            <PlusIcon />
+            Thêm câu hỏi
+          </Link>
+        </div>
       </header>
 
       <div

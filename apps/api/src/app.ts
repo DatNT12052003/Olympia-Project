@@ -104,6 +104,8 @@ export function createApp({
   app.set('trust proxy', env.TRUST_PROXY);
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  // Nhập câu hỏi từ file gửi tới 200 câu một lần; các API khác giữ giới hạn nhỏ.
+  app.use('/api/questions/import', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   if (metrics) app.use(metrics.httpMiddleware());
@@ -143,7 +145,10 @@ export function createApp({
     }),
   );
   api.use('/media', createMediaRouter(questionBank.mediaService));
-  api.use('/questions', createQuestionsRouter(questionBank.questionsService));
+  api.use(
+    '/questions',
+    createQuestionsRouter(questionBank.questionsService, questionBank.questionImportService),
+  );
   api.use('/question-sets', createQuestionSetsRouter(questionBank.questionSetsService));
   api.use('/public-question-sets', createPublicSetsRouter(questionBank.publicSetsService));
   api.use('/moderation/question-sets', createModerationRouter(questionBank.publicSetsService));

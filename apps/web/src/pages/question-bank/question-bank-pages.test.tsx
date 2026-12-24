@@ -186,6 +186,51 @@ describe('Bộ đề', () => {
   });
 });
 
+describe('Nhập câu hỏi từ file (DL-058)', () => {
+  it('xem trước, báo dòng lỗi rồi chỉ nhập câu hợp lệ vào bộ đề mới', async () => {
+    const session = signIn();
+    const { requests } = mockApi({
+      'POST /auth/refresh': () => jsonResponse(session),
+      'GET /question-sets': () => jsonResponse({ items: [] }),
+      'POST /questions/import': () =>
+        jsonResponse({ created: 1, reused: 1, added: 2, setId: SET_ID }, 201),
+    });
+    renderApp('/ngan-hang/nhap');
+
+    const csv = [
+      'Câu hỏi,A,B,Đáp án,Vòng thi',
+      '1 + 1 = ?,2,3,A,Khởi động',
+      'Thủ đô nước Pháp?,,,Paris,',
+      'Thiếu đáp án,,,,',
+    ].join('\n');
+    await userEvent.upload(
+      await screen.findByLabelText('Chọn file câu hỏi'),
+      new File([csv], 'de_cuoi-tuan.csv', { type: 'text/csv' }),
+    );
+
+    expect(await screen.findByText('1 dòng có lỗi và sẽ không được nhập')).toBeInTheDocument();
+    expect(screen.getByText('Dòng 4')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Câu hỏi sẽ được nhập' })).toHaveTextContent('Paris');
+    expect(screen.getByLabelText('Tên bộ đề')).toHaveValue('de cuoi tuan');
+    await userEvent.click(screen.getByRole('button', { name: 'Nhập 2 câu hỏi' }));
+
+    expect(await screen.findByRole('link', { name: 'Mở bộ đề' })).toHaveAttribute(
+      'href',
+      `/ngan-hang/bo-de/${SET_ID}`,
+    );
+    expect(screen.getByText(/1 câu trùng/)).toBeInTheDocument();
+    const sent = requests.find((r) => r.path === '/questions/import')?.body as {
+      questions: { content: string; rounds: string[] }[];
+      target: unknown;
+    };
+    expect(sent.target).toEqual({ kind: 'new_set', name: 'de cuoi tuan' });
+    expect(sent.questions.map((q) => [q.content, q.rounds])).toEqual([
+      ['1 + 1 = ?', ['warmup']],
+      ['Thủ đô nước Pháp?', []],
+    ]);
+  });
+});
+
 describe('Duyệt bộ câu hỏi public', () => {
   const review: ReviewDetail = {
     versionId: VERSION_ID,

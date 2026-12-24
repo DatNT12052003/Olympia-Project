@@ -1,5 +1,6 @@
 import {
   apiErrorBodySchema,
+  importQuestionsResponseSchema,
   matchShortAnswer,
   type QuestionInput,
   questionListSchema,
@@ -489,5 +490,90 @@ describe('Chia sẻ public và kiểm duyệt (5.4)', () => {
     );
     expect((await other.api.delete(`/api/question-sets/${set.id}`)).status).toBe(404);
     expect((await other.api.post(`/api/question-sets/${set.id}/publish`)).status).toBe(404);
+  });
+});
+
+describe('Nhập câu hỏi từ file (DL-058)', () => {
+  const rows: QuestionInput[] = [
+    { ...mcq, rounds: ['warmup'] },
+    {
+      content: 'Từ khóa',
+      answer: { type: 'short_answer', answer: 'OLYMPIA' },
+      rounds: ['obstacle'],
+    },
+    { content: 'Hàng 1', answer: { type: 'short_answer', answer: 'PARIS' }, rounds: ['obstacle'] },
+    { content: 'Trái Đất quay quanh Mặt Trời?', answer: { type: 'true_false', correct: true } },
+  ];
+
+  it('tạo bộ đề mới, xếp vòng theo file và giữ thứ tự dòng', async () => {
+    const { api } = await host();
+    const res = await api.post('/api/questions/import', {
+      questions: rows,
+      target: { kind: 'new_set', name: 'Đề cuối tuần' },
+    });
+    expect(res.status).toBe(201);
+    const result = importQuestionsResponseSchema.parse(res.body);
+    expect(result).toMatchObject({ created: 4, reused: 0, added: 4 });
+
+    const set = questionSetDetailSchema.parse(
+      (await api.get(`/api/question-sets/${result.setId}`)).body.set,
+    );
+    expect(set.name).toBe('Đề cuối tuần');
+    expect(set.roundCounts).toMatchObject({ warmup: 1, obstacle: 2 });
+    expect(
+      set.items.filter((item) => item.round === 'obstacle').map((item) => item.question.content),
+    ).toEqual(['Từ khóa', 'Hàng 1']);
+    const list = questionListSchema.parse((await api.get('/api/questions')).body);
+    expect(list.items.map((q) => q.content)).toEqual(rows.map((q) => q.content));
+  });
+
+  it('nhập lại file không tạo bản sao; cùng nội dung nhưng khác đáp án là câu khác', async () => {
+    const { api } = await host();
+    const send = (questions: QuestionInput[], target: object = { kind: 'bank' }) =>
+      api.post('/api/questions/import', { questions, target });
+    expect((await send([...rows, rows[1]!])).body).toEqual({
+      created: 4,
+      reused: 1,
+      added: 0,
+      setId: null,
+    });
+    const again = await send(rows, { kind: 'new_set', name: 'Dùng lại câu cũ' });
+    expect(again.body).toMatchObject({ created: 0, reused: 4, added: 4 });
+    const other = await send([
+      { ...mcq, answer: { type: 'mcq', options: ['1', '2'], correctIndex: 0 } },
+    ]);
+    expect(other.body).toMatchObject({ created: 1, reused: 0 });
+    expect((await api.get('/api/questions')).body.total).toBe(5);
+  });
+
+  it('có câu sai hoặc bộ đề không dùng được thì không lưu câu nào', async () => {
+    const { api } = await host();
+    const stranger = await host();
+    const invalid = await api.post('/api/questions/import', {
+      questions: [...rows, { content: '', answer: { type: 'true_false', correct: true } }],
+      target: { kind: 'bank' },
+    });
+    expect(invalid.status).toBe(400);
+    const others = await stranger.api.post('/api/question-sets', { name: 'Bộ của người khác' });
+    const { id } = questionSetDetailSchema.parse(others.body.set);
+    const forbidden = await api.post('/api/questions/import', {
+      questions: rows,
+      target: { kind: 'set', setId: id },
+    });
+    expect(forbidden.status).toBe(404);
+
+    const own = await api.post('/api/question-sets', { name: 'Bộ gần đầy' });
+    const ownId = questionSetDetailSchema.parse(own.body.set).id;
+    const many = Array.from({ length: 199 }, (_, i) => ({
+      content: `Câu số ${i}: ${'nội dung dài '.repeat(40)}`,
+      answer: { type: 'true_false' as const, correct: true },
+    }));
+    const target = { kind: 'set', setId: ownId };
+    // Thân yêu cầu lớn hơn giới hạn 100kb của các API khác.
+    expect(Buffer.byteLength(JSON.stringify(many))).toBeGreaterThan(100 * 1024);
+    expect((await api.post('/api/questions/import', { questions: many, target })).status).toBe(201);
+    const full = await api.post('/api/questions/import', { questions: rows, target });
+    expect(full.status).toBe(409);
+    expect((await api.get('/api/questions')).body.total).toBe(199);
   });
 });

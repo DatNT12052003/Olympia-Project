@@ -76,6 +76,7 @@
 | DL-055 | 2026-11-20 | Kiến trúc  | Giới hạn chống lạm dụng bổ sung: REST chung theo IP, vào phòng, sự kiện realtime | Đã chấp nhận    |
 | DL-056 | 2026-12-24 | Nghiệp vụ  | Màn người chơi gói trong một màn hình: dải trạng thái, thanh nút ở đáy, hộp đoán từ khóa | Đề xuất         |
 | DL-057 | 2026-12-24 | Nghiệp vụ  | Hết giờ thì tự gửi phương án người chơi đã chọn mà chưa bấm gửi | Đã chấp nhận    |
+| DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 
 ---
 
@@ -398,6 +399,21 @@
 - **Quyết định:** Với câu trắc nghiệm và đúng/sai, máy người chơi tự gửi phương án đang chọn khi đồng hồ trả lời còn khoảng 0,5 giây (đủ để tới server trước hạn, BR-GAME-02). Chưa chọn gì thì không gửi. Câu trả lời ngắn đang gõ dở không tự gửi. Áp dụng cho mọi vòng.
 - **Hệ quả:** Server không đổi: vẫn tự quyết đáp án có đúng hạn không, và thời gian trả lời tính theo lúc nhận (Tăng tốc: tự gửi được xếp sau người gửi sớm). Mạng trễ quá khoảng 0,8 giây hoặc mất kết nối đúng lúc đó thì đáp án vẫn không kịp.
 - **Liên quan:** BR-GAME-02, DL-056.
+
+### DL-058 – Nhập câu hỏi từ Excel/CSV
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu làm lại tính năng trên nhánh `feature/v2` (thay bản ở nhánh `feature/import-questions`).
+- **Trạng thái:** Đề xuất (đã cài đặt; các chi tiết dưới đây là mặc định đề xuất).
+- **Bối cảnh:** Soạn từng câu qua form rất chậm khi cần cả bộ đề (mục 5.3 đặc tả).
+- **Quyết định:**
+  - Trang `/ngan-hang/nhap`: tải file mẫu (.xlsx, có trang hướng dẫn), chọn file .xlsx hoặc CSV UTF-8, xem trước, báo lỗi theo số dòng. Dòng lỗi không được nhập; các dòng đúng vẫn nhập được.
+  - Tách file ở trình duyệt bằng `read-excel-file`/`write-excel-file` (chỉ tải khi dùng). Server không nhận tệp, chỉ nhận câu hỏi đã tách qua `POST /api/questions/import` và kiểm tra lại bằng cùng schema.
+  - Tối đa 200 câu mỗi lần, 30 lần mỗi giờ. Lưu tất cả hoặc không lưu câu nào.
+  - Câu cùng nội dung và đáp án với câu đang có (không kèm media) được dùng lại, không tạo bản sao; các cột khác của câu cũ không bị sửa.
+  - Lưu vào ngân hàng, kèm bộ đề mới hoặc bộ đề có sẵn; trong bộ đề, câu xếp vào vòng ghi đầu tiên, giữ thứ tự dòng.
+- **Phương án thay thế:** `exceljs`, SheetJS (nặng hơn hoặc bản trên npm không còn cập nhật); tải tệp lên server để tách (thêm bề mặt tấn công và phải lưu tệp tạm).
+- **Hệ quả:** File không mang được media; thêm ảnh/video/âm thanh sau trong trang sửa câu hỏi. Chưa có xuất câu hỏi ra file. Trang này chưa có board trên canvas, đang theo `Main` và board `QuestionBank`.
+- **Liên quan:** Mục 5.1–5.3 đặc tả; BR-QB-01; DL-035.
 
 ---
 

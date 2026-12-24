@@ -192,6 +192,11 @@ export function createQuestionSetsService({
   return {
     detail,
 
+    /** Dùng trong transaction của module (nhập câu hỏi): khóa bộ đề của Host rồi thêm câu. */
+    lockOwn: (manager: EntityManager, actor: UserPrincipal, setId: string) =>
+      loadOwn(manager, actor, setId, true),
+    appendWithin: append,
+
     async list(actor: UserPrincipal): Promise<QuestionSetSummary[]> {
       const sets = await dataSource.getRepository(QuestionSetEntity).find({
         where: { ownerUserId: actor.userId, deletedAt: IsNull() },
