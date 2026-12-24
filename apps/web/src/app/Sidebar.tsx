@@ -16,6 +16,7 @@ import {
 import { useOrganizations, useReports } from '../features/admin/admin-api';
 import { isAdminOnly, userHasPermission } from '../features/auth/use-auth';
 import { useReviewQueue } from '../features/question-bank/qb-api';
+import { ThemeMenuArt } from '../features/theme/ThemeDecor';
 
 function NavItem({
   to,
@@ -145,7 +146,7 @@ function AdminItems({ user }: { user: CurrentUser }) {
 
 /**
  * Menu bên trái, nằm dưới header (DL-060). Host thấy mục tổ chức thi, Super Admin chỉ thấy mục
- * quản trị, Manager thấy cả hai nhóm. Dưới `lg` thì ẩn cho tới khi bấm nút Menu ở header.
+ * quản trị, Manager thấy cả hai nhóm. 65px: chiều cao header kể cả viền. Dưới `lg` thì ẩn cho tới khi bấm nút Menu ở header.
  */
 export function Sidebar({
   id,
@@ -160,10 +161,11 @@ export function Sidebar({
     <nav
       id={id}
       aria-label="Điều hướng chính"
-      className={`${open ? 'flex' : 'hidden'} flex-col gap-5 bg-stage-900 px-4 pt-2 pb-4 text-white lg:sticky lg:top-16 lg:border-r lg:border-stage-700 lg:flex lg:h-[calc(100dvh-4rem)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:py-5`}
+      className={`${open ? 'flex' : 'hidden'} flex-col gap-5 bg-stage-900 px-4 pt-2 pb-4 text-white lg:sticky lg:top-[65px] lg:border-r lg:border-stage-700 lg:flex lg:h-[calc(100dvh-65px)] lg:w-60 lg:shrink-0 lg:overflow-y-auto lg:py-5`}
     >
       {user && !isAdminOnly(user) && <HostItems user={user} />}
       {user && userHasPermission(user, SystemPermission.ManageUsers) && <AdminItems user={user} />}
+      <ThemeMenuArt />
     </nav>
   );
 }

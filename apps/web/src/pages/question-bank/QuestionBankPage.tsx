@@ -351,7 +351,7 @@ function QuestionsTab() {
                 {items.map((question) => (
                   <tr
                     key={question.id}
-                    className={`border-t border-slate-100 ${selected.has(question.id) ? 'bg-[#F5F7FF]' : ''}`}
+                    className={`border-t border-slate-100 ${selected.has(question.id) ? 'bg-brand-50/60' : ''}`}
                   >
                     <td className="px-4 py-3.5">
                       <input

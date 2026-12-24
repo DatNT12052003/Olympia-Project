@@ -6,6 +6,7 @@ import { RouterProvider } from 'react-router/dom';
 import { createQueryClient } from './app/query-client';
 import { routes } from './app/routes';
 import { initAuthSession } from './lib/auth-session';
+import { initTheme } from './features/theme/use-theme';
 import { installErrorReporter } from './lib/error-reporter';
 import './index.css';
 
@@ -15,6 +16,7 @@ if (!rootElement) {
 }
 
 if (import.meta.env.PROD) installErrorReporter();
+initTheme();
 initAuthSession();
 const queryClient = createQueryClient();
 const router = createBrowserRouter(routes);

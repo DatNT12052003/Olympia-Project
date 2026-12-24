@@ -17,6 +17,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // Test độ tương phản của theme đọc mã màu trong CSS; các file CSS khác vẫn bỏ qua cho nhanh.
+    css: { include: [/src\/index\.css/, /themes\.css/] },
     restoreMocks: true,
     unstubGlobals: true,
   },

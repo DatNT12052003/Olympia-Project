@@ -73,6 +73,31 @@ async function organizationWithManager() {
 }
 
 describe('Cấu hình hệ thống /api/admin/settings (DL-049)', () => {
+  it('theme: chỉ Super Admin đổi, khách đọc được ngay, có ghi nhật ký (DL-061)', async () => {
+    const admin = authed(
+      (await createUserAndLogin(ctx, { systemRole: 'super_admin' })).accessToken,
+    );
+    const host = authed((await createUserAndLogin(ctx)).accessToken);
+    const publicTheme = async () =>
+      publicSettingsSchema.parse((await request(ctx.app).get('/api/settings/public')).body).theme;
+
+    expect(await publicTheme()).toBe('default');
+    expect((await host.patch('/api/admin/settings', { theme: 'christmas' })).status).toBe(403);
+    expect((await admin.patch('/api/admin/settings', { theme: 'khong-co' })).status).toBe(400);
+    expect(await publicTheme()).toBe('default');
+
+    expect((await admin.patch('/api/admin/settings', { theme: 'christmas' })).status).toBe(200);
+    expect(await publicTheme()).toBe('christmas');
+    const logs = await ctx.dataSource
+      .getRepository(AdminAuditLogEntity)
+      .findBy({ action: 'system.settings_update' });
+    expect(logs.map((l) => l.details)).toContainEqual({
+      theme: { from: 'default', to: 'christmas' },
+    });
+
+    await admin.patch('/api/admin/settings', { theme: 'default' });
+  });
+
   it('chỉ Super Admin xem/sửa; giá trị áp dụng ngay cho giới hạn phòng và reaction', async () => {
     const admin = authed(
       (await createUserAndLogin(ctx, { systemRole: 'super_admin' })).accessToken,

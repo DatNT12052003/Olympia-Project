@@ -57,3 +57,41 @@ test('header nằm đúng một chỗ ở mọi trang của khách (DL-060)', as
     expect(box.logo?.y).toBe(boxes[0]?.logo?.y);
   }
 });
+
+test('theme Giáng sinh: đổi màu, không tràn ngang, không chặn thao tác (DL-061)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/**', (route) => route.fulfill({ json: { items: [] } }));
+  await page.route('**/api/settings/public', (route) =>
+    route.fulfill({
+      json: {
+        reactions: ['👍'],
+        mediaMaxBytes: { image: 1, video: 1, audio: 1 },
+        theme: 'christmas',
+      },
+    }),
+  );
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+  await page.getByRole('link', { name: 'Vào phòng bằng mã' }).click();
+
+  const backdrop = page.getByTestId('theme-backdrop');
+  await expect(backdrop).toBeVisible();
+  const code = page.getByRole('textbox', { name: 'Mã phòng' });
+  await code.fill('ABC234');
+  await expect(code).toHaveValue('ABC234');
+  await page.getByRole('link', { name: 'Đăng nhập', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
+
+  await page.goto('/vao-phong');
+  await expect(backdrop).toBeVisible();
+  const { overflow, moving } = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    moving: document.getAnimations().length,
+  }));
+  expect(overflow).toBeLessThanOrEqual(0);
+  // Người bật "giảm chuyển động" thấy trang trí đứng yên.
+  expect(moving).toBe(0);
+});

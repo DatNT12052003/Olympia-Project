@@ -5,6 +5,7 @@ import {
   RedirectIfAuthenticated,
   RequireAuth,
 } from '../features/auth/RequireAuth';
+import { ThemeRoot } from '../features/theme/ThemeDecor';
 import { AccountPage } from '../pages/AccountPage';
 import { AdminOrganizationsPage } from '../pages/admin/AdminOrganizationsPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
@@ -43,6 +44,7 @@ import { AppLayout } from './AppLayout';
  */
 export const routes: RouteObject[] = [
   {
+    element: <ThemeRoot />,
     errorElement: <RouteErrorPage />,
     children: [
       { path: 'phong/:roomId', element: <RoomPage /> },

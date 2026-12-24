@@ -1,10 +1,13 @@
 @import 'tailwindcss';
+@import './features/theme/themes.css';
+@import './features/theme/christmas.css';
 
 /*
  * Token theo thiết kế: canvas "Olympia Online – Bộ màn hình", màn Main (nền tảng giao diện).
  * Màn quản lý: nền sáng canvas, nút chính brand-600. Màn thi đấu: nền "sân khấu" stage-900,
  * điểm nhấn accent-400. Màu chữ/viền/trạng thái dùng thang slate, green, orange, amber, red của
- * Tailwind (trùng mã màu trong thiết kế).
+ * Tailwind (trùng mã màu trong thiết kế). Theme theo mùa (DL-061) ghi đè các token này trong
+ * features/theme/themes.css, nên giao diện không được viết thẳng mã màu.
  */
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -16,13 +19,23 @@
   --color-brand-600: #2547c9;
   --color-brand-700: #1d3aa6;
 
+  /* Nền ô được chọn, ô đang mở và viền/ô video trên sân khấu. */
+  --color-stage-active: #1b3170;
+  --color-stage-selected: #2a3f7a;
   --color-stage-200: #c7d2f0;
+  --color-stage-500: #3a53a0;
   --color-stage-700: #2a4385;
+  --color-stage-750: #1e3a75;
   --color-stage-800: #13285e;
   --color-stage-900: #0a1a3f;
 
   --color-accent-400: #f5b82e;
   --color-accent-500: #e0a11a;
+  --color-accent-950: #3a2a0a;
+
+  /* Nền đúng/sai trên sân khấu, luôn kèm viền và chữ. Mọi theme giữ tông xanh lá/cam. */
+  --color-correct-900: #0f3b2a;
+  --color-wrong-900: #3b1d24;
 
   /* Màu 4 vị trí thi, luôn đi kèm số ghế và tên. */
   --color-seat-1: #f5b82e;

@@ -153,9 +153,9 @@ export function OptionGrid({
             key={option + String(index)}
             className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-base ${
               isCorrect
-                ? 'border-2 border-green-500 bg-[#0F3B2A]'
+                ? 'border-2 border-green-500 bg-correct-900'
                 : isMine
-                  ? `border-2 bg-[#2A3F7A] ${correct ? 'border-orange-500' : 'border-accent-400'}`
+                  ? `border-2 ${correct ? 'border-orange-500 bg-wrong-900' : 'border-accent-400 bg-stage-selected'}`
                   : compact
                     ? 'border-2 border-stage-700 bg-stage-800'
                     : 'bg-stage-900'

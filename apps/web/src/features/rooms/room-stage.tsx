@@ -1,12 +1,27 @@
 import { usePublicSettings } from '../system/use-public-settings';
 import { type ReactNode, useEffect, useState } from 'react';
 import { WifiOffIcon } from '../../components/icons';
+import type { BackdropVariant } from '../theme/theme-types';
+import { ThemeBackdrop } from '../theme/ThemeDecor';
 import type { FloatingReaction } from './use-room-channel';
 
-/** Khung trang nền sân khấu cho sảnh chờ / trận đấu. */
-export function StagePage({ children }: { children: ReactNode }) {
+/**
+ * Khung trang nền sân khấu cho sảnh chờ / trận đấu. `backdrop`: kiểu trang trí của theme; `null` khi
+ * màn bên trong tự có nền riêng (PlayerShell). Màn có thanh nút dính đáy gắn `data-stage-dock` vào
+ * thanh đó để cảnh vẽ được nâng lên trên, không bị che.
+ */
+export function StagePage({
+  backdrop = 'full',
+  children,
+}: {
+  backdrop?: BackdropVariant | null;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex min-h-dvh flex-col bg-stage-900 font-sans text-white">{children}</div>
+    <div className="relative isolate flex min-h-dvh flex-col bg-stage-900 font-sans text-white has-[[data-stage-dock]]:[--stage-dock:109px] sm:has-[[data-stage-dock]]:[--stage-dock:81px]">
+      {backdrop && <ThemeBackdrop variant={backdrop} fixed={backdrop === 'quiet'} />}
+      {children}
+    </div>
   );
 }
 

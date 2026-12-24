@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { SettingsIcon } from '../../components/icons';
 import { AvTile, LocalAvControls, LocalMicButton } from '../av/av-ui';
 import { initials, SEAT_BG, SEAT_BORDER } from '../rooms/room-format';
+import { ThemeBackdrop } from '../theme/ThemeDecor';
 import { partLabel, roundTitle, seatStatus } from './match-format';
 import { MatchFxButtons, type MatchFxProps } from './match-fx';
 import { PauseBanner, SeatSquare, TimerBar } from './match-ui';
@@ -92,7 +93,7 @@ function People({ view, room }: { view: MatchView; room: RoomState }) {
   const tile =
     'flex min-w-0 items-center gap-1 overflow-hidden rounded-[10px] border-2 bg-stage-800 p-0.5 sm:gap-1.5 lg:relative lg:block lg:p-0';
   const video =
-    'relative flex size-8 shrink-0 sm:size-10 items-center justify-center overflow-hidden rounded-lg bg-[#1E3A75] lg:h-auto lg:w-full lg:rounded-none';
+    'relative flex size-8 shrink-0 sm:size-10 items-center justify-center overflow-hidden rounded-lg bg-stage-750 lg:h-auto lg:w-full lg:rounded-none';
   const caption =
     'min-w-0 leading-tight lg:absolute lg:bottom-1 lg:right-1 lg:max-w-[calc(100%-8px)] lg:rounded lg:bg-stage-900/85 lg:px-1.5 lg:py-0.5';
   return (
@@ -216,7 +217,8 @@ export function PlayerShell({
       }
       className="group/shell fixed inset-x-0 top-0 z-10 flex h-dvh flex-col bg-stage-900 text-white"
     >
-      <header className="shrink-0 border-b border-[#1E3A75]">
+      <ThemeBackdrop variant="quiet" />
+      <header className="shrink-0 border-b border-stage-750">
         <div className="mx-auto flex max-w-[1400px] items-center gap-2 px-3 py-1.5 group-data-[short]/shell:py-1 sm:px-6 lg:gap-3 lg:py-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-stage-200 group-data-[short]/shell:max-lg:hidden lg:text-[13px]">
@@ -263,7 +265,7 @@ export function PlayerShell({
           </div>
           <div
             ref={setDock}
-            className="flex shrink-0 gap-2.5 border-t border-[#1E3A75] bg-stage-900 px-3 py-2.5 empty:hidden group-data-[short]/shell:py-1.5 sm:px-6 lg:justify-end lg:border-0 lg:px-1 lg:pb-0"
+            className="flex shrink-0 gap-2.5 border-t border-stage-750 bg-stage-900 px-3 py-2.5 empty:hidden group-data-[short]/shell:py-1.5 sm:px-6 lg:justify-end lg:border-0 lg:bg-transparent lg:px-1 lg:pb-0"
           />
         </main>
       </div>

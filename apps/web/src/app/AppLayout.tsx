@@ -6,6 +6,7 @@ import { CloseIcon, MenuIcon } from '../components/icons';
 import { roleLabel } from '../features/auth/role-labels';
 import { isAdminOnly, useAuth } from '../features/auth/use-auth';
 import { initials } from '../features/rooms/room-format';
+import { ThemeBackdrop, ThemeHeaderTrim, ThemeLogoMark } from '../features/theme/ThemeDecor';
 import { Sidebar } from './Sidebar';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -18,17 +19,19 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 /** Header duy nhất của ứng dụng: luôn cùng chiều cao, lề và vị trí tên ứng dụng ở mọi trang. */
 function Header({ children }: { children: ReactNode }) {
   return (
-    <header className="z-20 border-b border-stage-700 bg-stage-900 text-white lg:sticky lg:top-0">
+    <header className="z-20 border-b border-stage-700 bg-stage-900 text-white max-lg:relative lg:sticky lg:top-0">
       <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
         <Link
           to="/"
-          className="shrink-0 hover:no-underline"
+          className="relative shrink-0 text-lg font-extrabold hover:no-underline sm:text-xl"
           aria-label="Olympia Online – trang chủ"
         >
-          <Wordmark className="text-lg sm:text-xl" />
+          <Wordmark className="" />
+          <ThemeLogoMark />
         </Link>
         {children}
       </div>
+      <ThemeHeaderTrim />
     </header>
   );
 }
@@ -131,7 +134,14 @@ export function AppLayout({ bare = false, sidebar = true }: { bare?: boolean; si
             <Outlet />
           </div>
         ) : (
-          <main className={`min-w-0 flex-1 px-4 py-6 sm:py-8 ${guest ? 'lg:px-6' : 'sm:px-10'}`}>
+          <main
+            className={`relative isolate min-w-0 flex-1 px-4 py-6 sm:py-8 ${guest ? 'lg:px-6' : 'sm:px-10'}`}
+          >
+            {pathname === '/' ? (
+              <ThemeBackdrop variant="canvas" />
+            ) : (
+              <ThemeBackdrop variant="page" />
+            )}
             <Outlet />
           </main>
         )}

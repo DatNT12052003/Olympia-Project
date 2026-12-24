@@ -10,6 +10,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { AlertCircleIcon, CheckIcon } from '../../components/icons';
 import { useAuth } from '../../features/auth/use-auth';
 import { joinRoom, usePublicRooms, useRoomLookup } from '../../features/rooms/rooms-api';
+import { ThemeBackdrop, ThemeSceneSpace } from '../../features/theme/ThemeDecor';
 import { ApiError, errorMessage } from '../../lib/api-client';
 import type { FieldErrors } from '../../lib/form-errors';
 
@@ -290,7 +291,7 @@ function JoinForm({ initialCode }: { initialCode: string }) {
       )}
 
       {/* Luôn thấy nút chính trên điện thoại nhỏ (DL-056). */}
-      <div className="sticky bottom-0 -mx-5 bg-stage-900 px-5 py-3 sm:static sm:mx-0 sm:p-0">
+      <div className="sticky bottom-0 -mx-5 bg-stage-900 px-5 py-3 sm:static sm:mx-0 sm:bg-transparent sm:p-0">
         <button
           type="submit"
           disabled={submitting || Boolean(guestsBlocked)}
@@ -350,7 +351,8 @@ export function JoinRoomPage() {
   const initialCode = normalizeCode(codeParam ?? '');
 
   return (
-    <main className="flex-1 bg-stage-900 font-sans text-white">
+    <main className="relative isolate flex-1 bg-stage-900 font-sans text-white">
+      <ThemeBackdrop />
       <div
         className={`flex max-w-5xl flex-col gap-5 px-5 pb-8 pt-5 sm:gap-7 sm:px-10 sm:pt-8 ${
           status === 'anonymous' ? 'mx-auto' : ''
@@ -381,6 +383,7 @@ export function JoinRoomPage() {
           <PublicRooms />
         </div>
       </div>
+      <ThemeSceneSpace />
     </main>
   );
 }

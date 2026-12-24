@@ -27,6 +27,7 @@ import {
   resultHeadline,
   ROUND_SHORT_TITLES,
 } from '../../features/results/results-format';
+import { ThemeBackdrop } from '../../features/theme/ThemeDecor';
 import { ApiError, errorMessage } from '../../lib/api-client';
 
 /** Vương miện trên người vô địch (màn MatchResult). */
@@ -299,7 +300,8 @@ function ResultView({
 
   return (
     <div className="flex-1">
-      <section aria-labelledby="res-h" className="bg-stage-900 text-white">
+      <section aria-labelledby="res-h" className="relative isolate bg-stage-900 text-white">
+        <ThemeBackdrop />
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-6 sm:px-6 sm:pt-7">
           <Link
             to={backTo.to}

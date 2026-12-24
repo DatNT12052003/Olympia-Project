@@ -167,7 +167,7 @@ export function HostMatch({
 
   return (
     <>
-      <header className="border-b border-[#1E3A75]">
+      <header className="border-b border-stage-750">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-0.5">
             <p className="text-[13px] text-stage-200">
@@ -209,7 +209,7 @@ export function HostMatch({
           {view.awaitingHost && !paused && (
             <p
               role="status"
-              className="rounded-xl border border-accent-400 bg-[#3A2A0A] px-4 py-3 text-sm font-semibold text-amber-200"
+              className="rounded-xl border border-accent-400 bg-accent-950 px-4 py-3 text-sm font-semibold text-amber-200"
             >
               Chế độ tự động đang chờ Host xác nhận kết quả (trả lời ngắn không khớp, đáp án chướng
               ngại vật hoặc trả lời bằng lời).
@@ -274,7 +274,7 @@ export function HostMatch({
                   }`}
                 >
                   <div
-                    className={`relative flex h-[110px] items-center justify-center overflow-hidden bg-[#1E3A75] ${
+                    className={`relative flex h-[110px] items-center justify-center overflow-hidden bg-stage-750 ${
                       p.connection !== 'online' || p.eliminated ? 'opacity-45' : ''
                     }`}
                   >

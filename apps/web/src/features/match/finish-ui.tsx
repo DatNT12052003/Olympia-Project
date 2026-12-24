@@ -9,9 +9,9 @@ import { Dock } from './player-shell';
 const ITEM_STATE: Record<FinishPackItemView['state'], { text: string; tone: string }> = {
   pending: { text: '', tone: 'border border-stage-700 text-stage-200' },
   current: { text: 'đang thi', tone: 'bg-accent-400 text-stage-900' },
-  correct: { text: '✓ đúng', tone: 'border border-green-500 bg-[#0F3B2A]' },
-  wrong: { text: '✕ sai', tone: 'border border-orange-500 bg-[#3B1D24]' },
-  stolen: { text: 'bị giành điểm', tone: 'border border-orange-500 bg-[#3B1D24]' },
+  correct: { text: '✓ đúng', tone: 'border border-green-500 bg-correct-900' },
+  wrong: { text: '✕ sai', tone: 'border border-orange-500 bg-wrong-900' },
+  stolen: { text: 'bị giành điểm', tone: 'border border-orange-500 bg-wrong-900' },
   skipped: { text: 'bỏ qua', tone: 'border border-stage-700 text-stage-200' },
   voided: { text: 'đã hủy', tone: 'border border-stage-700 text-stage-200' },
 };

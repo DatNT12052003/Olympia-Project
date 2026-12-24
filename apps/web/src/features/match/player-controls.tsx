@@ -136,7 +136,7 @@ export function AnswerForm({
                 onClick={() => setSelected(index)}
                 className={`flex min-h-14 touch-manipulation items-center gap-3 rounded-[14px] border-[3px] px-3 py-1.5 text-left max-lg:[@media(max-height:700px)]:min-h-[50px] text-lg leading-snug group-data-[short]/shell:min-h-11 group-data-[short]/shell:py-1 lg:min-h-[76px] lg:px-5 lg:text-[22px] ${
                   active
-                    ? 'border-accent-400 bg-[#2A3F7A] font-bold'
+                    ? 'border-accent-400 bg-stage-selected font-bold'
                     : 'border-stage-700 bg-stage-800 font-semibold hover:border-stage-200'
                 }`}
               >
@@ -220,12 +220,12 @@ export function BuzzButton({
 
   return (
     // Ghim ở đáy vùng cuộn: câu hỏi dài hay có ảnh cũng không đẩy nút chuông ra khỏi màn hình.
-    <div className="sticky bottom-0 z-10 flex flex-1 flex-col items-center justify-center gap-3 bg-stage-900/90 p-2 pt-3 group-data-[short]/shell:sm:max-lg:top-0 group-data-[short]/shell:gap-1.5 group-data-[short]/shell:p-1 lg:flex-row lg:gap-8">
+    <div className="sticky bottom-0 z-10 flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-stage-900/90 p-2 pt-3 group-data-[short]/shell:sm:max-lg:top-0 group-data-[short]/shell:gap-1.5 group-data-[short]/shell:p-1 lg:flex-row lg:gap-8 lg:bg-stage-800">
       <button
         type="button"
         onClick={() => void press()}
         disabled={pending}
-        className="flex size-[min(230px,60vw,28vh)] shrink-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-full border-[10px] border-amber-300 bg-accent-400 text-lg font-extrabold text-stage-900 shadow-[0_0_0_8px_rgba(245,184,46,0.18)] hover:bg-accent-500 active:scale-95 disabled:opacity-80 group-data-[short]/shell:size-[136px] group-data-[short]/shell:border-[6px] group-data-[short]/shell:text-sm"
+        className="flex size-[min(230px,60vw,28vh)] shrink-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-full border-[10px] border-amber-300 bg-accent-400 text-lg font-extrabold text-stage-900 shadow-[0_0_0_8px_color-mix(in_srgb,var(--color-accent-400)_18%,transparent)] hover:bg-accent-500 active:scale-95 disabled:opacity-80 group-data-[short]/shell:size-[136px] group-data-[short]/shell:border-[6px] group-data-[short]/shell:text-sm"
       >
         <BellIcon size={52} />
         {label}

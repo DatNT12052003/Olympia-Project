@@ -1,0 +1,60 @@
+/*
+ * Màu của từng theme (DL-061): ghi đè token trong src/index.css khi <html data-theme="...">.
+ * Không đổi màu ghế thi; nền đúng/sai chỉ chỉnh độ đậm để tách khỏi nền sân khấu của theme.
+ */
+@theme {
+  --animate-theme-fall: theme-fall linear infinite;
+  --animate-theme-sway: theme-sway 9s ease-in-out infinite alternate;
+  --animate-theme-twinkle: theme-twinkle 2.4s ease-in-out infinite alternate;
+
+  /* Mỗi lớp rơi đúng một ô lặp nên vòng lặp không bị giật. */
+  @keyframes theme-fall {
+    to {
+      transform: translate3d(0, var(--theme-tile), 0);
+    }
+  }
+
+  @keyframes theme-sway {
+    from {
+      transform: translate3d(-14px, 0, 0);
+    }
+    to {
+      transform: translate3d(14px, 0, 0);
+    }
+  }
+
+  @keyframes theme-twinkle {
+    from {
+      opacity: 0.25;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Giáng sinh: xanh thông, vàng, điểm đỏ ở phần trang trí. */
+[data-theme='christmas'] {
+  --color-canvas: #f5f8f5;
+
+  --color-brand-50: #e9f5ee;
+  --color-brand-100: #d2eadd;
+  --color-brand-600: #13694a;
+  --color-brand-700: #0d4f38;
+
+  --color-stage-active: #17513f;
+  --color-stage-selected: #1f5f4a;
+  --color-stage-200: #cde4da;
+  --color-stage-500: #37846a;
+  --color-stage-700: #2c6a56;
+  --color-stage-750: #1b4f40;
+  --color-stage-800: #0f3a30;
+  --color-stage-900: #07261f;
+
+  --color-accent-400: #fbcb4a;
+  --color-accent-500: #e8b22b;
+  --color-accent-950: #40300c;
+
+  --color-correct-900: #166534;
+  --color-wrong-900: #5a2412;
+}

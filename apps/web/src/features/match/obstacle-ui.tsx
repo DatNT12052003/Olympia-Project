@@ -20,7 +20,7 @@ function Tiles({
       : tone === 'unsolved'
         ? 'bg-orange-800'
         : tone === 'active'
-          ? 'bg-[#2A3F7A]'
+          ? 'bg-stage-selected'
           : tone === 'keyword'
             ? 'border border-stage-700 bg-stage-800 text-stage-200'
             : 'bg-stage-900';
@@ -82,7 +82,7 @@ export function ObstacleBoard({
           <div
             key={row.index}
             className={`flex flex-wrap items-center gap-3 rounded-xl px-3 py-2.5 ${
-              active ? 'border-2 border-accent-400 bg-[#1B3170]' : 'border border-stage-700'
+              active ? 'border-2 border-accent-400 bg-stage-active' : 'border border-stage-700'
             }`}
           >
             <span className="flex w-36 flex-col gap-0.5">
@@ -159,7 +159,7 @@ export function ObstacleImage({
             <div
               key={row.index}
               className={`flex items-center justify-center text-[28px] font-extrabold text-stage-200 ${
-                open ? 'bg-transparent' : 'bg-[#1E3A75]'
+                open ? 'bg-transparent' : 'bg-stage-750'
               }`}
             >
               {!open && row.index}

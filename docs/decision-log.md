@@ -79,6 +79,7 @@
 | DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 | DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
 | DL-060 | 2026-12-24 | Nghiệp vụ  | Header chung và menu bên trái theo vai trò; Super Admin chỉ có giao diện quản trị | Đề xuất         |
+| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
 
 ---
 
@@ -450,6 +451,21 @@
 - **Phương án thay thế:** Một menu gộp cho mọi vai trò (đã thử; Super Admin vẫn thấy phần tổ chức thi); chỉ dùng thanh ngang (không đủ chỗ cho các mục).
 - **Hệ quả:** Chỉ đổi giao diện. Ma trận quyền ở mục 2.2 và backend vẫn cho Super Admin tạo câu hỏi, phòng, kịch bản. Tài khoản Host được nâng lên Super Admin sẽ không còn mở được bộ đề, phòng của mình trên giao diện cho tới khi hạ vai trò. Khác canvas: các board quản lý chưa có header; `Login`, `Register` đặt tên ứng dụng trong panel navy; `CreateRoom`, `ScriptBuilder`, `QuestionEditor` có header riêng chứa nút Lưu và không có menu. Cập nhật canvas sau khi dùng thử ổn.
 - **Liên quan:** Mục 2.2 và 15 đặc tả; BR-ROLE-05.
+
+### DL-061 – Theme giao diện do Super Admin chọn
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu.
+- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme và theme Giáng sinh, chủ dự án đang dùng thử).
+- **Bối cảnh:** Muốn web đổi không khí theo dịp (Giáng sinh, Tết, Quốc khánh) hoặc theo sở thích của trẻ (hải tặc, ninja), nhưng không làm khó người đang thi.
+- **Quyết định:**
+  - Theme là một khóa trong cấu hình hệ thống (DL-049), giá trị thuộc danh sách có sẵn `UI_THEMES`. Super Admin chọn ở `/quan-tri/cau-hinh`, bấm để xem thử trên máy mình rồi mới áp dụng cho cả web. Mỗi lần đổi được ghi nhật ký.
+  - Áp dụng cho mọi trang, mọi vai trò và khách. Trang đang mở nhận theme mới khi tải lại, hoặc khi quay lại tab sau hơn một phút; không đổi giữa chừng khi người chơi đang nhìn màn thi.
+  - Theme chỉ ghi đè token màu và thêm hình trang trí nằm sau nội dung hoặc ở mép màn hình. Hình động (ông già Noel phát quà, xe tuần lộc...) có ở trang chủ, đăng nhập, vào phòng, sảnh chờ và trang kết quả; trang quản lý chỉ có vài hạt mờ và hình ở menu, header. Đang thi thì chỉ còn phong cảnh tối đứng yên và vài hạt mờ; trả lời đúng có vài biểu tượng của theme rơi xuống rồi hết ngay. Bật "giảm chuyển động" thì trang trí đứng yên.
+  - Màu ghế thi giữ nguyên ở mọi theme. Đúng luôn là xanh lá, sai luôn là cam, kèm viền và chữ; chỉ độ đậm của nền được chỉnh cho tách khỏi nền sân khấu.
+  - Hình do dự án tự vẽ. Theme gợi anime (hải tặc, ninja) **không** dùng nhân vật, logo, tên hay hình lấy từ phim vì web mở công khai.
+- **Phương án đã cân nhắc:** Mỗi người tự chọn theme (chưa cần, có thể thêm sau); Super Admin tự nhập mã màu (dễ ra màu khó đọc); tự đổi theo ngày (để sau).
+- **Hệ quả:** Giao diện không được viết thẳng mã màu mà phải dùng token. Hình cử động phải ghép từ các mảnh trong `features/theme/rig.tsx` (chỉ đổi `transform`/`opacity`, không gắn animation bên trong SVG) để điện thoại yếu không phải vẽ lại liên tục. Test kiểm tra độ tương phản của từng theme. Không cần migration. Khác canvas: màn `Main` chỉ có bảng màu mặc định; trang Cấu hình chưa có board.
+- **Liên quan:** DL-049, DL-054, DL-060; mục 15.1 đặc tả.
 
 ---
 

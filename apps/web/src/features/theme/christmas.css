@@ -1,0 +1,682 @@
+/*
+ * Chuyển động của theme Giáng sinh (DL-061). Chỉ đổi transform và opacity, và chỉ gắn vào phần tử
+ * HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx) để máy yếu vẫn mượt.
+ * Động tác nhanh (chân chạy, đèn nháy) gộp nhiều nhịp vào một vòng lặp dài: mỗi lần lặp lại trình duyệt
+ * phải tính lại kiểu của cả trang.
+ * Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên cho người tắt chuyển động.
+ *
+ * Ông già Noel và các hộp quà dùng chung chu kỳ --xmas-run: hộp quà hiện đúng lúc ông dừng lại, nên
+ * đổi mốc dừng trong xmas-run thì phải đổi `at` của RunnerGift trong christmas.tsx.
+ */
+.xmas-sky {
+  container-type: inline-size;
+  --xmas-run: 36s;
+  --xmas-santa: 66px;
+  --xmas-sleigh: 190px;
+  --xmas-drop: 100px;
+}
+
+.xmas-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .xmas-sky {
+    --xmas-run: 52s;
+    --xmas-santa: 98px;
+    --xmas-sleigh: 270px;
+    --xmas-drop: 150px;
+  }
+}
+
+.xmas-night {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(20 74 92 / 0.35) 45%,
+    rgb(38 116 140 / 0.6) 100%
+  );
+}
+
+.xmas-day {
+  background: linear-gradient(to bottom, transparent 35%, rgb(178 216 235 / 0.55) 100%);
+}
+
+.xmas-aurora {
+  background:
+    radial-gradient(ellipse 42% 26% at 30% 34%, rgb(64 224 168 / 0.2), transparent),
+    radial-gradient(ellipse 36% 22% at 58% 22%, rgb(84 170 255 / 0.17), transparent),
+    radial-gradient(ellipse 30% 20% at 78% 40%, rgb(168 120 255 / 0.13), transparent);
+}
+
+/* Làng tuyết: 10 × 1, luôn phủ hết bề ngang; hình trong làng đặt theo % nên không bao giờ lệch. */
+.xmas-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 1280px);
+  aspect-ratio: 10 / 1;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 40rem) {
+  .xmas-scene {
+    width: max(100%, 1600px);
+  }
+}
+
+.xmas-santa {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: var(--xmas-santa);
+  transform: translate3d(26cqw, 0, 0);
+}
+
+.xmas-gift {
+  position: absolute;
+  bottom: 4px;
+  width: calc(var(--xmas-santa) * 0.4);
+  transform-origin: 50% 100%;
+}
+
+.xmas-pose-run {
+  opacity: 0;
+}
+
+.xmas-sleigh {
+  position: absolute;
+  left: 0;
+  width: var(--xmas-sleigh);
+  transform: translate3d(calc(100cqw - var(--xmas-sleigh) - 16px), 0, 0);
+}
+
+.xmas-parachute,
+.xmas-smoke {
+  opacity: 0;
+}
+
+.xmas-mini-sleigh {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  width: 96px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-aurora-drift {
+    animation: xmas-aurora 26s ease-in-out infinite alternate;
+  }
+  .xmas-tree {
+    animation: xmas-tree 34s ease-in-out infinite;
+  }
+  .xmas-noel-tree {
+    animation: xmas-noel-tree 2.6s ease-in-out infinite;
+  }
+  .xmas-bulbs {
+    animation: xmas-bulbs 11s ease-in-out infinite;
+  }
+  .xmas-star {
+    animation: xmas-star 16s ease-in-out infinite;
+  }
+  .xmas-smoke {
+    animation: xmas-smoke 5s ease-out infinite;
+  }
+
+  .xmas-snowman {
+    animation: xmas-snowman 2.8s ease-in-out infinite;
+  }
+  .xmas-snowman-head {
+    animation: xmas-head 4.2s ease-in-out infinite;
+  }
+  .xmas-snowman-hat {
+    animation: xmas-hat 5.6s ease-in-out infinite;
+  }
+  .xmas-wave {
+    animation: xmas-wave 9s ease-in-out infinite;
+  }
+  .xmas-blink {
+    animation: xmas-blink 4.4s linear infinite;
+  }
+
+  .xmas-santa {
+    animation: xmas-run var(--xmas-run) linear infinite;
+  }
+  .xmas-santa-face {
+    animation: xmas-turn var(--xmas-run) linear infinite;
+  }
+  .xmas-santa-hop {
+    animation: xmas-hop 2.4s ease-in-out infinite;
+  }
+  .xmas-pose-run {
+    animation: xmas-pose-run var(--xmas-run) linear infinite;
+  }
+  .xmas-pose-stand {
+    animation: xmas-pose-stand var(--xmas-run) linear infinite;
+  }
+  .xmas-leg {
+    animation: xmas-leg 4.8s ease-in-out infinite;
+  }
+  .xmas-leg-back {
+    animation-delay: -0.24s;
+  }
+  .xmas-pompom {
+    animation: xmas-pompom 4.8s ease-in-out infinite;
+  }
+  .xmas-gift {
+    animation: xmas-gift var(--xmas-run) linear backwards infinite;
+  }
+
+  .xmas-sleigh {
+    animation: xmas-fly 40s linear 3s backwards infinite;
+  }
+  .xmas-sleigh-face {
+    animation: xmas-fly-turn 40s linear 3s backwards infinite;
+  }
+  .xmas-sleigh-bob {
+    animation: xmas-bob 17s ease-in-out infinite;
+  }
+  .xmas-gallop {
+    animation: xmas-gallop 4.8s ease-in-out infinite;
+  }
+  .xmas-gallop-back {
+    animation-delay: -0.24s;
+  }
+  .xmas-parachute {
+    animation: xmas-parachute 40s linear 3s backwards infinite;
+  }
+  .xmas-parachute-swing {
+    transform-origin: 50% 0;
+    animation: xmas-swing 15s ease-in-out infinite;
+  }
+  .xmas-mini-sleigh {
+    animation: xmas-mini 34s linear 6s backwards infinite;
+  }
+}
+
+@keyframes xmas-aurora {
+  from {
+    transform: translate3d(-6%, 0, 0) skewX(-8deg);
+  }
+  to {
+    transform: translate3d(8%, 6%, 0) skewX(10deg);
+  }
+}
+
+@keyframes xmas-tree {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes xmas-noel-tree {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  25% {
+    transform: rotate(1.2deg) scale(1.01, 0.99);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-1.2deg) scale(0.99, 1.01);
+  }
+}
+
+@keyframes xmas-bulbs {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    opacity: 0.15;
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes xmas-star {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: scale(0.88) rotate(-6deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: scale(1.12) rotate(6deg);
+  }
+}
+
+@keyframes xmas-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -40px) scale(1.6);
+  }
+}
+
+@keyframes xmas-snowman {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes xmas-head {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes xmas-hat {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-8%) rotate(-8deg);
+  }
+  86% {
+    transform: translateY(0);
+  }
+  91% {
+    transform: translateY(-2.5%);
+  }
+}
+
+@keyframes xmas-wave {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(-38deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes xmas-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Lượt đi dừng ở 26% và 60% bề ngang, lượt về dừng ở 74% và 34%. */
+@keyframes xmas-run {
+  0% {
+    transform: translate3d(calc(-1.4 * var(--xmas-santa)), 0, 0);
+  }
+  10%,
+  14% {
+    transform: translate3d(26cqw, 0, 0);
+  }
+  25%,
+  29% {
+    transform: translate3d(60cqw, 0, 0);
+  }
+  41%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.4 * var(--xmas-santa)), 0, 0);
+  }
+  60%,
+  64% {
+    transform: translate3d(74cqw, 0, 0);
+  }
+  76%,
+  80% {
+    transform: translate3d(34cqw, 0, 0);
+  }
+  92%,
+  100% {
+    transform: translate3d(calc(-1.4 * var(--xmas-santa)), 0, 0);
+  }
+}
+
+@keyframes xmas-turn {
+  0%,
+  45% {
+    transform: scaleX(1);
+  }
+  45.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes xmas-hop {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(-3px) rotate(1.5deg);
+  }
+}
+
+@keyframes xmas-pose-run {
+  0%,
+  10%,
+  14.02%,
+  25%,
+  29.02%,
+  60%,
+  64.02%,
+  76%,
+  80.02%,
+  100% {
+    opacity: 1;
+  }
+  10.02%,
+  14%,
+  25.02%,
+  29%,
+  60.02%,
+  64%,
+  76.02%,
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes xmas-pose-stand {
+  0%,
+  10%,
+  14.02%,
+  25%,
+  29.02%,
+  60%,
+  64.02%,
+  76%,
+  80.02%,
+  100% {
+    opacity: 0;
+  }
+  10.02%,
+  14%,
+  25.02%,
+  29%,
+  60.02%,
+  64%,
+  76.02%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes xmas-leg {
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: rotate(-42deg);
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: rotate(38deg);
+  }
+}
+
+@keyframes xmas-pompom {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(16deg);
+  }
+}
+
+/* Quà bay từ tay ông già Noel, nảy trên tuyết, nằm một lúc rồi có người nhận. */
+@keyframes xmas-gift {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--xmas-from), -38px, 0) scale(0.4);
+  }
+  0.4% {
+    opacity: 1;
+  }
+  1% {
+    transform: translate3d(calc(var(--xmas-from) * 0.45), -58px, 0) rotate(20deg) scale(0.9);
+  }
+  2% {
+    transform: translate3d(0, 0, 0) scale(1.18, 0.78);
+  }
+  2.7% {
+    transform: translate3d(0, -9px, 0) scale(0.95, 1.06);
+  }
+  3.4%,
+  20% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20.8% {
+    opacity: 1;
+    transform: translate3d(0, -12px, 0) scale(1.15);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(0.2);
+  }
+}
+
+@keyframes xmas-fly {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--xmas-sleigh)), 34px, 0) rotate(-7deg);
+  }
+  20% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--xmas-sleigh)), 0, 0) rotate(-2deg);
+  }
+  40%,
+  49.9% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--xmas-sleigh)), 14px, 0) rotate(5deg);
+  }
+  50% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--xmas-sleigh)), 40px, 0) rotate(7deg);
+  }
+  70% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--xmas-sleigh)), 10px, 0) rotate(2deg);
+  }
+  90%,
+  100% {
+    transform: translate3d(calc(-1.05 * var(--xmas-sleigh)), 20px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes xmas-fly-turn {
+  0%,
+  45% {
+    transform: scaleX(1);
+  }
+  45.01%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes xmas-bob {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: translateY(-4px);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes xmas-gallop {
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes xmas-parachute {
+  0%,
+  19% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  21% {
+    opacity: 1;
+    transform: translate3d(0, 10px, 0) scale(1);
+  }
+  36% {
+    opacity: 1;
+    transform: translate3d(0, var(--xmas-drop), 0) scale(1);
+  }
+  38%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--xmas-drop), 0) scale(1);
+  }
+}
+
+@keyframes xmas-swing {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: rotate(-11deg);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: rotate(11deg);
+  }
+}
+
+@keyframes xmas-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-100px, 0, 0);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  42.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CheckIcon, ChevronLeftIcon } from '../../components/icons';
+import { ThemeBackdrop, ThemeSceneSpace } from '../theme/ThemeDecor';
 
 /**
  * Bố cục các trang tài khoản theo thiết kế (canvas: Login, Register, ForgotPassword):
@@ -95,12 +96,20 @@ export function AuthLayout({
 }: AuthLayoutProps) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="hidden flex-col justify-between gap-12 bg-stage-900 px-14 py-12 text-white lg:flex lg:flex-[1_1_520px]">
+      <aside className="relative isolate hidden flex-col justify-between gap-12 bg-stage-900 px-14 py-12 text-white lg:flex lg:flex-[1_1_520px]">
+        <ThemeBackdrop />
         <PitchContent pitch={pitch} />
-        <JoinRoomLink pitch={pitch} onDark />
+        <div>
+          <JoinRoomLink pitch={pitch} onDark />
+          <ThemeSceneSpace />
+        </div>
       </aside>
 
-      <main className="flex flex-1 justify-center px-5 py-7 sm:px-6 lg:flex-[1_1_480px] lg:items-center lg:py-12">
+      <main className="relative isolate flex flex-1 justify-center px-5 py-7 sm:px-6 lg:flex-[1_1_480px] lg:items-center lg:py-12">
+        {/* Màn hẹp không có cột bên trái nên cảnh vẽ nằm ở đây. */}
+        <div className="lg:hidden">
+          <ThemeBackdrop variant="canvas" />
+        </div>
         <div className="flex w-full max-w-[420px] flex-col gap-5">
           {backTo && (
             <Link
@@ -122,6 +131,7 @@ export function AuthLayout({
           {children}
           <div className="mt-4 lg:hidden">
             <JoinRoomLink pitch={pitch} onDark={false} />
+            <ThemeSceneSpace />
           </div>
         </div>
       </main>
