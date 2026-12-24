@@ -11,7 +11,15 @@ export const REACTION_PALETTE = ['👍', '❤️', '😂', '🔥', '👏', '😮
 export type Reaction = (typeof REACTION_PALETTE)[number];
 
 /** Theme giao diện của toàn hệ thống (DL-061). Thêm theme: khai báo ở đây và ở web `features/theme`. */
-export const UI_THEMES = ['default', 'christmas', 'tet', 'pirate', 'ninja', 'trungthu'] as const;
+export const UI_THEMES = [
+  'default',
+  'christmas',
+  'tet',
+  'pirate',
+  'ninja',
+  'trungthu',
+  'halloween',
+] as const;
 export type UiTheme = (typeof UI_THEMES)[number];
 export const DEFAULT_UI_THEME: UiTheme = 'default';
 

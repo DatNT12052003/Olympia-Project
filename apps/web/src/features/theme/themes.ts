@@ -1,5 +1,6 @@
 import { UI_THEMES, type UiTheme } from '@olympia/shared';
 import * as christmas from './christmas';
+import * as halloween from './halloween';
 import * as ninja from './ninja';
 import * as pirate from './pirate';
 import * as tet from './tet';
@@ -53,6 +54,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
       'Xanh đêm rằm và cam đèn lồng, đám rước đèn trên đê, thỏ ngọc giã bánh, chị Hằng và chú Cuội.',
     colors: { stage: '#111c52', panel: '#1c2b74', accent: '#ffc247', brand: '#b5480e' },
     decor: { ...trungthu, hasScene: true, confetti: ['🏮', '🥮', '🌕', '🐇', '⭐'] },
+  },
+  halloween: {
+    label: 'Halloween',
+    description:
+      'Tím sẫm và cam bí ngô, bé hóa trang và con ma rượt nhau, phù thủy khuấy vạc, quái vật nhảy múa.',
+    colors: { stage: '#1f0d2b', panel: '#341a46', accent: '#ffa03c', brand: '#8a2a86' },
+    decor: { ...halloween, hasScene: true, confetti: ['🎃', '👻', '🍬', '🦇', '🍭'] },
   },
 };
 

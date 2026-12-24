@@ -79,7 +79,7 @@
 | DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 | DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
 | DL-060 | 2026-12-24 | Nghiệp vụ  | Header chung và menu bên trái theo vai trò; Super Admin chỉ có giao diện quản trị | Đề xuất         |
-| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết, Hải tặc, Ninja, Trung thu…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
+| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết, Hải tặc, Ninja, Trung thu, Halloween…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
 
 ---
 
@@ -455,7 +455,7 @@
 ### DL-061 – Theme giao diện do Super Admin chọn
 
 - **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu.
-- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme, theme Giáng sinh, Tết Nguyên đán, Hải tặc, Ninja và Trung thu, chủ dự án đang dùng thử).
+- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme, theme Giáng sinh, Tết Nguyên đán, Hải tặc, Ninja, Trung thu và Halloween, chủ dự án đang dùng thử).
 - **Bối cảnh:** Muốn web đổi không khí theo dịp (Giáng sinh, Tết, Quốc khánh) hoặc theo sở thích của trẻ (hải tặc, ninja), nhưng không làm khó người đang thi.
 - **Quyết định:**
   - Theme là một khóa trong cấu hình hệ thống (DL-049), giá trị thuộc danh sách có sẵn `UI_THEMES`. Super Admin chọn ở `/quan-tri/cau-hinh`, bấm để xem thử trên máy mình rồi mới áp dụng cho cả web. Mỗi lần đổi được ghi nhật ký.
@@ -466,6 +466,7 @@
   - Theme Hải tặc dùng quanh năm: xanh biển ngả lục lam (khác navy mặc định và xanh thông của Giáng sinh) và vàng kho báu. Khinh khí cầu và hải âu theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống; tàu chỉ to ở trang chủ trên máy tính, nơi khác thu nhỏ để buồm không che chữ sát mép biển.
   - Theme Ninja dùng quanh năm: tím đêm trăng ngả xanh (khác đỏ mận của Tết) và vàng. Lá phong rơi mờ hơn tuyết, hoa vì lá đặc nằm sau chữ sẽ khó đọc. Diều và hạc giấy theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống. Ninja mặc áo màu tươi, băng trán in phi tiêu, không dùng kiểu trang phục hay biểu tượng của nhân vật anime.
   - Theme Trung thu dùng xanh đêm rằm, sáng và tươi hơn navy mặc định, kèm cam đèn lồng; nút chính trên trang quản lý là cam cháy. Con lân trong đám rước dùng lại của theme Tết. Chị Hằng, chú Cuội và đèn trời ở giữa màn hình theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
+  - Theme Halloween dùng tím sẫm ngả mận (đỏ hơn tím của Ninja) và điểm nhấn cam bí ngô thay cho vàng; nút chính trên trang quản lý là tím nho. Chân trời chỉ sáng cam ở sát mép dưới để liên kết màu cam trên nền đêm vẫn đủ tương phản. Trẻ em là người chơi chính nên mọi nhân vật (ma, phù thủy, quái vật, bộ xương) đều vẽ vui, không máu me, không hù dọa. Bé phù thủy cưỡi chổi, xe bí ngô và dơi ở giữa màn hình theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
   - Hình do dự án tự vẽ. Theme gợi anime (hải tặc, ninja) **không** dùng nhân vật, logo, tên hay hình lấy từ phim vì web mở công khai.
 - **Phương án đã cân nhắc:** Mỗi người tự chọn theme (chưa cần, có thể thêm sau); Super Admin tự nhập mã màu (dễ ra màu khó đọc); tự đổi theo ngày (để sau).
 - **Hệ quả:** Giao diện không được viết thẳng mã màu mà phải dùng token. Hình cử động phải ghép từ các mảnh trong `features/theme/rig.tsx` (chỉ đổi `transform`/`opacity`, không gắn animation bên trong SVG) để điện thoại yếu không phải vẽ lại liên tục. Test kiểm tra độ tương phản của từng theme. Không cần migration. Khác canvas: màn `Main` chỉ có bảng màu mặc định; trang Cấu hình chưa có board.

@@ -230,3 +230,32 @@
   --color-correct-900: #17603a;
   --color-wrong-900: #7a3210;
 }
+
+/*
+ * Halloween: tím sẫm ngả mận và cam bí ngô. Tím ngả đỏ hơn Ninja, điểm nhấn cam thay cho vàng; nút chính
+ * trên trang quản lý là tím nho.
+ */
+[data-theme='halloween'] {
+  --color-canvas: #fdf8f4;
+
+  --color-brand-50: #faeefa;
+  --color-brand-100: #f3d9f2;
+  --color-brand-600: #8a2a86;
+  --color-brand-700: #6c1d6a;
+
+  --color-stage-active: #4e2964;
+  --color-stage-selected: #5a3072;
+  --color-stage-200: #ead4f2;
+  --color-stage-500: #a067ba;
+  --color-stage-700: #74448c;
+  --color-stage-750: #4a2660;
+  --color-stage-800: #341a46;
+  --color-stage-900: #1f0d2b;
+
+  --color-accent-400: #ffa03c;
+  --color-accent-500: #f2872a;
+  --color-accent-950: #45230a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
