@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  ACCELERATION_PRESETS,
   type HostCommand,
   MatchErrorCode,
   type MatchView,
@@ -70,14 +71,18 @@ function warmupRules(
   return base;
 }
 
-/** Bộ đề có `count` câu trắc nghiệm xếp vào vòng Khởi động (đáp án đúng: phương án C). */
-async function createWarmupSet(api: Api, count: number): Promise<string> {
+/** Bộ đề có `count` câu trắc nghiệm xếp vào một vòng, mặc định Khởi động (đáp án đúng: phương án C). */
+async function createWarmupSet(
+  api: Api,
+  count: number,
+  round: 'warmup' | 'acceleration' = 'warmup',
+): Promise<string> {
   const ids: string[] = [];
   for (let i = 0; i < count; i += 1) {
     const res = await api.post('/api/questions', {
       content: `Câu hỏi khởi động ${i + 1}`,
       answer: { type: 'mcq', options: ['2', '3', '4', '6'], correctIndex: 2 },
-      rounds: ['warmup'],
+      rounds: [round],
     });
     expect(res.status).toBe(201);
     ids.push((res.body as { question: { id: string } }).question.id);
@@ -87,7 +92,7 @@ async function createWarmupSet(api: Api, count: number): Promise<string> {
   const setId = (set.body as { set: { id: string } }).set.id;
   const added = await api.post(`/api/question-sets/${setId}/items`, {
     questionIds: ids,
-    round: 'warmup',
+    round,
   });
   expect(added.status).toBe(200);
   return setId;
@@ -396,6 +401,53 @@ describe('Bắt đầu trận POST /api/rooms/:roomId/match', () => {
     await expect(
       ctx.game.runtime.dispatch(matchId, input, { actionId: randomUUID() }),
     ).rejects.toMatchObject({ code: MatchErrorCode.AnswerClosed });
+    await command(a, matchId, { type: 'end_match' });
+  });
+
+  it('sửa đáp án khi luật cho gửi lại: không lỗi, chỉ lưu đáp án cuối cùng', async () => {
+    const a = await arena();
+    const setId = await createWarmupSet(a.host, 2, 'acceleration');
+    const rules = structuredClone(ACCELERATION_PRESETS[0]!.rules);
+    const script = await a.host.post('/api/scripts', {
+      name: 'Tăng tốc cho gửi lại',
+      settings: {
+        breakSeconds: 0,
+        soundEffects: false,
+        allowNegativeScore: false,
+        onTurnDisconnect: 'pause',
+      },
+      rounds: [
+        {
+          type: 'acceleration',
+          preset: 'olympia',
+          source: { kind: 'set', setId },
+          rules: { ...rules, questionCount: 1, allowResubmit: true },
+        },
+      ],
+    });
+    const scriptId = (script.body as { script: ScriptDetail }).script.id;
+    expect((await a.host.patch(`/api/rooms/${a.roomId}`, { scriptId })).status).toBe(200);
+    const matchId = await start(a);
+    await command(a, matchId, { type: 'next_question' });
+    await command(a, matchId, { type: 'start_timer' });
+    const ref = (await hostView(a)).round.question!.ref;
+    for (const index of [0, 2]) {
+      await ctx.game.runtime.dispatch(
+        matchId,
+        {
+          type: 'answer',
+          seat: 1,
+          questionRef: ref,
+          answer: { type: 'mcq', index },
+          receivedAt: Date.now(),
+        },
+        { actionId: randomUUID() },
+      );
+    }
+    const saved = await ctx.dataSource.getRepository(MatchAnswerEntity).findBy({ matchId });
+    expect(saved.map((row) => [row.answer, row.autoResult])).toEqual([
+      [{ type: 'mcq', index: 2 }, 'correct'],
+    ]);
     await command(a, matchId, { type: 'end_match' });
   });
 

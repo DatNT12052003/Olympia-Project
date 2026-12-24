@@ -209,6 +209,86 @@ describe('Trận đấu – người chơi', () => {
     expect(await screen.findByText(/chờ Host chấm/)).toBeInTheDocument();
   });
 
+  it('đến lượt: báo rõ ở dải trạng thái; phím số chọn, Enter gửi kể cả khi vừa bấm chuột', async () => {
+    asGuestPlayer();
+    const answers: { answer: unknown }[] = [];
+    mockSocketServer({
+      'room:subscribe': (_payload, ack) => ack?.({ ok: true, data: roomState('member') }),
+      'match:sync': (_payload, ack) => ack?.({ ok: true, data: matchView() }),
+      'match:answer': (payload, ack) => {
+        answers.push(payload as { answer: unknown });
+        ack?.({ ok: true, data: { elapsedMs: 1200 } });
+      },
+    });
+    renderApp(`/phong/${ROOM_ID}`);
+
+    expect(await screen.findByText('Đến lượt bạn – chọn đáp án!')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gửi đáp án' })).toBeDisabled();
+    // Vừa bấm chuột chọn A: tiêu điểm nằm ở chính nút A, Enter phải gửi chứ không chọn lại.
+    await userEvent.click(screen.getByRole('button', { name: /^A\s*2/ }));
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(answers).toHaveLength(1));
+    expect(answers[0]!.answer).toEqual({ type: 'mcq', index: 0 });
+
+    (document.activeElement as HTMLElement).blur();
+    await userEvent.keyboard('3{Enter}');
+    await waitFor(() => expect(answers).toHaveLength(2));
+    expect(answers[1]!.answer).toEqual({ type: 'mcq', index: 2 });
+  });
+
+  it.each([
+    ['đã chọn mà chưa gửi thì tự gửi đúng một lần', true, 'answer'],
+    ['chưa chọn thì không gửi', false, 'answer'],
+    ['đồng hồ khác (không phải trả lời) thì không gửi', true, 'auto'],
+  ])('sắp hết giờ: %s (DL-057)', async (_name, choose, purpose) => {
+    asGuestPlayer();
+    const answers: unknown[] = [];
+    const endsAt = Date.now() + 2000;
+    mockSocketServer({
+      'room:subscribe': (_payload, ack) => ack?.({ ok: true, data: roomState('member') }),
+      'match:sync': (_payload, ack) =>
+        ack?.({
+          ok: true,
+          data: matchView({ timer: { endsAt, durationMs: 5000, remainingMs: null, purpose } }),
+        }),
+      'match:answer': (payload, ack) => {
+        answers.push({ payload, early: Date.now() < endsAt });
+        ack?.({ ok: true });
+      },
+    });
+    renderApp(`/phong/${ROOM_ID}`);
+    const option = await screen.findByRole('button', { name: /^B\s*3/ });
+    if (choose) await userEvent.click(option);
+    expect(answers).toHaveLength(0);
+
+    await waitFor(() => expect(Date.now()).toBeGreaterThan(endsAt + 200), { timeout: 4000 });
+    expect(answers).toEqual(
+      choose && purpose === 'answer'
+        ? [
+            {
+              early: true,
+              payload: expect.objectContaining({ answer: { type: 'mcq', index: 1 } }) as unknown,
+            },
+          ]
+        : [],
+    );
+  });
+
+  it('bảng cài đặt gom camera, micro, âm thanh; Esc để đóng', async () => {
+    asGuestPlayer();
+    mockSocketServer({
+      'room:subscribe': (_payload, ack) => ack?.({ ok: true, data: roomState('member') }),
+      'match:sync': (_payload, ack) => ack?.({ ok: true, data: matchView() }),
+    });
+    renderApp(`/phong/${ROOM_ID}`);
+
+    const button = await screen.findByRole('button', { name: 'Cài đặt âm thanh và hình ảnh' });
+    await userEvent.click(button);
+    expect(screen.getByRole('region', { name: 'Âm thanh và hình ảnh' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('region', { name: 'Âm thanh và hình ảnh' })).not.toBeInTheDocument();
+  });
+
   it('phần thi chung: bấm chuông khi chuông mở', async () => {
     asGuestPlayer();
     const buzzes: unknown[] = [];
@@ -299,7 +379,7 @@ describe('Trận đấu – người chơi', () => {
 
     expect(await screen.findByText('Chướng ngại vật · 9 ký tự')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Hàng 2 · 5 chữ' }));
-    await userEvent.click(screen.getByRole('button', { name: /Bấm chuông trả lời CNV/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đoán từ khóa' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Từ khóa (9 ký tự)' }), 'không gian');
     await userEvent.click(screen.getByRole('button', { name: 'Gửi từ khóa' }));
     await waitFor(() => expect(sent).toHaveLength(2));

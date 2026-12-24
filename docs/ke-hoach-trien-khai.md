@@ -234,6 +234,8 @@ Mỗi hạng mục trong một giai đoạn chỉ được coi là xong khi: có
 | 2026-11-21 | Chỉnh giao diện ô nhập | Sửa padding `TextField` và style thẻ `select` cho đồng nhất với thiết kế `Main`. | web |
 | 2026-11-22 | Lọc theo dạng câu khi thêm câu ngẫu nhiên | "Thêm câu ngẫu nhiên" vào bộ đề (5.3) lọc được thêm theo **dạng đáp án** (trắc nghiệm / đúng-sai / trả lời ngắn): trường `answerType` trong `randomFillRequestSchema`, lọc ở `question-sets.service.ts`, ô chọn ở `QuestionSetPage`. Có test API. | shared, api, web |
 | 2026-11-24 | Favicon, logo, web app manifest | Thêm `favicon.ico/svg`, `apple-touch-icon`, icon 192/512, logo sáng/tối và `site.webmanifest` để cài lên màn hình chính điện thoại (chưa có chế độ offline). | web |
+| 2026-12-24 | Làm lại giao diện người chơi (DL-056) | Màn thi đấu gói trong một màn hình trên điện thoại, máy tính bảng, máy tính: đồng hồ và nút chính luôn thấy, dải trạng thái nói việc cần làm, bấm thẳng vào hàng để chọn, hộp đoán từ khóa, phím 1–4 + Enter. Trang vào phòng và sảnh chờ: nút chính luôn trong màn hình. | web |
+| 2026-12-24 | Sửa lỗi gửi lại đáp án | Sửa đáp án đã ghi (Vượt chướng ngại vật, hoặc Tăng tốc có cho gửi lại) từng báo "Đã có lỗi xảy ra" và mất đáp án mới do trùng khóa `uq_match_answers_once`; nay ghi đè và có test hồi quy. | api |
 
 ### 7.2. Việc còn lại trước phát hành
 

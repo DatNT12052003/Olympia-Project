@@ -145,6 +145,14 @@ function Room({ roomId }: { roomId: string }) {
   const match = channel.match;
   const live = state.room.status === 'in_match' && match !== null && match.status !== 'finished';
 
+  const fx = {
+    soundAvailable: cues.available,
+    muted: cues.muted,
+    onMutedChange: cues.setMuted,
+  };
+  // Người chơi có bảng cài đặt riêng trong khung màn chơi nên không cần nút nổi (DL-056).
+  const floatingFx = live && match.audience !== 'player';
+
   let content;
   if (live) {
     content =
@@ -165,6 +173,7 @@ function Room({ roomId }: { roomId: string }) {
             buzz: channel.buzz,
             choose: channel.choose,
           }}
+          fx={fx}
         />
       ) : (
         <SpectatorMatch
@@ -211,14 +220,8 @@ function Room({ roomId }: { roomId: string }) {
         </>
       )}
       {/* Chừa chỗ cho nút nổi ở góc để không che nội dung cuối trang. */}
-      {live && <div aria-hidden="true" className="h-16 shrink-0" />}
-      {live && (
-        <MatchFxControls
-          soundAvailable={cues.available}
-          muted={cues.muted}
-          onMutedChange={cues.setMuted}
-        />
-      )}
+      {floatingFx && <div aria-hidden="true" className="h-16 shrink-0" />}
+      {floatingFx && <MatchFxControls {...fx} />}
       <ResultFlashOverlay flash={cues.flash} />
       <ReactionLayer reactions={channel.reactions} />
       {channel.connection === 'offline' && channel.offlineSince !== null && (

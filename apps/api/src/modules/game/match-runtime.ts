@@ -148,7 +148,9 @@ export function createMatchRuntime(deps: MatchRuntimeDeps) {
     await dataSource.transaction(async (manager) => {
       const answers = effects.flatMap((e) => (e.kind === 'answer' ? [e] : []));
       if (answers.length > 0) {
-        await manager.insert(
+        // Luật cho sửa đáp án đến khi hết giờ (Vượt chướng ngại vật, Tăng tốc có gửi lại): đáp án
+        // cuối thay đáp án trước. Vòng chỉ nhận một lần đã được plugin chặn trước khi tới đây.
+        await manager.upsert(
           MatchAnswerEntity,
           answers.map((e) => ({
             matchId: state.matchId,
@@ -160,6 +162,7 @@ export function createMatchRuntime(deps: MatchRuntimeDeps) {
             receivedAt: new Date(e.receivedAt),
             elapsedMs: e.elapsedMs,
           })),
+          ['matchId', 'questionRef', 'seat'],
         );
       }
       const scores = effects.flatMap((e) => (e.kind === 'score' ? [e] : []));

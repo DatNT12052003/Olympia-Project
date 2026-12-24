@@ -7,7 +7,7 @@ import {
 import { Link } from 'react-router';
 import { Modal } from '../../components/Modal';
 import { SEAT_BG } from '../rooms/room-format';
-import { seconds } from './match-format';
+import { optionColumns, seconds } from './match-format';
 
 /** Đồng hồ tròn (màn HostControl, Player desktop). */
 export function TimerRing({
@@ -37,7 +37,7 @@ export function TimerRing({
   );
 }
 
-/** Thanh đếm ngược (màn Player mobile). */
+/** Thanh đếm ngược (đầu màn Player); 5 giây cuối đổi màu để dễ nhận ra. */
 export function TimerBar({
   remainingMs,
   durationMs,
@@ -47,19 +47,24 @@ export function TimerBar({
 }) {
   const value = seconds(remainingMs);
   const ratio = remainingMs === null || durationMs <= 0 ? 0 : Math.min(1, remainingMs / durationMs);
+  const urgent = remainingMs !== null && remainingMs <= 5000;
   return (
     <div
       role="timer"
       aria-label={remainingMs === null ? 'Chưa tính giờ' : `Còn ${value} giây`}
       className="flex items-center gap-2.5"
     >
-      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-stage-800">
+      <span className="h-3 flex-1 overflow-hidden rounded-full bg-stage-800">
         <span
-          className="block h-full bg-accent-400 transition-[width] duration-200"
+          className={`block h-full transition-[width] duration-200 ${urgent ? 'bg-orange-500' : 'bg-accent-400'}`}
           style={{ width: `${ratio * 100}%` }}
         />
       </span>
-      <span className="w-10 text-right text-[22px] font-extrabold tabular-nums">
+      <span
+        className={`w-12 text-right text-2xl font-extrabold leading-none tabular-nums ${
+          urgent ? 'text-orange-300 motion-safe:animate-pulse' : ''
+        }`}
+      >
         {remainingMs === null ? '--' : `${value}s`}
       </span>
     </div>
@@ -110,9 +115,15 @@ export function QuestionMedia({ question }: { question: MatchQuestionView }) {
 export function OptionGrid({
   question,
   showCorrectLabel,
+  mineIndex = null,
+  compact = false,
 }: {
   question: MatchQuestionView;
   showCorrectLabel?: string;
+  /** Phương án người chơi đã chọn (màn Player). */
+  mineIndex?: number | null;
+  /** Phương án ngắn xếp 2 cột trên điện thoại (màn Player). */
+  compact?: boolean;
 }) {
   const options =
     question.answerType === 'mcq'
@@ -131,14 +142,23 @@ export function OptionGrid({
           : 1
         : -1;
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+    <div
+      className={`grid gap-2.5 ${compact ? optionColumns(options) : 'grid-cols-1 sm:grid-cols-2'}`}
+    >
       {options.map((option, index) => {
         const isCorrect = index === correctIndex;
+        const isMine = index === mineIndex;
         return (
           <div
             key={option + String(index)}
             className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-base ${
-              isCorrect ? 'border-2 border-green-500 bg-[#0F3B2A]' : 'bg-stage-900'
+              isCorrect
+                ? 'border-2 border-green-500 bg-[#0F3B2A]'
+                : isMine
+                  ? `border-2 bg-[#2A3F7A] ${correct ? 'border-orange-500' : 'border-accent-400'}`
+                  : compact
+                    ? 'border-2 border-stage-700 bg-stage-800'
+                    : 'bg-stage-900'
             }`}
           >
             <span>
@@ -147,6 +167,7 @@ export function OptionGrid({
               )}
               {option}
             </span>
+            {isMine && <span className="shrink-0 text-xs font-bold text-amber-200">Bạn chọn</span>}
             {isCorrect && showCorrectLabel && (
               <span className="text-xs font-bold text-green-300">✓ {showCorrectLabel}</span>
             )}

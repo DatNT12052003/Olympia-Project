@@ -1,6 +1,8 @@
 import type { FinishPackItemView, FinishView } from '@olympia/shared';
 import { useState } from 'react';
 import { StarIcon } from '../../components/icons';
+import { DOCK_PRIMARY } from './player-dock';
+import { Dock } from './player-shell';
 
 /** Thành phần vòng Về đích (màn FinishPick, HostControlFinish). */
 
@@ -15,19 +17,44 @@ const ITEM_STATE: Record<FinishPackItemView['state'], { text: string; tone: stri
 };
 
 /** Gói câu hỏi đã chọn: mức điểm, sao, kết quả từng câu. */
-export function PackChips({ pack, title }: { pack: FinishPackItemView[]; title: string }) {
+export function PackChips({
+  pack,
+  title,
+  compact = false,
+}: {
+  pack: FinishPackItemView[];
+  title: string;
+  /** Màn Player: một dòng gọn. */
+  compact?: boolean;
+}) {
   return (
     <section
       aria-label={title}
-      className="flex flex-wrap items-center gap-3 rounded-[18px] bg-stage-800 px-5 py-4"
+      className={
+        compact
+          ? 'flex shrink-0 flex-wrap items-center gap-1.5 lg:gap-3'
+          : 'flex flex-wrap items-center gap-3 rounded-[18px] bg-stage-800 px-5 py-4'
+      }
     >
-      <h2 className="w-40 text-sm font-semibold text-stage-200">{title}</h2>
+      <h2
+        className={
+          compact
+            ? 'sr-only lg:not-sr-only lg:text-sm lg:font-semibold lg:text-stage-200'
+            : 'w-40 text-sm font-semibold text-stage-200'
+        }
+      >
+        {title}
+      </h2>
       {pack.map((item, i) => {
         const state = ITEM_STATE[item.state];
         return (
           <span
             key={i}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3.5 text-sm font-bold ${state.tone}`}
+            className={`inline-flex items-center rounded-[10px] font-bold ${
+              compact
+                ? 'h-7 gap-1 px-2 text-xs lg:h-9 lg:px-3.5 lg:text-sm'
+                : 'h-9 gap-1.5 px-3.5 text-sm'
+            } ${state.tone}`}
           >
             {item.star && <StarIcon size={14} filled />}
             Câu {i + 1} · {item.points}
@@ -66,37 +93,20 @@ export function PackPicker({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <p className="text-sm leading-normal text-stage-200">
-        Chọn mức điểm cho {round.questionsPerPlayer} câu.{' '}
-        {round.levels.map((l) => `Câu ${l.points} điểm có ${l.seconds} giây`).join(', ')}.
+        Bấm chọn điểm cho từng câu: câu càng nhiều điểm càng khó.
+        {round.starEnabled && ' Ngôi sao: đúng được gấp đôi, sai bị trừ điểm (dùng 1 lần).'}
       </p>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-2.5">
         {levels.map((points, i) => (
           <li
             key={i}
-            className={`flex flex-col gap-3 rounded-2xl bg-stage-800 p-3.5 ${
+            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-2xl bg-stage-800 px-3 py-2.5 ${
               star === i ? 'border-2 border-accent-400' : 'border border-stage-700'
             }`}
           >
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[15px] font-bold">Câu {i + 1}</span>
-              {round.starEnabled && (
-                <button
-                  type="button"
-                  aria-pressed={star === i}
-                  onClick={() => setStar(star === i ? null : i)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${
-                    star === i
-                      ? 'bg-accent-400 text-stage-900'
-                      : 'border border-stage-700 text-stage-200'
-                  }`}
-                >
-                  <StarIcon size={16} filled={star === i} />
-                  Ngôi sao hy vọng
-                </button>
-              )}
-            </div>
+            <span className="text-[15px] font-bold">Câu {i + 1}</span>
             <div
               role="radiogroup"
               aria-label={`Mức điểm câu ${i + 1}`}
@@ -112,7 +122,7 @@ export function PackPicker({
                     role="radio"
                     aria-checked={active}
                     onClick={() => setLevels(levels.map((v, j) => (j === i ? level.points : v)))}
-                    className={`h-[52px] rounded-xl text-xl font-extrabold ${
+                    className={`h-12 touch-manipulation rounded-xl text-xl font-extrabold ${
                       active
                         ? 'border-[3px] border-accent-400 bg-accent-400 text-stage-900'
                         : 'border-2 border-stage-700 bg-stage-900 text-white'
@@ -123,10 +133,28 @@ export function PackPicker({
                 );
               })}
             </div>
-            <span className={`text-xs ${star === i ? 'text-amber-200' : 'text-stage-200'}`}>
+            {round.starEnabled && (
+              <button
+                type="button"
+                aria-pressed={star === i}
+                aria-label="Ngôi sao hy vọng"
+                title="Ngôi sao hy vọng"
+                onClick={() => setStar(star === i ? null : i)}
+                className={`flex size-12 touch-manipulation items-center justify-center rounded-xl ${
+                  star === i
+                    ? 'bg-accent-400 text-stage-900'
+                    : 'border-2 border-stage-700 text-stage-200'
+                }`}
+              >
+                <StarIcon size={24} filled={star === i} />
+              </button>
+            )}
+            <span
+              className={`col-span-full text-xs ${star === i ? 'text-amber-200' : 'text-stage-200'}`}
+            >
               {star === i
                 ? `Đúng: ×2 = ${points * 2} điểm · Sai: −${points} điểm`
-                : `${secondsOf(points)} giây`}
+                : `Có ${secondsOf(points)} giây để trả lời`}
             </span>
           </li>
         ))}
@@ -135,17 +163,19 @@ export function PackPicker({
         <span>Điểm tối đa có thể đạt</span>
         <b className="text-base text-white">+{max}</b>
       </p>
-      <p role="alert" className="min-h-5 text-sm text-orange-300">
+      <p role="alert" className="text-sm text-orange-300 empty:hidden">
         {error}
       </p>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => void submit()}
-        className="h-14 rounded-[14px] bg-accent-400 text-lg font-extrabold text-stage-900 hover:bg-accent-500 disabled:opacity-60"
-      >
-        {pending ? 'Đang gửi…' : submitLabel(levels)}
-      </button>
+      <Dock>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void submit()}
+          className={DOCK_PRIMARY}
+        >
+          {pending ? 'Đang gửi…' : submitLabel(levels)}
+        </button>
+      </Dock>
     </div>
   );
 }

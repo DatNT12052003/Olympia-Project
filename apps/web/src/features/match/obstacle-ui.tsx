@@ -119,7 +119,14 @@ export function ObstacleBoard({
 }
 
 /** Ảnh nền chia mảnh: mỗi hàng được công bố mở một mảnh (BR-R2-03); ô trung tâm ở giữa. */
-export function ObstacleImage({ round }: { round: ObstacleView }) {
+export function ObstacleImage({
+  round,
+  bare = false,
+}: {
+  round: ObstacleView;
+  /** Chỉ ảnh, không tiêu đề và chú thích (hộp đoán từ khóa). */
+  bare?: boolean;
+}) {
   const center = round.rows.findIndex((r) => r.kind === 'center');
   const corners = round.rows
     .map((row, i) => ({ row, open: round.pieces[i] ?? false }))
@@ -128,12 +135,10 @@ export function ObstacleImage({ round }: { round: ObstacleView }) {
   const centerOpen = center >= 0 ? (round.pieces[center] ?? false) : true;
   return (
     <section
-      aria-labelledby="obstacle-image"
-      className="flex flex-col gap-3 rounded-[18px] bg-stage-800 p-4 sm:p-5"
+      aria-label="Hình ảnh gợi ý"
+      className={bare ? '' : 'flex flex-col gap-3 rounded-[18px] bg-stage-800 p-4 sm:p-5'}
     >
-      <h2 id="obstacle-image" className="text-base font-bold">
-        Hình ảnh gợi ý
-      </h2>
+      {!bare && <h2 className="text-base font-bold">Hình ảnh gợi ý</h2>}
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stage-900">
         {round.image?.kind === 'image' && (
           <img
@@ -167,11 +172,13 @@ export function ObstacleImage({ round }: { round: ObstacleView }) {
           </div>
         )}
       </div>
-      <p className="text-[13px] leading-normal text-stage-200">
-        {round.keyword.revealed
-          ? `Từ khóa: ${round.keyword.answer ?? ''}`
-          : `Mỗi hàng ngang được công bố mở một mảnh ảnh. Giải chướng ngại vật lúc này được ${round.keyword.points} điểm.`}
-      </p>
+      {!bare && (
+        <p className="text-[13px] leading-normal text-stage-200">
+          {round.keyword.revealed
+            ? `Từ khóa: ${round.keyword.answer ?? ''}`
+            : `Mỗi hàng ngang được công bố mở một mảnh ảnh. Giải chướng ngại vật lúc này được ${round.keyword.points} điểm.`}
+        </p>
+      )}
     </section>
   );
 }
