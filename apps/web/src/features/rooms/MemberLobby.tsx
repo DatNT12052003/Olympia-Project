@@ -23,7 +23,7 @@ function LobbyHeader({
 }) {
   return (
     <header className="border-b border-[#1E3A75]">
-      <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
           <p className="text-xs text-stage-200 sm:text-[13px]">
             Sảnh chờ{state.room.code ? ` · Mã phòng ${state.room.code}` : ''} · Host{' '}
@@ -132,7 +132,7 @@ export function MemberLobby({
   return (
     <>
       <LobbyHeader state={state} meId={me.id} onLeave={() => void onLeave()} leaving={leaving} />
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
         <section
           aria-label="Bạn trong phòng"
           className="flex min-w-0 flex-[999_1_600px] flex-col gap-4"
@@ -229,7 +229,7 @@ export function MemberLobby({
       {/* Nút chính luôn nằm ở đáy màn hình, không phải cuộn để tìm (DL-056). */}
       {isPlayer && inLobby && (
         <footer className="sticky bottom-0 z-10 border-t border-[#1E3A75] bg-stage-900">
-          <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 py-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+          <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6 sm:px-6">
             <button
               type="button"
               aria-pressed={self.ready}

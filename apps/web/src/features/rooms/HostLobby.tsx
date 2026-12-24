@@ -172,7 +172,7 @@ export function HostLobby({
   return (
     <>
       <header className="border-b border-[#1E3A75]">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-3 sm:px-6">
           <div className="min-w-0 flex-[1_1_320px]">
             <Link
               to="/phong-thi"
@@ -213,7 +213,7 @@ export function HostLobby({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-wrap items-start gap-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-wrap items-start gap-6 px-4 py-6 sm:px-6">
         <section
           aria-labelledby="seats-heading"
           className="flex min-w-0 flex-[999_1_640px] flex-col gap-4"

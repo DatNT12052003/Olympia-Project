@@ -12,7 +12,7 @@ import { Button } from '../../components/Button';
 import { Badge, Spinner } from '../../components/Card';
 import { ChevronLeftIcon } from '../../components/icons';
 import { Modal } from '../../components/Modal';
-import { useAuth } from '../../features/auth/use-auth';
+import { isAdminOnly, useAuth } from '../../features/auth/use-auth';
 import { SeatSquare } from '../../features/match/match-ui';
 import { initials, SEAT_BG } from '../../features/rooms/room-format';
 import {
@@ -298,7 +298,7 @@ function ResultView({
   const hard = result.hardQuestions;
 
   return (
-    <div className="min-h-dvh bg-canvas text-slate-900">
+    <div className="flex-1">
       <section aria-labelledby="res-h" className="bg-stage-900 text-white">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-6 sm:px-6 sm:pt-7">
           <Link
@@ -435,16 +435,17 @@ export function MatchResultPage() {
   const { matchId = '' } = useParams();
   const [params] = useSearchParams();
   const roomId = params.get('phong');
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const result = useMatchResult(matchId, roomId);
-  const backTo =
-    status === 'authenticated'
+  const backTo = isAdminOnly(user)
+    ? { to: '/quan-tri', label: 'Quản trị' }
+    : status === 'authenticated'
       ? { to: '/lich-su', label: 'Lịch sử trận' }
       : { to: roomId ? `/phong/${roomId}` : '/', label: roomId ? 'Về phòng thi' : 'Trang chủ' };
 
   if (result.isPending) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-canvas">
+      <div className="flex flex-1 items-center justify-center">
         <Spinner label="Đang tải kết quả trận…" />
       </div>
     );
@@ -452,7 +453,7 @@ export function MatchResultPage() {
   if (result.isError) {
     const notFound = result.error instanceof ApiError && result.error.status === 404;
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-4 text-center text-slate-900">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
         <h1 className="text-2xl font-bold">
           {notFound ? 'Không tìm thấy kết quả trận' : 'Không tải được kết quả'}
         </h1>

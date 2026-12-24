@@ -185,7 +185,7 @@ export function AdminSettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[28px] font-bold">Cấu hình hệ thống</h1>
+        <h1 className="text-[28px] font-bold leading-tight">Cấu hình hệ thống</h1>
         <p className="mt-1 text-sm text-slate-600">
           Áp dụng cho toàn hệ thống, có hiệu lực ngay và được ghi vào nhật ký quản trị.
         </p>

@@ -165,7 +165,7 @@ export function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[28px] font-bold">Báo cáo vi phạm</h1>
+      <h1 className="text-[28px] font-bold leading-tight">Báo cáo vi phạm</h1>
       {message && (
         <Alert tone="success" title={message}>
           Báo cáo đã chuyển sang mục đã xử lý.

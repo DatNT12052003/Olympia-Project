@@ -13,8 +13,8 @@ import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
-import { Spinner, Wordmark } from '../../components/Card';
-import { ChevronLeftIcon } from '../../components/icons';
+import { Spinner } from '../../components/Card';
+import { PageHeader } from '../../components/PageHeader';
 import { SelectField, TextField } from '../../components/TextField';
 import { useScripts } from '../../features/match/match-api';
 import {
@@ -547,34 +547,18 @@ export function RoomFormPage() {
   const editable = !roomId || room.data?.status === 'draft' || room.data?.status === 'open';
 
   return (
-    <div className="min-h-dvh bg-canvas text-slate-900">
-      <header className="bg-stage-900 text-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-          <Link to="/" className="hover:no-underline" aria-label="Olympia Online – trang chủ">
-            <Wordmark className="text-xl" />
-          </Link>
-          <Link
-            to="/phong-thi"
-            className="inline-flex items-center gap-1.5 text-sm text-stage-200 no-underline hover:text-white"
-          >
-            <ChevronLeftIcon size={16} />
-            Phòng thi
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6">
-        <h1 id="room-form-heading" className="mb-6 text-[28px] font-bold">
-          {roomId ? 'Sửa cấu hình phòng' : 'Tạo phòng thi'}
-        </h1>
-        {roomId && room.isPending && <Spinner />}
-        {roomId && room.isError && <Alert tone="error">{errorMessage(room.error)}</Alert>}
-        {room.data && !editable && (
-          <Alert tone="warning">
-            Chỉ sửa được phòng nháp hoặc đang mở (không sửa khi đang thi).
-          </Alert>
-        )}
-        {(!roomId || (room.data && editable)) && <RoomForm key={roomId} room={room.data} />}
-      </main>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        backTo={{ to: '/phong-thi', label: 'Phòng thi' }}
+        title={roomId ? 'Sửa cấu hình phòng' : 'Tạo phòng thi'}
+        titleId="room-form-heading"
+      />
+      {roomId && room.isPending && <Spinner />}
+      {roomId && room.isError && <Alert tone="error">{errorMessage(room.error)}</Alert>}
+      {room.data && !editable && (
+        <Alert tone="warning">Chỉ sửa được phòng nháp hoặc đang mở (không sửa khi đang thi).</Alert>
+      )}
+      {(!roomId || (room.data && editable)) && <RoomForm key={roomId} room={room.data} />}
     </div>
   );
 }

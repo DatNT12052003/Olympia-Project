@@ -200,7 +200,7 @@ export function AdminUsersPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-[28px] font-bold leading-tight">Người dùng</h1>
           <p className="mt-1.5 text-[15px] text-slate-600">

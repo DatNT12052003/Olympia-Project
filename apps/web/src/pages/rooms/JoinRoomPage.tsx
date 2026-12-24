@@ -7,7 +7,6 @@ import {
 } from '@olympia/shared';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Wordmark } from '../../components/Card';
 import { AlertCircleIcon, CheckIcon } from '../../components/icons';
 import { useAuth } from '../../features/auth/use-auth';
 import { joinRoom, usePublicRooms, useRoomLookup } from '../../features/rooms/rooms-api';
@@ -351,15 +350,12 @@ export function JoinRoomPage() {
   const initialCode = normalizeCode(codeParam ?? '');
 
   return (
-    <div className="min-h-dvh bg-stage-900 font-sans text-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-5 pb-8 pt-5 sm:gap-7 sm:px-6 sm:pt-6">
-        <Link
-          to="/"
-          className="self-start hover:no-underline"
-          aria-label="Olympia Online – trang chủ"
-        >
-          <Wordmark className="text-lg" />
-        </Link>
+    <main className="flex-1 bg-stage-900 font-sans text-white">
+      <div
+        className={`flex max-w-5xl flex-col gap-5 px-5 pb-8 pt-5 sm:gap-7 sm:px-10 sm:pt-8 ${
+          status === 'anonymous' ? 'mx-auto' : ''
+        }`}
+      >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col gap-5 sm:gap-7">
             <div>
@@ -385,6 +381,6 @@ export function JoinRoomPage() {
           <PublicRooms />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

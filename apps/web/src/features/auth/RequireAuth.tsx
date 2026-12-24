@@ -2,7 +2,7 @@ import type { SystemPermission } from '@olympia/shared';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { Spinner } from '../../components/Card';
 import { safeNextPath } from './next-path';
-import { userHasPermission, useAuth } from './use-auth';
+import { isAdminOnly, userHasPermission, useAuth } from './use-auth';
 
 /**
  * Chặn route khi chưa đăng nhập (chuyển tới trang đăng nhập, quay lại sau khi đăng nhập)
@@ -34,6 +34,13 @@ export function RequireAuth({ permission }: { permission?: SystemPermission }) {
   }
 
   return <Outlet />;
+}
+
+/** Các trang tổ chức và chơi thi: Super Admin được đưa về trang quản trị (DL-060). */
+export function RedirectAdminOnly() {
+  const { status, user } = useAuth();
+  if (status === 'loading') return <Spinner />;
+  return isAdminOnly(user) ? <Navigate to="/quan-tri" replace /> : <Outlet />;
 }
 
 /**

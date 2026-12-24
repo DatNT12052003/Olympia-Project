@@ -21,7 +21,7 @@ export function AdminRoomsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[28px] font-bold">Phòng đang hoạt động</h1>
+      <h1 className="text-[28px] font-bold leading-tight">Phòng đang hoạt động</h1>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
         {[
           ['Phòng đang mở', items.length],

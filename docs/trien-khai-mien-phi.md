@@ -192,6 +192,8 @@ Muốn có quyền quản trị (Super Admin) thì chạy thêm:
 UPDATE users SET system_role = 'super_admin' WHERE email = 'email.cua.ban@gmail.com';
 ```
 
+Tài khoản Super Admin chỉ thấy giao diện quản trị (DL-060), nên hãy dùng một tài khoản riêng, khác với tài khoản để soạn đề và mở phòng thi.
+
 ## 9. Vercel (giao diện web)
 
 1. Sửa [`vercel.json`](../vercel.json) ở thư mục gốc repo. Trong dòng rewrite `/api/:path*`, thay `olympia-api.onrender.com` bằng **đúng tên miền Render** ở bước 7, rồi commit và push:

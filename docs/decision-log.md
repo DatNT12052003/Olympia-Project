@@ -78,6 +78,7 @@
 | DL-057 | 2026-12-24 | Nghiệp vụ  | Hết giờ thì tự gửi phương án người chơi đã chọn mà chưa bấm gửi | Đã chấp nhận    |
 | DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 | DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
+| DL-060 | 2026-12-24 | Nghiệp vụ  | Header chung và menu bên trái theo vai trò; Super Admin chỉ có giao diện quản trị | Đề xuất         |
 
 ---
 
@@ -432,6 +433,23 @@
 - **Phương án thay thế:** Trình hướng dẫn từng bước (dài hơn khi soạn nhiều câu); chỉ rút gọn form mà giữ hai nơi tách rời (không bỏ được các bước chọn lại bộ và vòng).
 - **Hệ quả:** Khác board `QuestionBank` (thứ tự và tên tab) và `QuestionEditor` (các ô phân loại gập lại); trang bộ đề chưa có board. Cập nhật canvas sau khi dùng thử ổn.
 - **Liên quan:** Mục 5.1–5.3 đặc tả; DL-034, DL-058.
+
+### DL-060 – Header chung và menu bên trái theo vai trò
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án.
+- **Trạng thái:** Đề xuất (đã cài đặt, chủ dự án đang dùng thử).
+- **Bối cảnh:** Trang chủ và trang tài khoản dùng thanh ngang, trang Host dùng menu bên trái, trang quản trị dùng một menu bên trái khác, nên khó biết đang ở đâu. Super Admin thấy cả phần tổ chức thi dù chỉ cần quản trị.
+- **Quyết định:**
+  - Mọi trang quản lý dùng chung một khung: header trên cùng (tên ứng dụng, Vào phòng, tài khoản) và menu bên trái. Trên điện thoại và máy tính bảng, menu mở bằng nút "Menu" ở header.
+  - Host thấy Trang chủ, Phòng thi, Ngân hàng câu hỏi, Kịch bản, Lịch sử trận.
+  - **Super Admin chỉ có giao diện quản trị.** Mở trang chủ hay các trang tổ chức thi thì được đưa về `/quan-tri`. Muốn tổ chức thi thì dùng một tài khoản khác.
+  - Manager thấy cả hai nhóm, vì Manager thường cũng là người tổ chức thi trong tổ chức mình.
+  - Khách chưa đăng nhập chỉ có header với Vào phòng, Đăng nhập, Đăng ký.
+  - Chỉ có **một** component header, cùng chiều cao, lề và vị trí tên ứng dụng ở mọi trang, kể cả đăng nhập, vào phòng, kết quả trận và các trình soạn thảo. Trình soạn thảo cũng có menu bên trái; nút Lưu và liên kết quay lại nằm ở đầu nội dung (`PageHeader`).
+  - Màn trong phòng (sảnh chờ, trận đấu) giữ thanh thông tin riêng của trận.
+- **Phương án thay thế:** Một menu gộp cho mọi vai trò (đã thử; Super Admin vẫn thấy phần tổ chức thi); chỉ dùng thanh ngang (không đủ chỗ cho các mục).
+- **Hệ quả:** Chỉ đổi giao diện. Ma trận quyền ở mục 2.2 và backend vẫn cho Super Admin tạo câu hỏi, phòng, kịch bản. Tài khoản Host được nâng lên Super Admin sẽ không còn mở được bộ đề, phòng của mình trên giao diện cho tới khi hạ vai trò. Khác canvas: các board quản lý chưa có header; `Login`, `Register` đặt tên ứng dụng trong panel navy; `CreateRoom`, `ScriptBuilder`, `QuestionEditor` có header riêng chứa nút Lưu và không có menu. Cập nhật canvas sau khi dùng thử ổn.
+- **Liên quan:** Mục 2.2 và 15 đặc tả; BR-ROLE-05.
 
 ---
 

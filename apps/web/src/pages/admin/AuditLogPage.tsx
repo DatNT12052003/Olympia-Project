@@ -50,7 +50,7 @@ export function AuditLogPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[28px] font-bold">Nhật ký quản trị</h1>
+        <h1 className="text-[28px] font-bold leading-tight">Nhật ký quản trị</h1>
         <p className="mt-1 text-sm text-slate-600">
           Nhật ký được lưu 12 tháng rồi tự động xóa (chính sách dữ liệu DL-008).
         </p>

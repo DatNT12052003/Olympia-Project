@@ -58,7 +58,7 @@ export function MonitorLobby({ state }: { state: RoomState }) {
   return (
     <>
       <header className="border-b border-[#1E3A75]">
-        <div className="mx-auto max-w-[1320px] px-4 py-3.5 sm:px-6">
+        <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
           <p className="text-xs text-stage-200 sm:text-[13px]">
             Sảnh chờ{state.room.code ? ` · Mã phòng ${state.room.code}` : ''} · Host{' '}
             {state.host.displayName}
@@ -69,7 +69,7 @@ export function MonitorLobby({ state }: { state: RoomState }) {
           </h1>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
         <section aria-label="Video" className="flex min-w-0 flex-[999_1_600px] flex-col gap-4">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
             <article

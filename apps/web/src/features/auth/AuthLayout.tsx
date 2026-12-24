@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Wordmark } from '../../components/Card';
 import { CheckIcon, ChevronLeftIcon } from '../../components/icons';
 
 /**
  * Bố cục các trang tài khoản theo thiết kế (canvas: Login, Register, ForgotPassword):
- * desktop chia đôi — panel navy giới thiệu bên trái, form bên phải; mobile thu gọn panel thành
- * header navy (có nút quay lại nếu cần).
+ * desktop chia đôi — panel navy giới thiệu bên trái, form bên phải; mobile chỉ còn form.
+ * Header chung do AppLayout hiển thị (DL-060).
  */
 
 type Pitch = 'login' | 'register';
@@ -82,7 +81,7 @@ export interface AuthLayoutProps {
   /** Dòng dưới tiêu đề (ví dụ link chuyển giữa đăng nhập/đăng ký). */
   subtitle?: ReactNode;
   pitch?: Pitch;
-  /** Nút quay lại trên header mobile. */
+  /** Liên kết quay lại phía trên tiêu đề. */
   backTo?: { to: string; label: string };
   children: ReactNode;
 }
@@ -95,36 +94,23 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-slate-900 lg:flex-row">
+    <div className="flex flex-1 flex-col lg:flex-row">
       <aside className="hidden flex-col justify-between gap-12 bg-stage-900 px-14 py-12 text-white lg:flex lg:flex-[1_1_520px]">
-        <Link
-          to="/"
-          className="self-start hover:no-underline"
-          aria-label="Olympia Online – trang chủ"
-        >
-          <Wordmark />
-        </Link>
         <PitchContent pitch={pitch} />
         <JoinRoomLink pitch={pitch} onDark />
       </aside>
 
-      <header className="flex items-center gap-3 bg-stage-900 px-5 py-4 lg:hidden">
-        {backTo && (
-          <Link
-            to={backTo.to}
-            aria-label={backTo.label}
-            className="-ml-2 inline-flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10 hover:text-white"
-          >
-            <ChevronLeftIcon size={20} />
-          </Link>
-        )}
-        <Link to="/" className="hover:no-underline" aria-label="Olympia Online – trang chủ">
-          <Wordmark className="text-lg" />
-        </Link>
-      </header>
-
       <main className="flex flex-1 justify-center px-5 py-7 sm:px-6 lg:flex-[1_1_480px] lg:items-center lg:py-12">
         <div className="flex w-full max-w-[420px] flex-col gap-5">
+          {backTo && (
+            <Link
+              to={backTo.to}
+              className="inline-flex items-center gap-1 self-start text-sm font-medium"
+            >
+              <ChevronLeftIcon size={16} />
+              {backTo.label}
+            </Link>
+          )}
           <div>
             <h1 className="text-[26px] font-extrabold leading-tight sm:text-[28px] sm:font-bold">
               {title}

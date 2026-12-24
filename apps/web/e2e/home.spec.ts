@@ -36,3 +36,24 @@ test('đường dẫn không tồn tại hiển thị trang 404', async ({ page 
 
   await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
 });
+
+test('header nằm đúng một chỗ ở mọi trang của khách (DL-060)', async ({ page }) => {
+  await page.route('**/api/**', (route) => route.fulfill({ json: { items: [] } }));
+
+  const boxes = [];
+  for (const path of ['/', '/dang-nhap', '/quen-mat-khau', '/vao-phong']) {
+    await page.goto(path);
+    const header = page.getByRole('banner').first();
+    await expect(header).toBeVisible();
+    boxes.push({
+      header: await header.boundingBox(),
+      logo: await header.getByRole('link', { name: 'Olympia Online – trang chủ' }).boundingBox(),
+    });
+  }
+
+  for (const box of boxes.slice(1)) {
+    expect(box.header).toEqual(boxes[0]?.header);
+    expect(box.logo?.x).toBe(boxes[0]?.logo?.x);
+    expect(box.logo?.y).toBe(boxes[0]?.logo?.y);
+  }
+});

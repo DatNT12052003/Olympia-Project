@@ -116,7 +116,7 @@ export function MatchHistoryPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[28px] font-bold">Lịch sử trận</h1>
+      <h1 className="text-[28px] font-bold leading-tight">Lịch sử trận</h1>
 
       {canHost && (
         <div role="tablist" aria-label="Loại lịch sử" className="flex gap-2">
