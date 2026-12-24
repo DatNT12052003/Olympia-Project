@@ -4,6 +4,7 @@ import * as ninja from './ninja';
 import * as pirate from './pirate';
 import * as tet from './tet';
 import type { ThemeDecor } from './theme-types';
+import * as trungthu from './trungthu';
 
 export interface ThemeDefinition {
   label: string;
@@ -45,6 +46,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
       'Tím đêm trăng và vàng, ninja chạy trên mái tung bom khói, sư phụ ngồi thiền, lá phong bay.',
     colors: { stage: '#1e1140', panel: '#311f60', accent: '#ffc857', brand: '#5f3dab' },
     decor: { ...ninja, hasScene: true, confetti: ['🥷', '🍁', '📜', '🎋', '⭐'] },
+  },
+  trungthu: {
+    label: 'Trung thu',
+    description:
+      'Xanh đêm rằm và cam đèn lồng, đám rước đèn trên đê, thỏ ngọc giã bánh, chị Hằng và chú Cuội.',
+    colors: { stage: '#111c52', panel: '#1c2b74', accent: '#ffc247', brand: '#b5480e' },
+    decor: { ...trungthu, hasScene: true, confetti: ['🏮', '🥮', '🌕', '🐇', '⭐'] },
   },
 };
 

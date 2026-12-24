@@ -201,3 +201,32 @@
   --color-correct-900: #17603a;
   --color-wrong-900: #7a3210;
 }
+
+/*
+ * Trung thu: xanh đêm rằm (sáng và tươi hơn navy của theme mặc định) và cam đèn lồng. Nút chính trên trang
+ * quản lý là cam cháy.
+ */
+[data-theme='trungthu'] {
+  --color-canvas: #fffaf2;
+
+  --color-brand-50: #fff2e4;
+  --color-brand-100: #fee1c6;
+  --color-brand-600: #b5480e;
+  --color-brand-700: #8f370a;
+
+  --color-stage-active: #2a3d94;
+  --color-stage-selected: #3249a6;
+  --color-stage-200: #ced8f8;
+  --color-stage-500: #6681de;
+  --color-stage-700: #3d54b0;
+  --color-stage-750: #283a8c;
+  --color-stage-800: #1c2b74;
+  --color-stage-900: #111c52;
+
+  --color-accent-400: #ffc247;
+  --color-accent-500: #f2a627;
+  --color-accent-950: #45290a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
