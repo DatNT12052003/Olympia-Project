@@ -74,6 +74,8 @@
 | DL-053 | 2026-11-20 | Kiến trúc  | Giám sát tự host: Prometheus + Grafana + Loki, lỗi frontend gửi về API (không Sentry) | Đã chấp nhận    |
 | DL-054 | 2026-11-20 | Nghiệp vụ  | Âm thanh/hiệu ứng trận tổng hợp bằng Web Audio + CSS, người xem tự tắt được | Đã chấp nhận    |
 | DL-055 | 2026-11-20 | Kiến trúc  | Giới hạn chống lạm dụng bổ sung: REST chung theo IP, vào phòng, sự kiện realtime | Đã chấp nhận    |
+| DL-056 | 2026-12-24 | Nghiệp vụ  | Màn người chơi gói trong một màn hình: dải trạng thái, thanh nút ở đáy, hộp đoán từ khóa | Đề xuất         |
+| DL-057 | 2026-12-24 | Nghiệp vụ  | Hết giờ thì tự gửi phương án người chơi đã chọn mà chưa bấm gửi | Đã chấp nhận    |
 
 ---
 
@@ -373,6 +375,29 @@
 - **Quyết định:** Giới hạn chung REST 600 request/phút/IP (`API_RATE_LIMIT_PER_MINUTE`, 0 = tắt); vào phòng 15 lần/phút/IP/phòng (chống lấp phòng bằng khách ảo); `room:subscribe` và `match:sync` 20 lần/10 giây/danh tính; gói tin Socket.IO tối đa 64 KB. Production bắt buộc `APP_URL`/`CORS_ORIGINS` https và `LIVEKIT_URL` wss.
 - **Hệ quả:** Lớp học dùng chung một IP NAT: 600 request/phút đủ cho một lớp (REST chỉ dùng cho thao tác quản lý, trận đấu đi qua Socket.IO); điều chỉnh qua biến môi trường nếu cần.
 - **Liên quan:** BR-AUTH-03, BR-SPEC-02, DL-026.
+
+### DL-056 – Bố cục một màn hình cho người chơi
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu làm lại giao diện vì người chơi nhỏ tuổi thấy khó chơi.
+- **Trạng thái:** Đề xuất (đã cài đặt, chờ xác nhận sau khi chơi thử).
+- **Bối cảnh:** Đo trên trận thật ở khung 360×640: vòng Vượt chướng ngại vật phải cuộn thêm 1.500–1.800 px trong lúc đồng hồ chạy; vào trận khi trang đang cuộn làm mất đồng hồ và dòng "Lượt của bạn"; nút nổi che nút gửi; nút "Tôi đã sẵn sàng" nằm ngoài màn hình.
+- **Quyết định:**
+  - Màn người chơi cao đúng bằng phần màn hình nhìn thấy (kể cả khi mở bàn phím ảo). Vòng, điểm, đồng hồ cố định ở trên; nút chính cố định ở đáy; chỉ phần giữa cuộn khi nội dung quá dài.
+  - Một dải trạng thái duy nhất nói rõ việc cần làm hoặc kết quả ("Đến lượt bạn – chọn đáp án!").
+  - Vượt chướng ngại vật: chọn hàng bằng cách bấm thẳng vào hàng trên bảng; nút "Đoán từ khóa" mở hộp thoại có sẵn ảnh gợi ý, các từ đã mở và cảnh báo chỉ được đoán một lần.
+  - Camera, micro, âm thanh, toàn màn hình gom vào một nút cài đặt; điện thoại có thêm nút micro nhanh.
+  - Nút chính ở sảnh chờ và trang vào phòng luôn nằm trong màn hình.
+- **Hệ quả:** Khác các board PlayerAnswer, PlayerBuzz, PlayerDesktopObstacle, FinishPick, LobbyPlayer, JoinRoom của canvas thiết kế về bố cục (giữ nguyên màu, chữ, vùng bấm ≥ 44px của `Main`); cần cập nhật canvas khi quyết định được xác nhận. Màn Host và khán giả không đổi bố cục.
+- **Liên quan:** Mục 7, 16 đặc tả; BR-ROUND-02; DL-054.
+
+### DL-057 – Hết giờ thì tự gửi phương án đã chọn
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án.
+- **Trạng thái:** Đã chấp nhận.
+- **Bối cảnh:** Người chơi nhỏ tuổi hay chọn phương án rồi quên bấm "Gửi đáp án", hết giờ thì mất câu.
+- **Quyết định:** Với câu trắc nghiệm và đúng/sai, máy người chơi tự gửi phương án đang chọn khi đồng hồ trả lời còn khoảng 0,5 giây (đủ để tới server trước hạn, BR-GAME-02). Chưa chọn gì thì không gửi. Câu trả lời ngắn đang gõ dở không tự gửi. Áp dụng cho mọi vòng.
+- **Hệ quả:** Server không đổi: vẫn tự quyết đáp án có đúng hạn không, và thời gian trả lời tính theo lúc nhận (Tăng tốc: tự gửi được xếp sau người gửi sớm). Mạng trễ quá khoảng 0,8 giây hoặc mất kết nối đúng lúc đó thì đáp án vẫn không kịp.
+- **Liên quan:** BR-GAME-02, DL-056.
 
 ---
 

@@ -25,6 +25,23 @@ export function useRemainingMs(timer: MatchTimerView | null, clockOffset: number
   return Math.min(timer.durationMs, Math.max(0, timer.endsAt - (now + clockOffset)));
 }
 
+/**
+ * Gửi hộ phương án đã chọn khi còn chừng này (DL-057): đủ sớm để kịp tới server qua mạng di động,
+ * vì sau giờ kết thúc server chỉ nhận thêm `ANSWER_GRACE_MS`.
+ */
+const AUTO_SEND_BEFORE_MS = 500;
+
+/** Sắp hết giờ trả lời (đồng hồ đang chạy, không phải lúc tạm dừng). */
+export function answerClosing(timer: MatchTimerView | null, remaining: number | null): boolean {
+  return (
+    timer?.endsAt != null &&
+    timer.purpose === 'answer' &&
+    remaining !== null &&
+    remaining > 0 &&
+    remaining <= AUTO_SEND_BEFORE_MS
+  );
+}
+
 /** Thời gian máy, cập nhật định kỳ (đếm ngược giữ chỗ). */
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now());
@@ -151,6 +168,13 @@ export const PHASE_LABEL_BY_TIMER: Record<string, string> = {
   auto: 'Tự động chuyển bước',
   break: 'Nghỉ giữa vòng',
 };
+
+/** Phương án ngắn xếp 2 cột cả trên điện thoại để bấm to và không phải cuộn. */
+export function optionColumns(options: string[]): string {
+  return options.every((option) => option.length <= 16)
+    ? 'grid-cols-2'
+    : 'grid-cols-1 sm:grid-cols-2 group-data-[short]/shell:max-lg:grid-cols-1';
+}
 
 export function formatElapsed(ms: number): string {
   return `${(ms / 1000).toFixed(3).replace('.', ',')} s`;

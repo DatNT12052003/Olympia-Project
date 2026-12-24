@@ -69,7 +69,7 @@ function RoleOption({
   const checked = value === current && !disabled;
   return (
     <label
-      className={`flex items-center gap-3 rounded-xl bg-stage-800 p-3.5 ${
+      className={`flex items-start gap-2.5 rounded-xl bg-stage-800 p-3 sm:gap-3 sm:p-3.5 ${
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
       } ${checked ? 'border-2 border-accent-400' : 'border border-stage-700'}`}
     >
@@ -79,7 +79,7 @@ function RoleOption({
         checked={checked}
         disabled={disabled}
         onChange={() => onChange(value)}
-        className="size-5 shrink-0 accent-accent-400"
+        className="mt-0.5 size-5 shrink-0 accent-accent-400"
       />
       <span className="flex flex-col gap-0.5">
         <span className="text-base font-bold">{title}</span>
@@ -161,7 +161,7 @@ function JoinForm({ initialCode }: { initialCode: string }) {
   }
 
   return (
-    <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-5">
+    <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
       <StageField id="room-code" label="Mã phòng" error={errors.code}>
         <input
           id="room-code"
@@ -237,8 +237,8 @@ function JoinForm({ initialCode }: { initialCode: string }) {
             </StageField>
           )}
 
-          <fieldset className="flex flex-col gap-2.5">
-            <legend className="mb-2.5 text-sm font-semibold">Tham gia với vai trò</legend>
+          <fieldset className="grid grid-cols-2 gap-2.5">
+            <legend className="mb-2 text-sm font-semibold">Tham gia với vai trò</legend>
             <RoleOption
               value="player"
               current={effectiveRole}
@@ -290,14 +290,17 @@ function JoinForm({ initialCode }: { initialCode: string }) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting || Boolean(guestsBlocked)}
-        aria-busy={submitting || undefined}
-        className="mt-2 h-[52px] rounded-xl bg-accent-400 text-[17px] font-extrabold text-stage-900 hover:bg-accent-500 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {submitting ? 'Đang vào phòng…' : 'Vào phòng'}
-      </button>
+      {/* Luôn thấy nút chính trên điện thoại nhỏ (DL-056). */}
+      <div className="sticky bottom-0 -mx-5 bg-stage-900 px-5 py-3 sm:static sm:mx-0 sm:p-0">
+        <button
+          type="submit"
+          disabled={submitting || Boolean(guestsBlocked)}
+          aria-busy={submitting || undefined}
+          className="h-14 w-full touch-manipulation rounded-xl bg-accent-400 text-lg font-extrabold text-stage-900 hover:bg-accent-500 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? 'Đang vào phòng…' : 'Vào phòng'}
+        </button>
+      </div>
     </form>
   );
 }
@@ -349,7 +352,7 @@ export function JoinRoomPage() {
 
   return (
     <div className="min-h-dvh bg-stage-900 font-sans text-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-7 px-5 pb-8 pt-6 sm:px-6">
+      <div className="mx-auto flex max-w-5xl flex-col gap-5 px-5 pb-8 pt-5 sm:gap-7 sm:px-6 sm:pt-6">
         <Link
           to="/"
           className="self-start hover:no-underline"
@@ -358,10 +361,10 @@ export function JoinRoomPage() {
           <Wordmark className="text-lg" />
         </Link>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
-          <div className="flex flex-col gap-7">
+          <div className="flex flex-col gap-5 sm:gap-7">
             <div>
-              <h1 className="text-[28px] font-extrabold leading-tight">Vào phòng thi</h1>
-              <p className="mt-2 text-[15px] leading-normal text-stage-200">
+              <h1 className="text-[26px] font-extrabold leading-tight">Vào phòng thi</h1>
+              <p className="mt-1 text-[15px] leading-normal text-stage-200">
                 Nhập mã phòng Host gửi cho bạn. Không cần tài khoản.
               </p>
             </div>

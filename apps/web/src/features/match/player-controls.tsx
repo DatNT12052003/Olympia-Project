@@ -1,25 +1,43 @@
 import { OPTION_LETTERS, type MatchQuestionView, type PlayerAnswer } from '@olympia/shared';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { BellIcon } from '../../components/icons';
+import { optionColumns } from './match-format';
+import { DOCK_PRIMARY } from './player-dock';
+import { Dock } from './player-shell';
 
 /** Điều khiển trả lời của Player dùng chung cho các vòng (PlayerAnswer, PlayerBuzz). */
 
-/** Ô chọn đáp án (60px, chạm dễ trên điện thoại) và gửi đáp án; phím 1–6 chọn, Enter gửi. */
+/** Máy có chuột/bàn phím: đưa con trỏ vào ô nhập ngay (điện thoại thì không tự bật bàn phím). */
+function hasFinePointer(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+}
+
+/**
+ * Ô chọn đáp án và nút gửi ở thanh đáy; phím 1–6 chọn, Enter gửi. Sắp hết giờ (`closing`) mà đã chọn
+ * phương án nhưng chưa bấm gửi thì gửi hộ (DL-057); chữ đang gõ dở thì không.
+ */
 export function AnswerForm({
   question,
+  closing,
   onSubmit,
   submitText = 'Gửi đáp án',
   fieldLabel = 'Câu trả lời của bạn',
 }: {
   question: MatchQuestionView;
+  closing: boolean;
   onSubmit: (answer: PlayerAnswer) => Promise<string | null>;
   submitText?: string;
   fieldLabel?: string;
 }) {
+  const formId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  /** Phương án gửi gần nhất: không gửi hộ lại đúng phương án đó. */
+  const sentChoice = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isText = question.answerType === 'short_answer';
 
   const choices =
     question.answerType === 'mcq'
@@ -29,9 +47,7 @@ export function AnswerForm({
         : [];
 
   function answerOf(): PlayerAnswer | null {
-    if (question.answerType === 'short_answer') {
-      return text.trim() ? { type: 'short_answer', text: text.trim() } : null;
-    }
+    if (isText) return text.trim() ? { type: 'short_answer', text: text.trim() } : null;
     if (selected === null) return null;
     return question.answerType === 'mcq'
       ? { type: 'mcq', index: selected }
@@ -42,22 +58,41 @@ export function AnswerForm({
     event?.preventDefault();
     const answer = answerOf();
     if (!answer || pending) return;
+    sentChoice.current = selected;
     setPending(true);
     setError(await onSubmit(answer));
     setPending(false);
   }
 
   useEffect(() => {
-    if (question.answerType === 'short_answer') return;
+    if (hasFinePointer()) inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (isText) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      if (event.key === 'Enter') {
+        if (event.repeat || selected === null) return;
+        // Đang đứng ở nút khác (hoặc phương án chưa chọn) thì Enter bấm chính nút đó.
+        if (target instanceof HTMLButtonElement && target.dataset.choice !== String(selected)) {
+          return;
+        }
+        event.preventDefault();
+        void submit();
         return;
+      }
       const index = Number.parseInt(event.key, 10) - 1;
       if (index >= 0 && index < choices.length) setSelected(index);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [question.answerType, choices.length]);
+  });
+
+  useEffect(() => {
+    if (closing && !pending && selected !== null && selected !== sentChoice.current) void submit();
+  });
 
   const label =
     selected === null
@@ -67,20 +102,28 @@ export function AnswerForm({
         : ` “${choices[selected]}”`;
 
   return (
-    <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-2.5">
-      {question.answerType === 'short_answer' ? (
+    <form
+      id={formId}
+      noValidate
+      onSubmit={(event) => void submit(event)}
+      className="flex min-w-0 flex-col gap-2"
+    >
+      {isText ? (
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-stage-200">{fieldLabel}</span>
           <input
+            ref={inputRef}
             value={text}
             maxLength={200}
             onChange={(event) => setText(event.target.value)}
             autoComplete="off"
-            className="h-14 rounded-[14px] border-2 border-stage-700 bg-stage-800 px-4 text-lg text-white focus:border-accent-400"
+            enterKeyHint="send"
+            placeholder="Nhập đáp án…"
+            className="h-14 w-full rounded-[14px] border-2 border-stage-200 bg-stage-800 px-4 text-xl font-bold text-white placeholder:font-normal placeholder:text-stage-200/60 focus:border-accent-400"
           />
         </label>
       ) : (
-        <fieldset className="flex flex-col gap-2.5 sm:grid sm:grid-cols-2">
+        <fieldset className={`grid gap-2 sm:gap-2.5 lg:gap-3 ${optionColumns(choices)}`}>
           <legend className="sr-only">Chọn đáp án</legend>
           {choices.map((choice, index) => {
             const active = selected === index;
@@ -88,26 +131,29 @@ export function AnswerForm({
               <button
                 key={choice + String(index)}
                 type="button"
+                data-choice={index}
                 aria-pressed={active}
                 onClick={() => setSelected(index)}
-                className={`flex min-h-[60px] items-center gap-3.5 rounded-[14px] px-4 text-left text-lg ${
+                className={`flex min-h-14 touch-manipulation items-center gap-3 rounded-[14px] border-[3px] px-3 py-1.5 text-left max-lg:[@media(max-height:700px)]:min-h-[50px] text-lg leading-snug group-data-[short]/shell:min-h-11 group-data-[short]/shell:py-1 lg:min-h-[76px] lg:px-5 lg:text-[22px] ${
                   active
-                    ? 'border-[3px] border-accent-400 bg-[#2A3F7A] font-bold'
-                    : 'border-2 border-stage-700 bg-stage-800 font-semibold hover:border-stage-200'
+                    ? 'border-accent-400 bg-[#2A3F7A] font-bold'
+                    : 'border-stage-700 bg-stage-800 font-semibold hover:border-stage-200'
                 }`}
               >
                 {question.answerType === 'mcq' && (
                   <span
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-extrabold ${
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-extrabold lg:size-10 ${
                       active ? 'bg-accent-400 text-stage-900' : 'bg-stage-900 text-accent-400'
                     }`}
                   >
                     {OPTION_LETTERS[index]}
                   </span>
                 )}
-                <span className="min-w-0 flex-1">{choice}</span>
+                <span className="min-w-0 flex-1 break-words">{choice}</span>
                 {active ? (
-                  <span className="text-[13px] text-amber-200">Đã chọn</span>
+                  <span aria-hidden="true" className="text-amber-200">
+                    ✓
+                  </span>
                 ) : (
                   <kbd className="hidden rounded border border-stage-700 px-1.5 text-xs text-stage-200 lg:inline">
                     {index + 1}
@@ -118,23 +164,24 @@ export function AnswerForm({
           })}
         </fieldset>
       )}
-      <p role="alert" className="min-h-5 text-sm text-orange-300">
+      <p role="alert" className="text-sm font-semibold text-orange-300 empty:hidden">
         {error}
       </p>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="hidden text-[13px] text-stage-200 lg:block">
-          {question.answerType === 'short_answer'
+      <Dock>
+        <p className="mr-auto hidden self-center text-[13px] text-stage-200 lg:block">
+          {isText
             ? 'Nhấn Enter để gửi.'
-            : `Phím tắt: 1–${choices.length} để chọn, Enter để gửi.`}
+            : `Phím tắt: 1–${choices.length} để chọn, Enter để gửi. Hết giờ sẽ tự gửi.`}
         </p>
         <button
           type="submit"
+          form={formId}
           disabled={!answerOf() || pending}
-          className="h-14 w-full rounded-[14px] bg-accent-400 px-6 text-lg font-extrabold text-stage-900 hover:bg-accent-500 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 lg:w-auto"
+          className={DOCK_PRIMARY}
         >
           {pending ? 'Đang gửi…' : `${submitText}${label}`}
         </button>
-      </div>
+      </Dock>
     </form>
   );
 }
@@ -143,7 +190,7 @@ export function AnswerForm({
 export function BuzzButton({
   onBuzz,
   label = 'BẤM CHUÔNG',
-  hint = 'Người bấm đầu tiên (theo thời điểm server nhận) được quyền trả lời.',
+  hint = 'Ai bấm trước được trả lời.',
 }: {
   onBuzz: () => Promise<string | null>;
   label?: string;
@@ -172,29 +219,26 @@ export function BuzzButton({
   });
 
   return (
-    <div className="flex flex-col items-center gap-[18px] py-4 lg:flex-row lg:gap-8">
+    // Ghim ở đáy vùng cuộn: câu hỏi dài hay có ảnh cũng không đẩy nút chuông ra khỏi màn hình.
+    <div className="sticky bottom-0 z-10 flex flex-1 flex-col items-center justify-center gap-3 bg-stage-900/90 p-2 pt-3 group-data-[short]/shell:sm:max-lg:top-0 group-data-[short]/shell:gap-1.5 group-data-[short]/shell:p-1 lg:flex-row lg:gap-8">
       <button
         type="button"
         onClick={() => void press()}
         disabled={pending}
-        className="flex size-[230px] flex-col items-center justify-center gap-2 rounded-full border-[10px] border-amber-300 bg-accent-400 text-[26px] font-extrabold text-stage-900 shadow-[0_0_0_10px_rgba(245,184,46,0.18)] hover:bg-accent-500 active:scale-95 disabled:opacity-80"
+        className="flex size-[min(230px,60vw,28vh)] shrink-0 touch-manipulation flex-col items-center justify-center gap-2 rounded-full border-[10px] border-amber-300 bg-accent-400 text-lg font-extrabold text-stage-900 shadow-[0_0_0_8px_rgba(245,184,46,0.18)] hover:bg-accent-500 active:scale-95 disabled:opacity-80 group-data-[short]/shell:size-[136px] group-data-[short]/shell:border-[6px] group-data-[short]/shell:text-sm"
       >
-        <BellIcon size={56} />
+        <BellIcon size={52} />
         {label}
       </button>
-      <div className="flex max-w-[300px] flex-col items-center gap-2 text-center lg:items-start lg:text-left">
-        <p className="inline-flex items-center gap-2 text-[15px] font-semibold text-green-300">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-green-300" />
-          Chuông đã mở
-        </p>
-        <p className="text-sm leading-normal text-stage-200">
+      <div className="flex max-w-[300px] flex-col items-center gap-1.5 text-center lg:items-start lg:text-left">
+        <p className="text-sm leading-normal text-stage-200 lg:text-base">
           <span className="hidden lg:inline">
-            Nhấn <kbd className="rounded border border-stage-700 px-1">Space</kbd> hoặc bấm
-            nút.{' '}
+            Nhấn phím cách (<kbd className="rounded border border-stage-700 px-1">Space</kbd>) hoặc
+            bấm nút.{' '}
           </span>
           {hint}
         </p>
-        <p role="status" className="min-h-5 text-sm font-semibold text-orange-300">
+        <p role="alert" className="text-base font-semibold text-orange-300 empty:hidden">
           {message}
         </p>
       </div>

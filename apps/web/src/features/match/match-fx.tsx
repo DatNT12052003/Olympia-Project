@@ -22,19 +22,50 @@ function useFullscreen() {
   return { active, supported, toggle };
 }
 
+export interface MatchFxProps {
+  soundAvailable: boolean;
+  muted: boolean;
+  onMutedChange: (muted: boolean) => void;
+}
+
+/** Hai nút có chữ trong bảng cài đặt của người chơi (DL-056), thay cho nút nổi ở góc. */
+export function MatchFxButtons({ soundAvailable, muted, onMutedChange }: MatchFxProps) {
+  const fullscreen = useFullscreen();
+  const button =
+    'flex h-[52px] items-center gap-2.5 rounded-xl border border-stage-700 bg-stage-800 px-3.5 text-left text-sm font-semibold text-white hover:bg-white/5';
+  return (
+    <>
+      {soundAvailable && (
+        <button
+          type="button"
+          aria-pressed={!muted}
+          onClick={() => onMutedChange(!muted)}
+          className={button}
+        >
+          {muted ? <MusicOffIcon size={20} /> : <MusicIcon size={20} />}
+          {muted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'}
+        </button>
+      )}
+      {fullscreen.supported && (
+        <button
+          type="button"
+          aria-pressed={fullscreen.active}
+          onClick={fullscreen.toggle}
+          className={button}
+        >
+          {fullscreen.active ? <MinimizeIcon size={20} /> : <MaximizeIcon size={20} />}
+          {fullscreen.active ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+        </button>
+      )}
+    </>
+  );
+}
+
 /**
  * Nút nổi ở góc màn trận (11.4): bật/tắt hiệu ứng âm thanh trên máy mình và toàn màn hình. Âm
  * thanh video/giọng nói vẫn điều khiển riêng bằng nút loa.
  */
-export function MatchFxControls({
-  soundAvailable,
-  muted,
-  onMutedChange,
-}: {
-  soundAvailable: boolean;
-  muted: boolean;
-  onMutedChange: (muted: boolean) => void;
-}) {
+export function MatchFxControls({ soundAvailable, muted, onMutedChange }: MatchFxProps) {
   const fullscreen = useFullscreen();
   if (!soundAvailable && !fullscreen.supported) return null;
   return (

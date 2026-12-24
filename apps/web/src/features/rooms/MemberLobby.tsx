@@ -142,11 +142,11 @@ export function MemberLobby({
               role="status"
               className="rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900"
             >
-              Trận đang diễn ra. Màn thi đấu sẽ có khi Game Engine hoàn thành.
+              Trận đang diễn ra. Màn thi đấu sẽ hiện ra ngay…
             </p>
           )}
           <div
-            className={`relative flex h-[230px] items-center justify-center overflow-hidden rounded-[18px] border-2 bg-[#1E3A75] sm:aspect-video sm:h-auto sm:rounded-[20px] sm:border-[3px] ${
+            className={`relative flex h-36 items-center justify-center overflow-hidden rounded-[18px] border-2 bg-[#1E3A75] sm:h-[42dvh] sm:rounded-[20px] sm:border-[3px] ${
               seat ? SEAT_BORDER[seat] : 'border-stage-700'
             }`}
           >
@@ -213,36 +213,12 @@ export function MemberLobby({
 
           {!pending && <section aria-label="Cảm xúc">{reactions}</section>}
 
-          {error && (
+          {error && !(isPlayer && inLobby) && (
             <p role="alert" className="text-sm text-orange-300">
               {error}
             </p>
           )}
 
-          {isPlayer && inLobby && (
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                aria-pressed={self.ready}
-                disabled={saving || !seat}
-                onClick={() => void toggleReady()}
-                className={`h-14 rounded-[14px] text-lg font-extrabold disabled:cursor-not-allowed disabled:opacity-60 ${
-                  self.ready
-                    ? 'border border-stage-700 bg-transparent text-white hover:bg-white/5'
-                    : 'bg-accent-400 text-stage-900 hover:bg-accent-500'
-                }`}
-              >
-                {self.ready ? 'Hủy sẵn sàng' : 'Tôi đã sẵn sàng'}
-              </button>
-              <p className="text-center text-[13px] text-stage-200">
-                {!seat
-                  ? 'Host sẽ xếp vị trí cho bạn trước khi bắt đầu.'
-                  : self.ready
-                    ? '✓ Bạn đã sẵn sàng. Trận bắt đầu khi Host bấm Bắt đầu.'
-                    : 'Trận bắt đầu khi Host bấm Bắt đầu.'}
-              </p>
-            </div>
-          )}
           {!isPlayer && !pending && (
             <p className="text-center text-[13px] text-stage-200">
               Bạn đang xem với vai trò khán giả. Trận bắt đầu khi Host bấm Bắt đầu.
@@ -250,6 +226,42 @@ export function MemberLobby({
           )}
         </aside>
       </main>
+      {/* Nút chính luôn nằm ở đáy màn hình, không phải cuộn để tìm (DL-056). */}
+      {isPlayer && inLobby && (
+        <footer className="sticky bottom-0 z-10 border-t border-[#1E3A75] bg-stage-900">
+          <div className="mx-auto flex max-w-[1320px] flex-col gap-2 px-4 py-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+            <button
+              type="button"
+              aria-pressed={self.ready}
+              disabled={saving || !seat}
+              onClick={() => void toggleReady()}
+              className={`h-14 touch-manipulation rounded-[14px] text-lg font-extrabold disabled:cursor-not-allowed disabled:opacity-60 sm:w-80 ${
+                self.ready
+                  ? 'border border-stage-700 bg-transparent text-white hover:bg-white/5'
+                  : 'bg-accent-400 text-stage-900 hover:bg-accent-500'
+              }`}
+            >
+              {self.ready ? 'Hủy sẵn sàng' : 'Tôi đã sẵn sàng'}
+            </button>
+            <p
+              className={`text-center sm:text-left ${
+                self.ready ? 'text-[15px] font-bold text-green-300' : 'text-sm text-stage-200'
+              }`}
+            >
+              {!seat
+                ? 'Host sẽ xếp vị trí cho bạn trước khi bắt đầu.'
+                : self.ready
+                  ? '✓ Bạn đã sẵn sàng. Trận bắt đầu khi Host bấm Bắt đầu.'
+                  : 'Bấm nút khi bạn đã sẵn sàng thi đấu.'}
+            </p>
+            {error && (
+              <p role="alert" className="text-center text-sm text-orange-300 sm:text-left">
+                {error}
+              </p>
+            )}
+          </div>
+        </footer>
+      )}
     </>
   );
 }

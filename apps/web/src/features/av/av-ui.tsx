@@ -128,7 +128,7 @@ export function AvTile({
 }
 
 const toggleBase =
-  'flex h-[52px] items-center justify-center gap-2.5 rounded-xl border border-stage-700 bg-stage-800 px-3.5 text-sm font-semibold text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60';
+  'flex h-[52px] items-center justify-center gap-2 rounded-xl border border-stage-700 bg-stage-800 px-2 text-[13px] leading-tight font-semibold text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60';
 
 function MicLevel() {
   const { microphoneTrack } = useLocalParticipant();
@@ -154,7 +154,8 @@ function MicLevel() {
   );
 }
 
-function PublisherControls({ showLevel }: { showLevel: boolean }) {
+/** Trạng thái và thao tác bật/tắt camera, micro của mình. */
+function useLocalDevices() {
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled } = useLocalParticipant();
   const permissions = useLocalParticipantPermissions();
   const [error, setError] = useState<string | null>(null);
@@ -185,6 +186,40 @@ function PublisherControls({ showLevel }: { showLevel: boolean }) {
     }
   }
 
+  return { isCameraEnabled, isMicrophoneEnabled, cameraLocked, micLocked, error, toggle };
+}
+
+function MicButton() {
+  const { isMicrophoneEnabled, micLocked, error, toggle } = useLocalDevices();
+  const label = micLocked ? 'Host khóa micro' : isMicrophoneEnabled ? 'Tắt micro' : 'Bật micro';
+  return (
+    <button
+      type="button"
+      aria-pressed={isMicrophoneEnabled}
+      aria-label={label}
+      title={error ?? label}
+      disabled={micLocked}
+      onClick={() => void toggle('microphone')}
+      className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-stage-800 text-white hover:bg-stage-700 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {isMicrophoneEnabled ? (
+        <MicIcon size={20} className="text-green-300" />
+      ) : (
+        <MicOffIcon size={20} className="text-orange-300" />
+      )}
+    </button>
+  );
+}
+
+/** Nút micro gọn trên màn chơi điện thoại; ẩn khi chưa kết nối âm thanh. */
+export function LocalMicButton() {
+  const { status, canPublish } = useAv();
+  return status === 'ready' && canPublish ? <MicButton /> : null;
+}
+
+function PublisherControls({ showLevel }: { showLevel: boolean }) {
+  const { isCameraEnabled, isMicrophoneEnabled, cameraLocked, micLocked, error, toggle } =
+    useLocalDevices();
   return (
     <div className="flex flex-col gap-2.5">
       <div className="grid grid-cols-2 gap-2.5">
