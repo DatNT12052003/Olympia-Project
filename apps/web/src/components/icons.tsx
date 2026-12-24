@@ -69,6 +69,12 @@ export const CloseIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const UploadIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+  </Icon>
+);
+
 export const PlusIcon = (props: IconProps) => (
   <Icon strokeWidth={2.5} {...props}>
     <path d="M12 5v14M5 12h14" />

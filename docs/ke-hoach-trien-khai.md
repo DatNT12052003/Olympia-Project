@@ -254,7 +254,8 @@ Giữ nguyên theo [nghiem-thu-p8.md mục 5](nghiem-thu-p8.md#5-việc-còn-l�
 
 **P9 – Bổ sung ngân hàng câu hỏi và trải nghiệm (ngắn hạn, khoảng 2–3 tuần)**
 
-- Nhập/xuất câu hỏi qua Excel/CSV: file mẫu, kiểm tra từng dòng, báo lỗi theo dòng, nhập theo lô vào một bộ đề.
+- Nhập/xuất câu hỏi qua Excel/CSV: file mẫu, kiểm tra từng dòng, báo lỗi theo dòng, nhập theo lô vào một bộ đề. **Phần nhập đã làm 2026-12-24 (DL-058); phần xuất chưa làm.**
+- Soạn câu hỏi ngay trong bộ đề, dán nhiều câu từ văn bản. **Đã làm 2026-12-24 (DL-059).**
 - Câu hỏi âm thanh: upload qua presigned URL như ảnh/video (DL-035), giới hạn dung lượng trong cấu hình hệ thống, phát đồng bộ trên màn hình Player/Spectator.
 - E2E cho các luồng quản lý (nếu chưa làm ở 7.2).
 - PWA: cache tĩnh để mở nhanh và trang báo "mất kết nối". Không chơi offline vì server là nguồn sự thật.

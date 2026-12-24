@@ -18,6 +18,7 @@ import { ModerationPage } from '../pages/admin/ModerationPage';
 import { PublicSetPage } from '../pages/question-bank/PublicSetPage';
 import { QuestionBankPage } from '../pages/question-bank/QuestionBankPage';
 import { QuestionEditorPage } from '../pages/question-bank/QuestionEditorPage';
+import { QuestionImportPage } from '../pages/question-bank/QuestionImportPage';
 import { QuestionSetPage } from '../pages/question-bank/QuestionSetPage';
 import { HostLayout } from '../pages/rooms/HostLayout';
 import { HostRoomsPage } from '../pages/rooms/HostRoomsPage';
@@ -112,6 +113,7 @@ export const routes: RouteObject[] = [
             element: <HostLayout />,
             children: [
               { index: true, element: <QuestionBankPage /> },
+              { path: 'nhap', element: <QuestionImportPage /> },
               { path: 'bo-de/:setId', element: <QuestionSetPage /> },
               { path: 'bo-public/:versionId', element: <PublicSetPage /> },
             ],

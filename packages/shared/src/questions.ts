@@ -284,6 +284,13 @@ export const appendSetItemsRequestSchema = z.object({
   round: roundKeySchema.nullable().default(null),
 });
 
+/** Soạn câu mới ngay trong bộ đề (DL-059): lưu vào ngân hàng và xếp vào cuối vòng `round`. */
+export const createSetQuestionRequestSchema = z.object({
+  question: questionInputSchema,
+  round: roundKeySchema.nullable().default(null),
+});
+export type CreateSetQuestionRequest = z.input<typeof createSetQuestionRequestSchema>;
+
 /** Chọn câu ngẫu nhiên theo tiêu chí (5.3). */
 export const randomFillRequestSchema = z.object({
   count: z.number().int().min(1).max(50),
@@ -297,6 +304,45 @@ export const randomFillRequestSchema = z.object({
   answerType: answerTypeSchema.nullable().default(null),
 });
 export type RandomFillRequest = z.input<typeof randomFillRequestSchema>;
+
+// --- Nhập câu hỏi từ file (5.3, DL-058) ---
+
+/** Số câu tối đa một lần nhập; bằng sức chứa của một bộ đề. */
+export const MAX_IMPORT_QUESTIONS = MAX_SET_ITEMS;
+
+/**
+ * Câu hỏi đã tách từ file Excel/CSV ở trình duyệt. File không mang media: câu hình ảnh/video thêm
+ * tệp sau, trong trang sửa câu hỏi.
+ */
+export const importQuestionsRequestSchema = z.object({
+  questions: z
+    .array(
+      questionInputSchema.refine((question) => question.mediaId === null, {
+        path: ['mediaId'],
+        message: 'Không nhập được media từ file.',
+      }),
+    )
+    .min(1, 'File không có câu hỏi nào.')
+    .max(MAX_IMPORT_QUESTIONS, `Mỗi lần nhập tối đa ${MAX_IMPORT_QUESTIONS} câu hỏi.`),
+  /** Nơi lưu: chỉ ngân hàng, một bộ đề có sẵn, hoặc bộ đề mới. */
+  target: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('bank') }),
+    z.object({ kind: z.literal('set'), setId: z.uuid() }),
+    z.object({ kind: z.literal('new_set'), name: questionSetInputSchema.shape.name }),
+  ]),
+});
+export type ImportQuestionsRequest = z.input<typeof importQuestionsRequestSchema>;
+
+export const importQuestionsResponseSchema = z.object({
+  /** Số câu mới tạo trong ngân hàng. */
+  created: z.number().int(),
+  /** Số dòng trùng hẳn với câu đã có (hoặc dòng khác trong file): dùng lại câu đó. */
+  reused: z.number().int(),
+  /** Số câu thêm vào bộ đề (0 khi chỉ lưu vào ngân hàng). */
+  added: z.number().int(),
+  setId: z.uuid().nullable(),
+});
+export type ImportQuestionsResponse = z.infer<typeof importQuestionsResponseSchema>;
 
 export const publicationStatusSchema = z.enum([
   'pending',

@@ -76,6 +76,8 @@
 | DL-055 | 2026-11-20 | Kiến trúc  | Giới hạn chống lạm dụng bổ sung: REST chung theo IP, vào phòng, sự kiện realtime | Đã chấp nhận    |
 | DL-056 | 2026-12-24 | Nghiệp vụ  | Màn người chơi gói trong một màn hình: dải trạng thái, thanh nút ở đáy, hộp đoán từ khóa | Đề xuất         |
 | DL-057 | 2026-12-24 | Nghiệp vụ  | Hết giờ thì tự gửi phương án người chơi đã chọn mà chưa bấm gửi | Đã chấp nhận    |
+| DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
+| DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
 
 ---
 
@@ -398,6 +400,38 @@
 - **Quyết định:** Với câu trắc nghiệm và đúng/sai, máy người chơi tự gửi phương án đang chọn khi đồng hồ trả lời còn khoảng 0,5 giây (đủ để tới server trước hạn, BR-GAME-02). Chưa chọn gì thì không gửi. Câu trả lời ngắn đang gõ dở không tự gửi. Áp dụng cho mọi vòng.
 - **Hệ quả:** Server không đổi: vẫn tự quyết đáp án có đúng hạn không, và thời gian trả lời tính theo lúc nhận (Tăng tốc: tự gửi được xếp sau người gửi sớm). Mạng trễ quá khoảng 0,8 giây hoặc mất kết nối đúng lúc đó thì đáp án vẫn không kịp.
 - **Liên quan:** BR-GAME-02, DL-056.
+
+### DL-058 – Nhập câu hỏi từ Excel/CSV
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu làm lại tính năng trên nhánh `feature/v2` (thay bản ở nhánh `feature/import-questions`).
+- **Trạng thái:** Đề xuất (đã cài đặt; các chi tiết dưới đây là mặc định đề xuất).
+- **Bối cảnh:** Soạn từng câu qua form rất chậm khi cần cả bộ đề (mục 5.3 đặc tả).
+- **Quyết định:**
+  - Trang `/ngan-hang/nhap`: tải file mẫu (.xlsx, có trang hướng dẫn), chọn file .xlsx hoặc CSV UTF-8, xem trước, báo lỗi theo số dòng. Dòng lỗi không được nhập; các dòng đúng vẫn nhập được.
+  - Tách file ở trình duyệt bằng `read-excel-file`/`write-excel-file` (chỉ tải khi dùng). Server không nhận tệp, chỉ nhận câu hỏi đã tách qua `POST /api/questions/import` và kiểm tra lại bằng cùng schema.
+  - Tối đa 200 câu mỗi lần, 30 lần mỗi giờ. Lưu tất cả hoặc không lưu câu nào.
+  - Câu cùng nội dung và đáp án với câu đang có (không kèm media) được dùng lại, không tạo bản sao; các cột khác của câu cũ không bị sửa.
+  - Lưu vào ngân hàng, kèm bộ đề mới hoặc bộ đề có sẵn; trong bộ đề, câu xếp vào vòng ghi đầu tiên, giữ thứ tự dòng.
+- **Phương án thay thế:** `exceljs`, SheetJS (nặng hơn hoặc bản trên npm không còn cập nhật); tải tệp lên server để tách (thêm bề mặt tấn công và phải lưu tệp tạm).
+- **Hệ quả:** File không mang được media; thêm ảnh/video/âm thanh sau trong trang sửa câu hỏi. Chưa có xuất câu hỏi ra file. Trang này chưa có board trên canvas, đang theo `Main` và board `QuestionBank`.
+- **Liên quan:** Mục 5.1–5.3 đặc tả; BR-QB-01; DL-035.
+
+### DL-059 – Soạn câu hỏi ngay trong bộ đề
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án duyệt bố cục và đồng ý làm thử.
+- **Trạng thái:** Đề xuất (đã cài đặt, chủ dự án đang dùng thử).
+- **Bối cảnh:** Chủ dự án thấy việc thêm câu hỏi và bộ đề khó hiểu: câu hỏi và bộ đề nằm hai nơi, phải soạn câu ở ngân hàng rồi quay lại chọn bộ và vòng; form hiện mọi ô cùng lúc.
+- **Quyết định:**
+  - Trang ngân hàng mở tab "Bộ đề của tôi" trước, rồi tới "Kho câu hỏi" (tab "Của tôi" cũ) và "Bộ public".
+  - Trang bộ đề luôn hiện đủ bốn vòng. Mỗi vòng có ba cách thêm câu tại chỗ: soạn câu mới, lấy câu có sẵn, dán nhiều câu. Câu soạn trong vòng nào thì vòng đó tự vào "Vòng phù hợp" của câu.
+  - Form câu hỏi chỉ hiện câu hỏi và đáp án; ảnh, giải thích, phân loại, điểm, thời gian gập lại. Riêng vòng Về đích hiện ô điểm vì người chơi chọn câu theo mức điểm. Vòng Vượt chướng ngại vật chỉ soạn câu trả lời ngắn.
+  - Không chọn sẵn đáp án đúng; chưa chọn thì không lưu được.
+  - `POST /api/question-sets/:id/questions` tạo câu và xếp vào vòng trong một transaction, để không có câu đã lưu mà nằm ngoài bộ đề.
+  - Dán văn bản: tách ở trình duyệt, đánh dấu `*` ở phương án đúng hoặc dòng "Đáp án: …", xem trước rồi lưu qua `POST /api/questions/import` (DL-058). Câu lỗi được giữ lại trong ô dán để sửa.
+  - Nút lên/xuống đổi chỗ trong cùng vòng (trước đây đổi theo thứ tự chung của cả bộ nên có khi không thấy thay đổi).
+- **Phương án thay thế:** Trình hướng dẫn từng bước (dài hơn khi soạn nhiều câu); chỉ rút gọn form mà giữ hai nơi tách rời (không bỏ được các bước chọn lại bộ và vòng).
+- **Hệ quả:** Khác board `QuestionBank` (thứ tự và tên tab) và `QuestionEditor` (các ô phân loại gập lại); trang bộ đề chưa có board. Cập nhật canvas sau khi dùng thử ổn.
+- **Liên quan:** Mục 5.1–5.3 đặc tả; DL-034, DL-058.
 
 ---
 

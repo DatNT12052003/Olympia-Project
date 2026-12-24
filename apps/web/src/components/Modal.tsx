@@ -5,6 +5,8 @@ export interface ModalProps {
   title: string;
   description?: ReactNode;
   onClose: () => void;
+  /** `lg`: hộp rộng cho danh sách hoặc đoạn văn bản dài. */
+  size?: 'md' | 'lg';
   children: ReactNode;
 }
 
@@ -12,7 +14,7 @@ export interface ModalProps {
  * Hộp thoại modal: đưa focus vào hộp thoại, Esc để đóng, trả focus về phần tử trước đó khi đóng,
  * giữ Tab trong hộp thoại.
  */
-export function Modal({ title, description, onClose, children }: ModalProps) {
+export function Modal({ title, description, onClose, size = 'md', children }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -69,7 +71,9 @@ export function Modal({ title, description, onClose, children }: ModalProps) {
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+        className={`max-h-[90dvh] w-full overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6 ${
+          size === 'lg' ? 'max-w-3xl' : 'max-w-lg'
+        }`}
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-bold text-slate-900">

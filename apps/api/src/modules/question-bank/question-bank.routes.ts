@@ -1,5 +1,7 @@
 import {
   appendSetItemsRequestSchema,
+  createSetQuestionRequestSchema,
+  importQuestionsRequestSchema,
   publicSetListQuerySchema,
   questionIdsRequestSchema,
   questionInputSchema,
@@ -14,6 +16,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requirePermission, userPrincipal } from '../../shared/auth/http-auth';
 import type { PublicSetsService } from './public-sets.service';
+import type { QuestionImportService } from './question-import.service';
 import type { QuestionSetsService } from './question-sets.service';
 import type { QuestionsService } from './questions.service';
 
@@ -21,7 +24,10 @@ const idParams = z.object({ id: z.uuid() });
 const versionParams = z.object({ versionId: z.uuid() });
 
 /** `/api/questions`: ngân hàng câu hỏi của Host (5.1, 5.2). */
-export function createQuestionsRouter(questions: QuestionsService): Router {
+export function createQuestionsRouter(
+  questions: QuestionsService,
+  imports: QuestionImportService,
+): Router {
   const router = Router();
   router.use(requirePermission(SystemPermission.ManageOwnQuestions));
 
@@ -36,6 +42,12 @@ export function createQuestionsRouter(questions: QuestionsService): Router {
   router.post('/', async (req, res) => {
     const input = questionInputSchema.parse(req.body);
     res.status(201).json({ question: await questions.create(userPrincipal(req), input) });
+  });
+
+  /** Nhập nhiều câu hỏi đã tách từ file Excel/CSV (DL-058). */
+  router.post('/import', async (req, res) => {
+    const input = importQuestionsRequestSchema.parse(req.body);
+    res.status(201).json(await imports.importQuestions(userPrincipal(req), input));
   });
 
   /** Ẩn nhiều câu hỏi (xóa mềm, BR-QB-03). */
@@ -99,6 +111,13 @@ export function createQuestionSetsRouter(sets: QuestionSetsService): Router {
     const { id } = idParams.parse(req.params);
     const input = appendSetItemsRequestSchema.parse(req.body);
     res.json(await sets.appendItems(userPrincipal(req), id, input));
+  });
+
+  /** Soạn câu mới ngay trong bộ đề (DL-059). */
+  router.post('/:id/questions', async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    const input = createSetQuestionRequestSchema.parse(req.body);
+    res.status(201).json({ set: await sets.createQuestion(userPrincipal(req), id, input) });
   });
 
   router.post('/:id/random', async (req, res) => {

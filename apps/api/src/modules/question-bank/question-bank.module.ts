@@ -4,6 +4,7 @@ import type { LimiterFactory } from '../../infrastructure/rate-limit/rate-limite
 import type { ObjectStorage } from '../../infrastructure/storage/object-storage';
 import { createMediaService } from '../media/media.service';
 import { createPublicSetsService } from './public-sets.service';
+import { createQuestionImportService } from './question-import.service';
 import { createQuestionSourcesService } from './question-sources.service';
 import { createQuestionSetsService } from './question-sets.service';
 import { createQuestionsService } from './questions.service';
@@ -39,11 +40,18 @@ export function createQuestionBankModule({
     questions: questionsService,
     ...clock,
   });
+  const questionImportService = createQuestionImportService({
+    dataSource,
+    questionSets: questionSetsService,
+    limiters,
+    ...clock,
+  });
   const publicSetsService = createPublicSetsService({ dataSource, media: mediaService, ...clock });
   const questionSources = createQuestionSourcesService({ dataSource });
   return {
     mediaService,
     questionsService,
+    questionImportService,
     questionSetsService,
     publicSetsService,
     questionSources,
