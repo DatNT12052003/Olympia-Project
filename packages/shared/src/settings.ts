@@ -20,6 +20,7 @@ export const UI_THEMES = [
   'trungthu',
   'halloween',
   'quockhanh',
+  'thongnhat',
 ] as const;
 export type UiTheme = (typeof UI_THEMES)[number];
 export const DEFAULT_UI_THEME: UiTheme = 'default';

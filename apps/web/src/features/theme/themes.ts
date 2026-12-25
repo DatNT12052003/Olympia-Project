@@ -6,6 +6,7 @@ import * as pirate from './pirate';
 import * as quockhanh from './quockhanh';
 import * as tet from './tet';
 import type { ThemeDecor } from './theme-types';
+import * as thongnhat from './thongnhat';
 import * as trungthu from './trungthu';
 
 export interface ThemeDefinition {
@@ -69,6 +70,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
       'Đỏ cờ và vàng sao, đoàn diễu hành và xe hoa dưới cột cờ, phi đội kéo khói, trực thăng kéo cờ.',
     colors: { stage: '#560909', panel: '#761010', accent: '#ffdf2e', brand: '#c0181c' },
     decor: { ...quockhanh, hasScene: true, confetti: ['⭐', '🎉', '🕊️', '🎈', '🎆'] },
+  },
+  thongnhat: {
+    label: '30/4 - 1/5',
+    description:
+      'Xanh công nhân và vàng nắng, tàu Thống Nhất chạy vào Dinh Độc Lập, người lao động đủ nghề, màn drone.',
+    colors: { stage: '#07305e', panel: '#0b4480', accent: '#ffd02e', brand: '#0b5cad' },
+    decor: { ...thongnhat, hasScene: true, confetti: ['👷', '⚙️', '🌾', '🕊️', '⭐'] },
   },
 };
 

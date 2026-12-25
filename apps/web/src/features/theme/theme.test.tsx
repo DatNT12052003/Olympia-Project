@@ -46,22 +46,28 @@ afterEach(() => {
 });
 
 describe('Theme giao diện (DL-061)', () => {
-  it.each(['christmas', 'tet', 'pirate', 'ninja', 'trungthu', 'halloween', 'quockhanh'])(
-    'khách thấy theme %s; lần tải sau dùng ngay theme đã nhớ',
-    async (theme) => {
-      mockApi({ 'GET /settings/public': () => publicSettings(theme) });
-      renderApp('/vao-phong');
-      await waitFor(() => expect(activeTheme()).toBe(theme));
-      // Trang trí không được lọt vào trình đọc màn hình hay chặn thao tác.
-      const backdrop = await screen.findByTestId('theme-backdrop');
-      expect(backdrop).toHaveAttribute('aria-hidden', 'true');
-      expect(backdrop).toHaveClass('pointer-events-none');
+  it.each([
+    'christmas',
+    'tet',
+    'pirate',
+    'ninja',
+    'trungthu',
+    'halloween',
+    'quockhanh',
+    'thongnhat',
+  ])('khách thấy theme %s; lần tải sau dùng ngay theme đã nhớ', async (theme) => {
+    mockApi({ 'GET /settings/public': () => publicSettings(theme) });
+    renderApp('/vao-phong');
+    await waitFor(() => expect(activeTheme()).toBe(theme));
+    // Trang trí không được lọt vào trình đọc màn hình hay chặn thao tác.
+    const backdrop = await screen.findByTestId('theme-backdrop');
+    expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+    expect(backdrop).toHaveClass('pointer-events-none');
 
-      document.documentElement.dataset.theme = 'default';
-      initTheme();
-      expect(activeTheme()).toBe(theme);
-    },
-  );
+    document.documentElement.dataset.theme = 'default';
+    initTheme();
+    expect(activeTheme()).toBe(theme);
+  });
 
   it.each([
     ['API cũ chưa có theme', () => publicSettings()],
@@ -172,6 +178,8 @@ describe('Hiệu ứng ăn mừng theo theme', () => {
     expect(show('halloween', 'wrong')).toBe('');
     expect(show('quockhanh', 'correct')).toContain('🕊️');
     expect(show('quockhanh', 'wrong')).toBe('');
+    expect(show('thongnhat', 'correct')).toContain('👷');
+    expect(show('thongnhat', 'wrong')).toBe('');
   });
 
   it('theme mặc định giữ nguyên: chỉ viền sáng và pháo giấy màu', () => {

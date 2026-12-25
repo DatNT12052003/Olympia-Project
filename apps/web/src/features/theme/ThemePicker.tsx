@@ -9,8 +9,8 @@ import { THEME_LIST, THEMES, type ThemeDefinition } from './themes';
 import { previewTheme } from './use-theme';
 
 /**
- * Hình thu nhỏ của màn thi trong theme. Đứng yên và `memo` vì trang vẽ cùng lúc cảnh của mọi theme;
- * bấm chọn thì cả trang chạy thử theme đó.
+ * Hình thu nhỏ của màn thi trong theme: vẽ nền ở cỡ thật rồi thu còn một nửa. Đứng yên và `memo` vì
+ * trang vẽ cùng lúc cảnh của mọi theme; bấm chọn thì cả trang chạy thử theme đó.
  */
 const ThemeSample = memo(function ThemeSample({ theme }: { theme: ThemeDefinition }) {
   const { stage, panel, accent, brand } = theme.colors;
@@ -22,7 +22,7 @@ const ThemeSample = memo(function ThemeSample({ theme }: { theme: ThemeDefinitio
       style={{ background: stage }}
     >
       {Backdrop && (
-        <span className="absolute inset-0 -z-10 block [&_*]:animate-none! [&_svg]:h-20">
+        <span className="absolute top-0 left-0 -z-10 block size-[200%] origin-top-left scale-50 [&_*]:animate-none!">
           <Backdrop variant="full" openSky />
         </span>
       )}

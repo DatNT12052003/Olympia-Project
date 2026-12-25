@@ -288,3 +288,32 @@
   --color-correct-900: #14532d;
   --color-wrong-900: #6b4307;
 }
+
+/*
+ * 30/4 - 1/5: xanh áo công nhân và vàng nắng sớm. Xanh ngả da trời, tươi hơn navy của theme mặc định, không
+ * ngả tím như Trung thu hay lục lam như Hải tặc.
+ */
+[data-theme='thongnhat'] {
+  --color-canvas: #f6fbff;
+
+  --color-brand-50: #e8f3fd;
+  --color-brand-100: #cfe5fa;
+  --color-brand-600: #0b5cad;
+  --color-brand-700: #08478a;
+
+  --color-stage-active: #0f5296;
+  --color-stage-selected: #125799;
+  --color-stage-200: #cfe5fb;
+  --color-stage-500: #4a93dc;
+  --color-stage-700: #2369b4;
+  --color-stage-750: #0e4f93;
+  --color-stage-800: #0b4480;
+  --color-stage-900: #07305e;
+
+  --color-accent-400: #ffd02e;
+  --color-accent-500: #f5b51c;
+  --color-accent-950: #45320a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #7a3210;
+}
