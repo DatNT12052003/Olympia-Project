@@ -259,3 +259,32 @@
   --color-correct-900: #17603a;
   --color-wrong-900: #7a3210;
 }
+
+/*
+ * Quốc khánh: đỏ cờ và vàng sao. Đỏ thuần, tươi hơn đỏ mận của Tết; vàng ngả chanh như ngôi sao trên cờ.
+ * Nền "sai" là nâu ô liu để không lẫn vào đỏ.
+ */
+[data-theme='quockhanh'] {
+  --color-canvas: #fffaf4;
+
+  --color-brand-50: #fff0ec;
+  --color-brand-100: #ffdfd8;
+  --color-brand-600: #c0181c;
+  --color-brand-700: #981014;
+
+  --color-stage-active: #8c1616;
+  --color-stage-selected: #9c1d1b;
+  --color-stage-200: #ffd9cc;
+  --color-stage-500: #d8574a;
+  --color-stage-700: #a82a26;
+  --color-stage-750: #8a1816;
+  --color-stage-800: #761010;
+  --color-stage-900: #560909;
+
+  --color-accent-400: #ffdf2e;
+  --color-accent-500: #f6c416;
+  --color-accent-950: #47300a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #6b4307;
+}

@@ -3,6 +3,7 @@ import * as christmas from './christmas';
 import * as halloween from './halloween';
 import * as ninja from './ninja';
 import * as pirate from './pirate';
+import * as quockhanh from './quockhanh';
 import * as tet from './tet';
 import type { ThemeDecor } from './theme-types';
 import * as trungthu from './trungthu';
@@ -61,6 +62,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
       'Tím sẫm và cam bí ngô, bé hóa trang và con ma rượt nhau, phù thủy khuấy vạc, quái vật nhảy múa.',
     colors: { stage: '#1f0d2b', panel: '#341a46', accent: '#ffa03c', brand: '#8a2a86' },
     decor: { ...halloween, hasScene: true, confetti: ['🎃', '👻', '🍬', '🦇', '🍭'] },
+  },
+  quockhanh: {
+    label: 'Quốc khánh',
+    description:
+      'Đỏ cờ và vàng sao, đoàn diễu hành và xe hoa dưới cột cờ, phi đội kéo khói, trực thăng kéo cờ.',
+    colors: { stage: '#560909', panel: '#761010', accent: '#ffdf2e', brand: '#c0181c' },
+    decor: { ...quockhanh, hasScene: true, confetti: ['⭐', '🎉', '🕊️', '🎈', '🎆'] },
   },
 };
 

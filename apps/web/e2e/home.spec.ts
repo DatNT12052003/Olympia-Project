@@ -61,7 +61,7 @@ test('header nằm đúng một chỗ ở mọi trang của khách (DL-060)', as
   }
 });
 
-for (const theme of ['christmas', 'tet', 'pirate', 'ninja', 'trungthu', 'halloween'])
+for (const theme of ['christmas', 'tet', 'pirate', 'ninja', 'trungthu', 'halloween', 'quockhanh'])
   test(`theme ${theme}: đổi màu, không tràn ngang, không chặn thao tác (DL-061)`, async ({
     page,
   }) => {
