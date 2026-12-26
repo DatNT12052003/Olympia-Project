@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
-import { Card, Spinner, Wordmark } from '../../components/Card';
-import { ChevronLeftIcon } from '../../components/icons';
+import { Card, Spinner } from '../../components/Card';
+import { PageHeader } from '../../components/PageHeader';
 import { useQuestion, useSaveQuestion } from '../../features/question-bank/qb-api';
 import { OPTION_KEYS } from '../../features/question-bank/qb-format';
 import {
@@ -80,66 +80,45 @@ function QuestionForm({ question }: { question?: QuestionView }) {
   }
 
   return (
-    <>
-      <header className="bg-stage-900 text-white">
-        <div className="mx-auto flex min-h-16 max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="hover:no-underline" aria-label="Olympia Online – trang chủ">
-            <Wordmark className="text-xl" />
-          </Link>
-          <Link
-            to={BANK_PATH}
-            className="inline-flex items-center gap-1.5 text-sm text-stage-200 no-underline hover:text-white"
-          >
-            <ChevronLeftIcon size={16} />
-            Ngân hàng câu hỏi
-          </Link>
-          <div className="ml-auto flex gap-2.5">
-            <Link
-              to={BANK_PATH}
-              className="inline-flex h-10 items-center rounded-lg border border-stage-700 px-4 text-sm font-semibold text-white no-underline hover:bg-white/5 hover:text-white hover:no-underline"
-            >
-              Hủy
-            </Link>
-            <Button
-              variant="stage"
-              className="h-10"
-              loading={save.isPending}
-              loadingText="Đang lưu…"
-              onClick={submit}
-            >
-              Lưu câu hỏi
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1240px] px-4 pb-12 pt-7 sm:px-6">
-        <h1 className="mb-5 text-[26px] font-bold">{question ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h1>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-          className="flex flex-wrap items-start gap-6"
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        backTo={{ to: BANK_PATH, label: 'Ngân hàng câu hỏi' }}
+        title={question ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}
+      >
+        <Link
+          to={BANK_PATH}
+          className="inline-flex h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-900 no-underline hover:bg-slate-50 hover:no-underline"
         >
-          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
-            {formError && <Alert tone="error">{formError}</Alert>}
-            <Card>
-              <QuestionFields
-                draft={draft}
-                errors={errors}
-                onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
-                showRounds
-              />
-            </Card>
-          </div>
-          <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-            <Preview draft={draft} />
-          </aside>
-        </form>
-      </main>
-    </>
+          Hủy
+        </Link>
+        <Button loading={save.isPending} loadingText="Đang lưu…" onClick={submit}>
+          Lưu câu hỏi
+        </Button>
+      </PageHeader>
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        className="flex flex-wrap items-start gap-6"
+      >
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+          {formError && <Alert tone="error">{formError}</Alert>}
+          <Card>
+            <QuestionFields
+              draft={draft}
+              errors={errors}
+              onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+              showRounds
+            />
+          </Card>
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
+          <Preview draft={draft} />
+        </aside>
+      </form>
+    </div>
   );
 }
 
@@ -149,7 +128,7 @@ export function QuestionEditorPage() {
   const question = useQuestion(questionId);
 
   return (
-    <div className="min-h-dvh bg-canvas text-slate-900">
+    <>
       {questionId && question.isPending && <Spinner />}
       {questionId && question.isError && (
         <div className="mx-auto max-w-xl p-6">
@@ -159,6 +138,6 @@ export function QuestionEditorPage() {
       {(!questionId || question.data) && (
         <QuestionForm key={questionId ?? 'new'} question={question.data} />
       )}
-    </div>
+    </>
   );
 }

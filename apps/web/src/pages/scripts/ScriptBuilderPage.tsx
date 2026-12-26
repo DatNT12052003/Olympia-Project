@@ -24,16 +24,17 @@ import {
   type WarmupRules,
 } from '@olympia/shared';
 import { type ReactNode, useId, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Alert } from '../../components/Alert';
-import { Spinner, Wordmark } from '../../components/Card';
+import { Button } from '../../components/Button';
+import { Spinner } from '../../components/Card';
 import {
   AlertTriangleIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
   ChevronUpIcon,
   PlusIcon,
 } from '../../components/icons';
+import { PageHeader } from '../../components/PageHeader';
 import { useScript, useDuplicateScript, useSaveScript } from '../../features/match/match-api';
 import { usePublicSets, useQuestionSets } from '../../features/question-bank/qb-api';
 import { ActionMenu } from '../../features/rooms/room-ui';
@@ -818,308 +819,287 @@ function Builder({ script }: { script?: ScriptDetail }) {
   const used = new Set<RoundKey>(draft.rounds.map((r) => r.type));
 
   return (
-    <div className="min-h-dvh bg-canvas text-slate-900">
-      <header className="bg-stage-900 text-white">
-        <div className="mx-auto flex min-h-16 max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="hover:no-underline" aria-label="Olympia Online – trang chủ">
-            <Wordmark className="text-xl" />
-          </Link>
-          <Link
-            to="/kich-ban"
-            className="inline-flex items-center gap-1.5 text-sm text-stage-200 no-underline hover:text-white"
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        backTo={{ to: '/kich-ban', label: 'Kịch bản' }}
+        title={script ? `Sửa kịch bản ${script.name}` : 'Tạo kịch bản'}
+      >
+        {script && (
+          <Button
+            variant="secondary"
+            disabled={duplicate.isPending}
+            onClick={() => void saveAsTemplate()}
+            title="Tạo một kịch bản mới từ bản đã lưu"
           >
-            <ChevronLeftIcon size={16} />
-            Kịch bản
-          </Link>
-          <div className="ml-auto flex flex-wrap gap-2.5">
-            {script && (
-              <button
-                type="button"
-                disabled={duplicate.isPending}
-                onClick={() => void saveAsTemplate()}
-                title="Tạo một kịch bản mới từ bản đã lưu"
-                className="h-10 rounded-lg border border-stage-700 px-4 text-sm font-semibold hover:bg-white/5 disabled:opacity-50"
-              >
-                Lưu thành mẫu
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={save.isPending}
-              onClick={() => void submit()}
-              className="h-10 rounded-lg bg-accent-400 px-[18px] text-sm font-bold text-stage-900 hover:bg-accent-500 disabled:opacity-60"
-            >
-              {save.isPending ? 'Đang lưu…' : 'Lưu kịch bản'}
-            </button>
-          </div>
+            Lưu thành mẫu
+          </Button>
+        )}
+        <Button loading={save.isPending} loadingText="Đang lưu…" onClick={() => void submit()}>
+          Lưu kịch bản
+        </Button>
+      </PageHeader>
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
+          <label htmlFor="script-name" className="text-sm font-semibold">
+            Tên kịch bản
+          </label>
+          <input
+            id="script-name"
+            value={draft.name}
+            maxLength={100}
+            onChange={(event) => setDraft((d) => ({ ...d, name: event.target.value }))}
+            placeholder="Ví dụ: Khởi động – Toán 11"
+            aria-invalid={errors.has('name') ? true : undefined}
+            className={`h-11 rounded-lg bg-white px-3.5 text-base font-semibold ${
+              errors.has('name') ? 'border-2 border-orange-700' : 'border border-slate-300'
+            }`}
+          />
+          {errors.get('name') && (
+            <p className="text-[13px] text-orange-800">{errors.get('name')}</p>
+          )}
         </div>
-      </header>
-
-      <main className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 pb-12 pt-7 sm:px-6">
-        <h1 className="sr-only">{script ? `Sửa kịch bản ${script.name}` : 'Tạo kịch bản'}</h1>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
-            <label htmlFor="script-name" className="text-sm font-semibold">
-              Tên kịch bản
-            </label>
-            <input
-              id="script-name"
-              value={draft.name}
-              maxLength={100}
-              onChange={(event) => setDraft((d) => ({ ...d, name: event.target.value }))}
-              placeholder="Ví dụ: Khởi động – Toán 11"
-              aria-invalid={errors.has('name') ? true : undefined}
-              className={`h-11 rounded-lg bg-white px-3.5 text-base font-semibold ${
-                errors.has('name') ? 'border-2 border-orange-700' : 'border border-slate-300'
-              }`}
-            />
-            {errors.get('name') && (
-              <p className="text-[13px] text-orange-800">{errors.get('name')}</p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="script-break" className="text-sm font-semibold">
-              Nghỉ giữa vòng
-            </label>
-            <select
-              id="script-break"
-              value={draft.settings.breakSeconds}
-              onChange={(event) =>
-                setDraft((d) => ({
-                  ...d,
-                  settings: { ...d.settings, breakSeconds: Number(event.target.value) },
-                }))
-              }
-              className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
-            >
-              {BREAK_OPTIONS.map((value) => (
-                <option key={value} value={value}>
-                  {value === 0 ? 'Không nghỉ' : `${value} giây`}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="script-disconnect" className="text-sm font-semibold">
-              Người đến lượt mất kết nối
-            </label>
-            <select
-              id="script-disconnect"
-              value={draft.settings.onTurnDisconnect}
-              onChange={(event) =>
-                setDraft((d) => ({
-                  ...d,
-                  settings: {
-                    ...d.settings,
-                    onTurnDisconnect: event.target.value as 'pause' | 'skip',
-                  },
-                }))
-              }
-              className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
-            >
-              <option value="pause">Tạm dừng trận</option>
-              <option value="skip">Tính là bỏ qua</option>
-            </select>
-          </div>
-          <Toggle
-            label="Hiệu ứng âm thanh"
-            checked={draft.settings.soundEffects}
-            onChange={(v) =>
-              setDraft((d) => ({ ...d, settings: { ...d.settings, soundEffects: v } }))
-            }
-          />
-          <Toggle
-            label="Cho phép điểm âm"
-            checked={draft.settings.allowNegativeScore}
-            onChange={(v) =>
-              setDraft((d) => ({ ...d, settings: { ...d.settings, allowNegativeScore: v } }))
-            }
-          />
-          <Toggle
-            label="Câu hỏi phụ khi hòa điểm"
-            checked={draft.settings.tiebreakEnabled}
-            onChange={(v) =>
-              setDraft((d) => ({ ...d, settings: { ...d.settings, tiebreakEnabled: v } }))
-            }
-          />
-          <Toggle
-            label="Công bố đáp án sau trận"
-            checked={draft.settings.revealAnswersAfterMatch}
-            onChange={(v) =>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="script-break" className="text-sm font-semibold">
+            Nghỉ giữa vòng
+          </label>
+          <select
+            id="script-break"
+            value={draft.settings.breakSeconds}
+            onChange={(event) =>
               setDraft((d) => ({
                 ...d,
-                settings: { ...d.settings, revealAnswersAfterMatch: v },
+                settings: { ...d.settings, breakSeconds: Number(event.target.value) },
               }))
             }
+            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
+          >
+            {BREAK_OPTIONS.map((value) => (
+              <option key={value} value={value}>
+                {value === 0 ? 'Không nghỉ' : `${value} giây`}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="script-disconnect" className="text-sm font-semibold">
+            Người đến lượt mất kết nối
+          </label>
+          <select
+            id="script-disconnect"
+            value={draft.settings.onTurnDisconnect}
+            onChange={(event) =>
+              setDraft((d) => ({
+                ...d,
+                settings: {
+                  ...d.settings,
+                  onTurnDisconnect: event.target.value as 'pause' | 'skip',
+                },
+              }))
+            }
+            className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
+          >
+            <option value="pause">Tạm dừng trận</option>
+            <option value="skip">Tính là bỏ qua</option>
+          </select>
+        </div>
+        <Toggle
+          label="Hiệu ứng âm thanh"
+          checked={draft.settings.soundEffects}
+          onChange={(v) =>
+            setDraft((d) => ({ ...d, settings: { ...d.settings, soundEffects: v } }))
+          }
+        />
+        <Toggle
+          label="Cho phép điểm âm"
+          checked={draft.settings.allowNegativeScore}
+          onChange={(v) =>
+            setDraft((d) => ({ ...d, settings: { ...d.settings, allowNegativeScore: v } }))
+          }
+        />
+        <Toggle
+          label="Câu hỏi phụ khi hòa điểm"
+          checked={draft.settings.tiebreakEnabled}
+          onChange={(v) =>
+            setDraft((d) => ({ ...d, settings: { ...d.settings, tiebreakEnabled: v } }))
+          }
+        />
+        <Toggle
+          label="Công bố đáp án sau trận"
+          checked={draft.settings.revealAnswersAfterMatch}
+          onChange={(v) =>
+            setDraft((d) => ({
+              ...d,
+              settings: { ...d.settings, revealAnswersAfterMatch: v },
+            }))
+          }
+        />
+      </div>
+      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Chế độ tự động: thời gian hiển thị câu hỏi và đáp án
+        </summary>
+        <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+          <NumberField
+            label="Hiển thị câu hỏi trước khi tính giờ"
+            suffix="giây"
+            value={draft.settings.autoReadSeconds}
+            onChange={(v) =>
+              setDraft((d) => ({ ...d, settings: { ...d.settings, autoReadSeconds: v } }))
+            }
+            error={errors.get('settings.autoReadSeconds')}
+          />
+          <NumberField
+            label="Hiển thị đáp án trước khi chuyển câu"
+            suffix="giây"
+            value={draft.settings.autoRevealSeconds}
+            onChange={(v) =>
+              setDraft((d) => ({ ...d, settings: { ...d.settings, autoRevealSeconds: v } }))
+            }
+            error={errors.get('settings.autoRevealSeconds')}
           />
         </div>
-        <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-          <summary className="cursor-pointer text-sm font-semibold">
-            Chế độ tự động: thời gian hiển thị câu hỏi và đáp án
-          </summary>
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-            <NumberField
-              label="Hiển thị câu hỏi trước khi tính giờ"
-              suffix="giây"
-              value={draft.settings.autoReadSeconds}
-              onChange={(v) =>
-                setDraft((d) => ({ ...d, settings: { ...d.settings, autoReadSeconds: v } }))
-              }
-              error={errors.get('settings.autoReadSeconds')}
-            />
-            <NumberField
-              label="Hiển thị đáp án trước khi chuyển câu"
-              suffix="giây"
-              value={draft.settings.autoRevealSeconds}
-              onChange={(v) =>
-                setDraft((d) => ({ ...d, settings: { ...d.settings, autoRevealSeconds: v } }))
-              }
-              error={errors.get('settings.autoRevealSeconds')}
-            />
-          </div>
-          <p className="mt-2 text-[13px] text-slate-600">
-            Áp dụng khi phòng chọn “Tự động theo kịch bản”. Câu cần chấm thủ công (trả lời ngắn
-            không khớp, đáp án chướng ngại vật, trả lời bằng lời) luôn chờ Host xác nhận.
-          </p>
-        </details>
+        <p className="mt-2 text-[13px] text-slate-600">
+          Áp dụng khi phòng chọn “Tự động theo kịch bản”. Câu cần chấm thủ công (trả lời ngắn không
+          khớp, đáp án chướng ngại vật, trả lời bằng lời) luôn chờ Host xác nhận.
+        </p>
+      </details>
 
-        {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
-        {unchanged && savedIssues.length > 0 && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-800"
-          >
-            <AlertTriangleIcon className="mt-0.5 shrink-0" />
-            <span>Chưa thể bắt đầu trận: {savedIssues.join(' ')}</span>
-          </div>
-        )}
+      {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+      {unchanged && savedIssues.length > 0 && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-800"
+        >
+          <AlertTriangleIcon className="mt-0.5 shrink-0" />
+          <span>Chưa thể bắt đầu trận: {savedIssues.join(' ')}</span>
+        </div>
+      )}
 
-        <div className="flex flex-wrap items-start gap-6">
-          <section
-            aria-labelledby="rounds-heading"
-            className="flex min-w-0 flex-[1_1_340px] flex-col gap-2.5"
-          >
-            <h2 id="rounds-heading" className="mb-1 text-base font-bold">
-              Thứ tự vòng thi
-            </h2>
-            <ol className="flex flex-col gap-2.5">
-              {draft.rounds.map((round, index) => {
-                const selected = index === active;
-                return (
-                  <li
-                    key={round.type}
-                    className={`flex items-center gap-3 rounded-[14px] p-3.5 ${
-                      selected
-                        ? 'border-2 border-accent-400 bg-stage-900 text-white'
-                        : 'border border-slate-200 bg-white'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActive(index)}
-                      aria-current={selected ? 'step' : undefined}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                    >
-                      <span
-                        className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-extrabold ${
-                          selected ? 'bg-accent-400 text-stage-900' : 'bg-brand-50 text-brand-700'
-                        }`}
-                      >
-                        {index + 1}
-                      </span>
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[15px] font-bold">{ROUND_TITLES[round.type]}</span>
-                        <span className="text-[13px] opacity-85">{roundSummary(round)}</span>
-                      </span>
-                    </button>
-                    <span className="flex flex-col gap-0.5">
-                      <button
-                        type="button"
-                        aria-label={`Đưa ${ROUND_TITLES[round.type]} lên`}
-                        disabled={index === 0}
-                        onClick={() => move(index, -1)}
-                        className="flex h-[22px] w-8 items-center justify-center rounded-md disabled:opacity-30"
-                      >
-                        <ChevronUpIcon size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Đưa ${ROUND_TITLES[round.type]} xuống`}
-                        disabled={index === draft.rounds.length - 1}
-                        onClick={() => move(index, 1)}
-                        className="flex h-[22px] w-8 items-center justify-center rounded-md disabled:opacity-30"
-                      >
-                        <ChevronDownIcon size={14} />
-                      </button>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-            <ActionMenu
-              label="Thêm vòng"
-              className="w-full"
-              trigger={
-                <span className="inline-flex items-center gap-1.5 text-brand-600">
-                  <PlusIcon size={16} />
-                  Thêm vòng
-                </span>
-              }
-              items={ROUND_KEYS.map((key: RoundKey) => {
-                const playable = (PLAYABLE_ROUNDS as readonly string[]).includes(key);
-                return {
-                  label: `${ROUND_TITLES[key]}${playable ? (used.has(key) ? ' (đã có)' : '') : ' – sắp có'}`,
-                  disabled: !playable || used.has(key),
-                  onSelect: () => {
-                    setDraft((d) => ({ ...d, rounds: [...d.rounds, newRound(key)] }));
-                    setActive(draft.rounds.length);
-                  },
-                };
-              })}
-            />
-            {errors.get('rounds') && (
-              <p className="text-[13px] text-orange-800">{errors.get('rounds')}</p>
-            )}
-          </section>
-
-          <section
-            aria-labelledby="round-config-heading"
-            className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
-          >
-            {current ? (
-              <>
-                <RoundConfig
-                  round={current}
-                  index={active}
-                  errors={errors}
-                  onChange={(round) => setRound(active, round)}
-                  sourceInfo={
-                    sameSource(savedSources.get(current.type)?.source ?? null, current.source)
-                      ? savedSources.get(current.type)?.info
-                      : undefined
-                  }
-                />
-                <div className="flex justify-end border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap items-start gap-6">
+        <section
+          aria-labelledby="rounds-heading"
+          className="flex min-w-0 flex-[1_1_340px] flex-col gap-2.5"
+        >
+          <h2 id="rounds-heading" className="mb-1 text-base font-bold">
+            Thứ tự vòng thi
+          </h2>
+          <ol className="flex flex-col gap-2.5">
+            {draft.rounds.map((round, index) => {
+              const selected = index === active;
+              return (
+                <li
+                  key={round.type}
+                  className={`flex items-center gap-3 rounded-[14px] p-3.5 ${
+                    selected
+                      ? 'border-2 border-accent-400 bg-stage-900 text-white'
+                      : 'border border-slate-200 bg-white'
+                  }`}
+                >
                   <button
                     type="button"
-                    onClick={() => {
-                      setDraft((d) => ({ ...d, rounds: d.rounds.filter((_, i) => i !== active) }));
-                      setActive(0);
-                    }}
-                    className="h-10 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                    onClick={() => setActive(index)}
+                    aria-current={selected ? 'step' : undefined}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
-                    Bỏ vòng này khỏi kịch bản
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-extrabold ${
+                        selected ? 'bg-accent-400 text-stage-900' : 'bg-brand-50 text-brand-700'
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-[15px] font-bold">{ROUND_TITLES[round.type]}</span>
+                      <span className="text-[13px] opacity-85">{roundSummary(round)}</span>
+                    </span>
                   </button>
-                </div>
-              </>
-            ) : (
-              <p id="round-config-heading" className="py-8 text-center text-slate-600">
-                Kịch bản chưa có vòng thi. Bấm “Thêm vòng” để bắt đầu.
-              </p>
-            )}
-          </section>
-        </div>
-      </main>
+                  <span className="flex flex-col gap-0.5">
+                    <button
+                      type="button"
+                      aria-label={`Đưa ${ROUND_TITLES[round.type]} lên`}
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                      className="flex h-[22px] w-8 items-center justify-center rounded-md disabled:opacity-30"
+                    >
+                      <ChevronUpIcon size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Đưa ${ROUND_TITLES[round.type]} xuống`}
+                      disabled={index === draft.rounds.length - 1}
+                      onClick={() => move(index, 1)}
+                      className="flex h-[22px] w-8 items-center justify-center rounded-md disabled:opacity-30"
+                    >
+                      <ChevronDownIcon size={14} />
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <ActionMenu
+            label="Thêm vòng"
+            className="w-full"
+            trigger={
+              <span className="inline-flex items-center gap-1.5 text-brand-600">
+                <PlusIcon size={16} />
+                Thêm vòng
+              </span>
+            }
+            items={ROUND_KEYS.map((key: RoundKey) => {
+              const playable = (PLAYABLE_ROUNDS as readonly string[]).includes(key);
+              return {
+                label: `${ROUND_TITLES[key]}${playable ? (used.has(key) ? ' (đã có)' : '') : ' – sắp có'}`,
+                disabled: !playable || used.has(key),
+                onSelect: () => {
+                  setDraft((d) => ({ ...d, rounds: [...d.rounds, newRound(key)] }));
+                  setActive(draft.rounds.length);
+                },
+              };
+            })}
+          />
+          {errors.get('rounds') && (
+            <p className="text-[13px] text-orange-800">{errors.get('rounds')}</p>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="round-config-heading"
+          className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+        >
+          {current ? (
+            <>
+              <RoundConfig
+                round={current}
+                index={active}
+                errors={errors}
+                onChange={(round) => setRound(active, round)}
+                sourceInfo={
+                  sameSource(savedSources.get(current.type)?.source ?? null, current.source)
+                    ? savedSources.get(current.type)?.info
+                    : undefined
+                }
+              />
+              <div className="flex justify-end border-t border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft((d) => ({ ...d, rounds: d.rounds.filter((_, i) => i !== active) }));
+                    setActive(0);
+                  }}
+                  className="h-10 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+                >
+                  Bỏ vòng này khỏi kịch bản
+                </button>
+              </div>
+            </>
+          ) : (
+            <p id="round-config-heading" className="py-8 text-center text-slate-600">
+              Kịch bản chưa có vòng thi. Bấm “Thêm vòng” để bắt đầu.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
@@ -1130,18 +1110,10 @@ export function ScriptBuilderPage() {
   const script = useScript(scriptId);
 
   if (scriptId && script.isPending) {
-    return (
-      <div className="min-h-dvh bg-canvas p-8">
-        <Spinner />
-      </div>
-    );
+    return <Spinner />;
   }
   if (scriptId && script.isError) {
-    return (
-      <div className="min-h-dvh bg-canvas p-8">
-        <Alert tone="error">{errorMessage(script.error)}</Alert>
-      </div>
-    );
+    return <Alert tone="error">{errorMessage(script.error)}</Alert>;
   }
   return <Builder key={script.data?.id ?? 'new'} script={script.data} />;
 }

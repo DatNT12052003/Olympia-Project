@@ -208,7 +208,8 @@ function Room({ roomId }: { roomId: string }) {
   const canPublish = isHost || (self?.role === 'player' && self.status === 'approved');
 
   return (
-    <StagePage>
+    // Đang thi: trang trí mờ đi; màn người chơi (PlayerShell) tự vẽ nền của mình.
+    <StagePage backdrop={!live ? 'full' : match.audience === 'player' ? null : 'quiet'}>
       {monitor && <MonitorBar state={state} />}
       <AvProvider roomId={roomId} enabled={inRoom} canPublish={canPublish}>
         {content}

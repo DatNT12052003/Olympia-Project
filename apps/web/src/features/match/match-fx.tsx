@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { MaximizeIcon, MinimizeIcon, MusicIcon, MusicOffIcon } from '../../components/icons';
+import { THEMES } from '../theme/themes';
+import { useTheme } from '../theme/use-theme';
 import type { ResultFlash } from './match-cues';
 
 const controlClass =
@@ -98,23 +100,29 @@ export function MatchFxControls({ soundAvailable, muted, onMutedChange }: MatchF
   );
 }
 
-/** Viền sáng xanh/cam quanh màn hình khi kết quả của chính người chơi được công bố. */
+/**
+ * Viền sáng xanh/cam quanh màn hình khi kết quả của chính người chơi được công bố; theme có biểu
+ * tượng riêng thì trả lời đúng còn được "tặng" vài món rơi xuống.
+ */
 export function ResultFlashOverlay({
   flash,
 }: {
   flash: { result: ResultFlash; key: number } | null;
 }) {
+  const icons = THEMES[useTheme()].decor?.confetti;
   if (!flash) return null;
   return (
-    <div
-      key={flash.key}
-      aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-20 animate-result-flash motion-reduce:hidden ${
-        flash.result === 'correct'
-          ? 'shadow-[inset_0_0_80px_24px_rgba(34,197,94,0.55)]'
-          : 'shadow-[inset_0_0_80px_24px_rgba(249,115,22,0.55)]'
-      }`}
-    />
+    <Fragment key={flash.key}>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-20 animate-result-flash motion-reduce:hidden ${
+          flash.result === 'correct'
+            ? 'shadow-[inset_0_0_80px_24px_rgba(34,197,94,0.55)]'
+            : 'shadow-[inset_0_0_80px_24px_rgba(249,115,22,0.55)]'
+        }`}
+      />
+      {flash.result === 'correct' && icons && <ConfettiRain pieces={14} icons={icons} burst />}
+    </Fragment>
   );
 }
 
@@ -122,13 +130,33 @@ const CONFETTI_COLORS = ['bg-accent-400', 'bg-seat-2', 'bg-seat-3', 'bg-seat-4',
 
 /** Pháo giấy khi trận kết thúc (hiệu ứng chiến thắng, 11.4); tắt khi người dùng giảm chuyển động. */
 export function Confetti({ pieces = 60 }: { pieces?: number }) {
+  const icons = THEMES[useTheme()].decor?.confetti;
+  return <ConfettiRain pieces={pieces} icons={icons} />;
+}
+
+/**
+ * Theme có biểu tượng riêng thì một nửa số mảnh là biểu tượng. `burst`: chỉ có biểu tượng và rơi
+ * nhanh, xong trước khi câu sau bắt đầu (RESULT_FLASH_MS).
+ */
+function ConfettiRain({
+  pieces,
+  icons = [],
+  burst = false,
+}: {
+  pieces: number;
+  icons?: readonly string[];
+  burst?: boolean;
+}) {
+  const iconEvery = burst ? 1 : 2;
+  const pace = burst ? 0.6 : 1;
   const [items] = useState(() =>
     Array.from({ length: pieces }, (_, i) => ({
       left: Math.random() * 100,
-      delay: Math.random() * 0.8,
-      duration: 2 + Math.random() * 1.6,
+      delay: Math.random() * 0.8 * pace,
+      duration: (2 + Math.random() * 1.6) * pace,
       size: 6 + Math.round(Math.random() * 6),
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      icon: i % iconEvery === 0 ? icons[(i / iconEvery) % icons.length] : undefined,
     })),
   );
   return (
@@ -139,16 +167,17 @@ export function Confetti({ pieces = 60 }: { pieces?: number }) {
       {items.map((p, i) => (
         <span
           key={i}
-          className={`absolute top-0 block animate-confetti rounded-[2px] ${p.color}`}
+          className={`absolute top-0 block animate-confetti ${p.icon ? 'leading-none' : `rounded-[2px] ${p.color}`}`}
           style={{
             left: `${p.left}%`,
-            width: p.size,
-            height: p.size * 0.6,
+            ...(p.icon ? { fontSize: 14 + p.size * 1.4 } : { width: p.size, height: p.size * 0.6 }),
             animationDelay: `${p.delay}s`,
             animationDuration: `${p.duration}s`,
             opacity: 0,
           }}
-        />
+        >
+          {p.icon}
+        </span>
       ))}
     </div>
   );

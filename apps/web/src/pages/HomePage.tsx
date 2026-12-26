@@ -8,7 +8,7 @@ export function HomePage() {
   const canHost = userHasPermission(user, SystemPermission.CreateRooms);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+    <div className="grid gap-8 xl:grid-cols-[1fr_22rem] xl:items-start">
       <section aria-labelledby="home-heading">
         <h1
           id="home-heading"

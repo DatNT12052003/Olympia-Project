@@ -1,6 +1,7 @@
 import {
   DEFAULT_MEDIA_MAX_MB,
   DEFAULT_REACTIONS,
+  DEFAULT_UI_THEME,
   mediaMaxBytes,
   type PublicSettings,
   type SystemSettings,
@@ -90,7 +91,11 @@ export function createSettingsService(deps: SettingsServiceDeps) {
     },
 
     publicSettings(): PublicSettings {
-      return { reactions: current.reactions, mediaMaxBytes: mediaMaxBytes(current) };
+      return {
+        reactions: current.reactions,
+        mediaMaxBytes: mediaMaxBytes(current),
+        theme: current.theme,
+      };
     },
 
     async getForAdmin(actor: UserPrincipal): Promise<SystemSettingsResponse> {
@@ -153,6 +158,7 @@ export function defaultSettingsFromEnv(env: {
     hostReconnectMinutes: env.HOST_RECONNECT_MINUTES,
     ...DEFAULT_MEDIA_MAX_MB,
     reactions: [...DEFAULT_REACTIONS],
+    theme: DEFAULT_UI_THEME,
   };
 }
 

@@ -37,9 +37,9 @@ export function ScriptsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold">Kịch bản</h1>
+          <h1 className="text-[28px] font-bold leading-tight">Kịch bản</h1>
           <p className="mt-1.5 text-[15px] text-slate-600">
             Chọn vòng thi, thứ tự, luật và bộ câu hỏi; dùng lại cho nhiều phòng.
           </p>

@@ -19,6 +19,7 @@ import {
 } from './room-format';
 import { ActionMenu, type MenuItem, PlayerStateLabel, SeatChip } from './room-ui';
 import { RoomReportButton } from '../reports/RoomReportButton';
+import { ThemeSceneSpace } from '../theme/ThemeDecor';
 
 type Confirm =
   { kind: 'kick' | 'ban'; participant: ParticipantView } | { kind: 'code' | 'close' } | null;
@@ -171,8 +172,8 @@ export function HostLobby({
 
   return (
     <>
-      <header className="border-b border-[#1E3A75]">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-4 sm:px-6">
+      <header className="border-b border-stage-750">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-3 sm:px-6">
           <div className="min-w-0 flex-[1_1_320px]">
             <Link
               to="/phong-thi"
@@ -213,7 +214,7 @@ export function HostLobby({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-wrap items-start gap-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-wrap items-start gap-6 px-4 py-6 sm:px-6">
         <section
           aria-labelledby="seats-heading"
           className="flex min-w-0 flex-[999_1_640px] flex-col gap-4"
@@ -298,7 +299,7 @@ export function HostLobby({
                     player.ready ? SEAT_BORDER[seat] : 'border-stage-700'
                   }`}
                 >
-                  <div className="relative flex h-[150px] items-center justify-center overflow-hidden bg-[#1E3A75]">
+                  <div className="relative flex h-[150px] items-center justify-center overflow-hidden bg-stage-750">
                     <AvTile
                       target={{ participantId: player.id }}
                       fallback={
@@ -546,6 +547,7 @@ export function HostLobby({
           </section>
         </aside>
       </main>
+      <ThemeSceneSpace />
 
       {confirm && (
         <Modal

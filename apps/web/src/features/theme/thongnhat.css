@@ -1,0 +1,409 @@
+/*
+ * Chuyển động của theme 30/4 - 1/5 (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - Lắc người, gật đầu, chớp mắt, bánh xe, mây và chim dùng lại các lớp `quockhanh-*` (quockhanh.css).
+ * - Tàu và đoàn xe dùng chung chu kỳ --thongnhat-run: tàu đi hết thì đoàn xe mới chạy ngược lại.
+ * - Máy bay và màn drone dùng chung chu kỳ --thongnhat-fly, mỗi lúc chỉ có một hình lớn trên trời.
+ */
+.thongnhat-sky {
+  container-type: inline-size;
+  --thongnhat-run: 52s;
+  --thongnhat-fly: 64s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --thongnhat-h: max(10cqw, 128px);
+  --thongnhat-train: calc(var(--thongnhat-h) * 1.86);
+  --thongnhat-convoy: calc(var(--thongnhat-h) * 1.9);
+  --thongnhat-plane: 210px;
+}
+
+.thongnhat-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .thongnhat-sky {
+    --thongnhat-run: 72s;
+    --thongnhat-h: max(10cqw, 160px);
+    --thongnhat-plane: 400px;
+  }
+}
+
+/* Chỉ sáng hồng cam ở sát chân trời: chữ và liên kết màu vàng của trang nằm tới khoảng 84% chiều cao. */
+.thongnhat-dawn {
+  background: linear-gradient(
+    to bottom,
+    transparent 16%,
+    rgb(14 74 136 / 0.6) 50%,
+    rgb(18 78 142 / 0.8) 84%,
+    rgb(140 124 176 / 0.9) 93%,
+    rgb(255 178 120 / 0.95) 100%
+  );
+}
+
+.thongnhat-dawn-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(24 92 156 / 0.4) 100%);
+}
+
+.thongnhat-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 16%,
+    rgb(206 236 252 / 0.85) 58%,
+    rgb(160 216 248 / 0.95) 84%,
+    rgb(255 236 200) 100%
+  );
+}
+
+.thongnhat-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--thongnhat-h) * 10);
+  height: var(--thongnhat-h);
+  transform: translateX(-50%);
+}
+
+.thongnhat-lane {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+}
+
+/* Mặt ray ở đơn vị 147 và mặt đường ở đơn vị 180 trên 240 của cảnh. */
+.thongnhat-lane-rail {
+  bottom: calc(var(--thongnhat-h) * 92 / 240);
+}
+
+.thongnhat-lane-road {
+  bottom: calc(var(--thongnhat-h) * 60 / 240);
+}
+
+.thongnhat-train {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--thongnhat-train);
+  transform: translate3d(calc(50cqw - var(--thongnhat-train) * 0.62), 0, 0);
+}
+
+.thongnhat-convoy {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--thongnhat-convoy);
+  height: calc(var(--thongnhat-h) * 0.4);
+  transform: translate3d(calc(100cqw + 10px), 0, 0);
+}
+
+.thongnhat-plane {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  width: var(--thongnhat-plane);
+  transform: translate3d(calc(100cqw - var(--thongnhat-plane) - 16px), 0, 0);
+}
+
+/* Màn drone chỉ có khi trời trống; điện thoại không đủ chỗ. */
+.thongnhat-show {
+  position: absolute;
+  top: -30px;
+  right: 13cqw;
+  width: 300px;
+  aspect-ratio: 300 / 120;
+}
+
+@media (max-width: 40rem) {
+  .thongnhat-show {
+    display: none;
+  }
+}
+
+.thongnhat-ripple {
+  transform: skewY(var(--rest));
+}
+
+.thongnhat-shade {
+  opacity: 0.08;
+}
+
+/* Người bật "giảm chuyển động" chỉ thấy máy bay đứng yên, không có drone và khói tàu. */
+.thongnhat-drones,
+.thongnhat-puff {
+  opacity: 0;
+}
+
+.thongnhat-mini {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  width: 200px;
+  opacity: 0;
+}
+
+.thongnhat-rails {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 12px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thongnhat-train {
+    animation: thongnhat-train var(--thongnhat-run) linear infinite;
+  }
+  .thongnhat-convoy {
+    animation: thongnhat-convoy var(--thongnhat-run) linear infinite;
+    animation-delay: calc(var(--thongnhat-run) * -0.5);
+  }
+  .thongnhat-sway {
+    --t: 7s;
+    --a: translateY(0) rotate(-0.25deg);
+    --b: translateY(-1.4%) rotate(0.25deg);
+  }
+  .thongnhat-rod {
+    --t: 9s;
+    --a: translate3d(-1.6%, -1.6%, 0);
+    --b: translate3d(1.6%, 1.6%, 0);
+  }
+  .thongnhat-puff {
+    animation: thongnhat-puff 3s ease-out infinite;
+  }
+  .thongnhat-drum {
+    --t: 8s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg) scale(1.02);
+  }
+
+  .thongnhat-spin {
+    animation: quockhanh-spin 9s linear infinite;
+  }
+  .thongnhat-crane {
+    --t: 26s;
+    --a: rotate(-0.8deg);
+    --b: rotate(0.8deg);
+  }
+  .thongnhat-load {
+    --t: 17s;
+    --a: rotate(-7deg);
+    --b: rotate(7deg);
+  }
+
+  .thongnhat-trowel {
+    --t: 8s;
+    --a: rotate(-12deg);
+    --b: rotate(24deg);
+  }
+  .thongnhat-sweep {
+    --t: 8s;
+    --a: rotate(-12deg);
+    --b: rotate(14deg);
+  }
+  .thongnhat-spray {
+    --t: 4s;
+    --a: scale(0.94) rotate(-3deg);
+    --b: scale(1.06) rotate(3deg);
+  }
+  /* Trứng bay lên đúng lúc chảo hất, xem thongnhat-toss. */
+  .thongnhat-pan {
+    animation: thongnhat-pan 3s ease-in-out infinite;
+  }
+  .thongnhat-toss {
+    animation: thongnhat-toss 3s linear infinite;
+  }
+
+  .thongnhat-tail {
+    --t: 11s;
+    --a: rotate(-12deg);
+    --b: rotate(12deg);
+  }
+  .thongnhat-banner {
+    --t: 12s;
+    --a: rotate(-1.2deg);
+    --b: rotate(1.2deg);
+  }
+  /* Mỗi dải chỉ nghiêng thêm một chút; các dải lồng nhau cộng dồn thành sóng, nếp tối chạy cùng nhịp. */
+  .thongnhat-ripple {
+    --t: 10s;
+    --a: skewY(-7deg);
+    --b: skewY(7deg);
+  }
+  .thongnhat-shade {
+    animation: thongnhat-shade 2s ease-in-out infinite;
+  }
+  .thongnhat-prop {
+    --t: 1.4s;
+    --a: scaleY(1);
+    --b: scaleY(0.12);
+  }
+  .thongnhat-plane {
+    animation: thongnhat-plane var(--thongnhat-fly) linear 2s backwards infinite;
+  }
+  .thongnhat-drones {
+    animation: thongnhat-act var(--thongnhat-fly) ease-in-out 2s backwards infinite;
+  }
+  .thongnhat-act-1 {
+    animation-delay: calc(2s + var(--thongnhat-fly) * -0.84);
+  }
+  .thongnhat-act-2 {
+    animation-delay: calc(2s + var(--thongnhat-fly) * -0.68);
+  }
+  /* Mỗi tốp drone bay tới từ một phía. */
+  .thongnhat-squad-0 {
+    --from: translate3d(-34%, 40%, 0) rotate(-40deg) scale(0.4);
+  }
+  .thongnhat-squad-1 {
+    --from: translate3d(30%, 60%, 0) rotate(50deg) scale(1.5);
+  }
+  .thongnhat-squad-2 {
+    --from: translate3d(4%, -50%, 0) rotate(20deg) scale(0.3);
+  }
+
+  .thongnhat-mini {
+    animation: thongnhat-mini 32s linear 3s backwards infinite;
+  }
+}
+
+/* Đi hết màn hình trong nửa vòng, nửa vòng còn lại nhường cho đoàn xe. */
+@keyframes thongnhat-train {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--thongnhat-train)), 0, 0);
+  }
+  56%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--thongnhat-train)), 0, 0);
+  }
+}
+
+@keyframes thongnhat-convoy {
+  0% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--thongnhat-convoy)), 0, 0);
+  }
+  56%,
+  100% {
+    transform: translate3d(calc(-1.05 * var(--thongnhat-convoy)), 0, 0);
+  }
+}
+
+@keyframes thongnhat-puff {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4%, 0) scale(0.4);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.6;
+    transform: translate3d(-16%, -14%, 0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-34%, -24%, 0) scale(1.7);
+  }
+}
+
+@keyframes thongnhat-pan {
+  0%,
+  40%,
+  100% {
+    transform: rotate(4deg);
+  }
+  8% {
+    transform: rotate(14deg);
+  }
+  16% {
+    transform: rotate(-12deg);
+  }
+  28% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes thongnhat-toss {
+  0%,
+  46%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: linear;
+  }
+  8% {
+    transform: translate3d(0, 5%, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  26% {
+    transform: translate3d(0, -40%, 0) rotate(180deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3);
+  }
+  42% {
+    transform: translate3d(0, 2%, 0) rotate(360deg);
+  }
+  42.1% {
+    transform: translate3d(0, 2%, 0);
+  }
+}
+
+@keyframes thongnhat-plane {
+  0% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--thongnhat-plane)), 12px, 0) rotate(1deg);
+  }
+  16% {
+    transform: translate3d(calc(66cqw - 0.3 * var(--thongnhat-plane)), -8px, 0) rotate(-1deg);
+  }
+  32% {
+    transform: translate3d(calc(33cqw - 0.65 * var(--thongnhat-plane)), 6px, 0) rotate(1.5deg);
+  }
+  48%,
+  100% {
+    transform: translate3d(calc(-1.1 * var(--thongnhat-plane)), -14px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes thongnhat-shade {
+  0%,
+  100% {
+    opacity: 0.17;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes thongnhat-act {
+  0%,
+  49% {
+    opacity: 0;
+    transform: var(--from);
+  }
+  53% {
+    opacity: 1;
+    transform: none;
+  }
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: var(--from);
+  }
+}
+
+@keyframes thongnhat-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-210px, 0, 0);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  52.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

@@ -10,11 +10,15 @@ import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Card';
 import { TextField } from '../../components/TextField';
 import { useSystemSettings, useUpdateSystemSettings } from '../../features/admin/admin-api';
+import { ThemePicker } from '../../features/theme/ThemePicker';
 import { formatDateTime } from '../../features/results/results-format';
 import { errorMessage } from '../../lib/api-client';
 import { type FieldErrors, zodFieldErrors } from '../../lib/form-errors';
 
-type NumberKey = Exclude<keyof SystemSettings, 'reactions'>;
+type NumberKey = Exclude<keyof SystemSettings, 'reactions' | 'theme'>;
+
+/** Theme có nút áp dụng riêng nên form này không gửi, tránh ghi đè theme vừa đổi. */
+const formSchema = systemSettingsSchema.omit({ theme: true });
 
 const GROUPS: { title: string; fields: { key: NumberKey; label: string; unit: string }[] }[] = [
   {
@@ -73,7 +77,7 @@ function SettingsForm({
       // Giữ thứ tự của bảng reaction.
       reactions: REACTION_PALETTE.filter((r) => reactions.includes(r)),
     };
-    const parsed = systemSettingsSchema.safeParse(candidate);
+    const parsed = formSchema.safeParse(candidate);
     if (!parsed.success) {
       setErrors(zodFieldErrors(parsed.error));
       return;
@@ -185,13 +189,14 @@ export function AdminSettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[28px] font-bold">Cấu hình hệ thống</h1>
+        <h1 className="text-[28px] font-bold leading-tight">Cấu hình hệ thống</h1>
         <p className="mt-1 text-sm text-slate-600">
           Áp dụng cho toàn hệ thống, có hiệu lực ngay và được ghi vào nhật ký quản trị.
         </p>
       </div>
       {settings.isPending && <Spinner />}
       {settings.isError && <Alert tone="error">{errorMessage(settings.error)}</Alert>}
+      {settings.data && <ThemePicker current={settings.data.settings.theme} />}
       {settings.data && (
         <SettingsForm
           settings={settings.data.settings}

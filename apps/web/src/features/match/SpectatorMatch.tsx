@@ -81,7 +81,7 @@ export function SpectatorMatch({
     view.timer && ['answer', 'buzz'].includes(view.timer.purpose) ? remaining : null;
 
   const header = (
-    <header className="border-b border-[#1E3A75]">
+    <header className="border-b border-stage-750">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="min-w-0">
           <p className="text-xs text-stage-200">
@@ -147,13 +147,13 @@ export function SpectatorMatch({
         <div className="flex min-w-0 flex-1 flex-col gap-3.5">
           <PauseBanner view={view} />
           <section aria-label="Người đang trả lời" className="grid grid-cols-2 gap-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#1E3A75] text-xs font-semibold">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stage-750 text-xs font-semibold">
               <AvTile target={{ role: 'host' }} fallback={null} />
               <span className="absolute bottom-1.5 left-1.5 rounded bg-stage-900/80 px-1.5 py-0.5">
                 Host · {room.host.displayName}
               </span>
             </div>
-            <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-xl border-2 border-accent-400 bg-[#1E3A75] p-2 text-xs font-semibold">
+            <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-xl border-2 border-accent-400 bg-stage-750 p-2 text-xs font-semibold">
               {active ? (
                 <>
                   {activeMember && (

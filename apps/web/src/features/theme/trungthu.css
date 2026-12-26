@@ -1,0 +1,578 @@
+/*
+ * Chuyển động của theme Trung thu (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `theme-rock` và `theme-beat` (themes.css): lắc chậm và nhịp nhanh, hai đầu lắc là --a và --b.
+ * - Chị Hằng, chú Cuội và dù lá sen dùng chung chu kỳ --trungthu-sky: mỗi lúc chỉ có một hình lớn trên trời,
+ *   dù rơi đúng lúc chị Hằng tới giữa màn hình.
+ * - Vồ, bột và đầu thỏ ngọc dùng chung chu kỳ --trungthu-pound.
+ */
+.trungthu-sky {
+  container-type: inline-size;
+  --trungthu-run: 60s;
+  --trungthu-fly: 60s;
+  --trungthu-pound: 4.8s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --trungthu-h: max(10cqw, 128px);
+  --trungthu-hang: 92px;
+  --trungthu-cuoi: 60px;
+  --trungthu-drop: 40px;
+  --trungthu-rise: -150px;
+  /* Con lân mượn của theme Tết đọc chu kỳ này. */
+  --tet-run: 56s;
+}
+
+.trungthu-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .trungthu-sky {
+    --trungthu-run: 76s;
+    --trungthu-h: max(10cqw, 160px);
+    --trungthu-hang: 200px;
+    --trungthu-cuoi: 136px;
+    --trungthu-drop: 120px;
+    --trungthu-rise: -330px;
+  }
+}
+
+.trungthu-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 25%,
+    rgb(62 92 214 / 0.42) 55%,
+    rgb(132 128 226 / 0.6) 78%,
+    rgb(255 190 138 / 0.78) 96%
+  );
+}
+
+.trungthu-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(52 76 178 / 0.5) 100%);
+}
+
+.trungthu-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 22%,
+    rgb(255 226 184 / 0.7) 70%,
+    rgb(255 201 160 / 0.9) 100%
+  );
+}
+
+.trungthu-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--trungthu-h) * 10);
+  height: var(--trungthu-h);
+  transform: translateX(-50%);
+}
+
+/* Mặt đê ở đơn vị 150 trên 240 của cảnh, nơi đám rước đi qua. */
+.trungthu-lane {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--trungthu-h) * 89 / 240);
+  height: 0;
+}
+
+/* Bề ngang đám rước: năm bé và một con lân, xem PARADE trong trungthu.tsx. */
+.trungthu-parade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--trungthu-h) * 2.46);
+  height: calc(var(--trungthu-h) * 0.32);
+  transform: translate3d(calc(50cqw - var(--trungthu-h) * 1.23), 0, 0);
+}
+
+.trungthu-step {
+  transform: rotate(14deg);
+}
+
+.trungthu-step-back {
+  transform: rotate(-14deg);
+}
+
+.trungthu-pound {
+  transform: rotate(-24deg);
+}
+
+.trungthu-hang {
+  position: absolute;
+  left: 0;
+  width: var(--trungthu-hang);
+  transform: translate3d(calc(100cqw - var(--trungthu-hang) - 24px), 0, 0);
+}
+
+.trungthu-cuoi {
+  position: absolute;
+  left: 0;
+  width: var(--trungthu-cuoi);
+  transform: translate3d(24px, 0, 0);
+}
+
+.trungthu-gift {
+  opacity: 0;
+}
+
+.trungthu-mini {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 104px;
+  height: 48px;
+  opacity: 0;
+}
+
+.trungthu-bank {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 9px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trungthu-parade {
+    animation: trungthu-parade var(--trungthu-run) linear infinite;
+  }
+  .trungthu-face {
+    animation: trungthu-face var(--trungthu-run) linear infinite;
+  }
+  .trungthu-bob {
+    --t: 6s;
+    --a: translateY(0) rotate(-1.5deg);
+    --b: translateY(-4%) rotate(1.5deg);
+    transform-origin: 32% 100%;
+  }
+  .trungthu-step {
+    --t: 6s;
+    --a: rotate(26deg);
+    --b: rotate(-26deg);
+  }
+  .trungthu-step-back {
+    --t: 6s;
+    --a: rotate(-26deg);
+    --b: rotate(26deg);
+  }
+
+  .trungthu-body {
+    --t: 15s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .trungthu-head {
+    --t: 17s;
+    --a: rotate(-5deg);
+    --b: rotate(6deg);
+  }
+  .trungthu-wave {
+    --t: 7s;
+    --a: rotate(-12deg);
+    --b: rotate(20deg);
+  }
+  .trungthu-lantern {
+    --t: 13s;
+    --a: rotate(-10deg);
+    --b: rotate(11deg);
+  }
+  .trungthu-stick {
+    --t: 5s;
+    --a: rotate(26deg);
+    --b: rotate(-3deg);
+  }
+  .trungthu-stick-right {
+    --t: 5s;
+    --a: rotate(3deg);
+    --b: rotate(-26deg);
+  }
+  .trungthu-blink {
+    animation: trungthu-blink 4.8s linear infinite;
+  }
+
+  .trungthu-pound {
+    animation: trungthu-pound var(--trungthu-pound) linear infinite;
+  }
+  .trungthu-dough {
+    animation: trungthu-dough var(--trungthu-pound) linear infinite;
+  }
+  .trungthu-nod {
+    animation: trungthu-nod var(--trungthu-pound) ease-in-out infinite;
+  }
+  .trungthu-ear {
+    --t: 14s;
+    --a: rotate(-7deg);
+    --b: rotate(6deg);
+  }
+  .trungthu-ear-right {
+    --t: 14s;
+    --a: rotate(6deg);
+    --b: rotate(-8deg);
+  }
+  .trungthu-tail {
+    --t: 4s;
+    --a: rotate(-14deg);
+    --b: rotate(20deg);
+  }
+  .trungthu-tilt {
+    --t: 16s;
+    --a: rotate(-8deg);
+    --b: rotate(9deg);
+  }
+  .trungthu-swing {
+    --t: 16s;
+    --a: rotate(-13deg);
+    --b: rotate(13deg);
+  }
+  .trungthu-kick {
+    --t: 16s;
+    --a: rotate(-9deg) scaleY(1.08);
+    --b: rotate(9deg) scaleY(0.92);
+  }
+
+  .trungthu-crown {
+    --t: 26s;
+    --a: rotate(-1.2deg);
+    --b: rotate(1.5deg) scale(1.012);
+  }
+  .trungthu-sway {
+    --t: 24s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.8deg);
+  }
+  .trungthu-float {
+    --t: 21s;
+    --a: translate3d(-4%, 0, 0) rotate(-3deg);
+    --b: translate3d(6%, -4%, 0) rotate(4deg);
+  }
+  .trungthu-glow {
+    animation: trungthu-glow 7s ease-in-out infinite;
+  }
+  .trungthu-shades {
+    animation: trungthu-shades 13s linear infinite;
+  }
+  .trungthu-cloud {
+    animation: trungthu-cloud 52s ease-in-out infinite alternate;
+  }
+  .trungthu-rise {
+    animation: trungthu-rise 26s linear backwards infinite;
+  }
+
+  .trungthu-hang {
+    animation: trungthu-hang var(--trungthu-fly) linear 2s backwards infinite;
+  }
+  .trungthu-cuoi {
+    animation: trungthu-cuoi var(--trungthu-fly) linear 2s backwards infinite;
+  }
+  .trungthu-gift {
+    animation: trungthu-gift var(--trungthu-fly) linear 2s backwards infinite;
+  }
+  .trungthu-gift-swing {
+    --t: 15s;
+    --a: rotate(-10deg);
+    --b: rotate(10deg);
+    transform-origin: 50% 0;
+  }
+  .trungthu-hover {
+    --t: 22s;
+    --a: translateY(-3%) rotate(-2deg);
+    --b: translateY(4%) rotate(2.5deg);
+  }
+  .trungthu-silk {
+    --t: 13s;
+    --a: rotate(-3deg) scale(0.98);
+    --b: rotate(4deg) scale(1.03);
+  }
+  .trungthu-hair {
+    --t: 15s;
+    --a: rotate(-3deg);
+    --b: rotate(5deg);
+  }
+  .trungthu-greet {
+    --t: 8s;
+    --a: rotate(-9deg);
+    --b: rotate(10deg);
+  }
+  .trungthu-dangle {
+    --t: 11s;
+    --a: rotate(-10deg);
+    --b: rotate(11deg);
+  }
+
+  .trungthu-mini {
+    animation: trungthu-mini 30s linear 4s backwards infinite;
+  }
+}
+
+/* Đám rước đi sang phải, ra khỏi màn hình rồi quay đầu đi về. */
+@keyframes trungthu-parade {
+  0% {
+    transform: translate3d(calc(var(--trungthu-h) * -2.5), 0, 0);
+  }
+  46%,
+  50% {
+    transform: translate3d(calc(100cqw + var(--trungthu-h) * 0.04), 0, 0);
+  }
+  96%,
+  100% {
+    transform: translate3d(calc(var(--trungthu-h) * -2.5), 0, 0);
+  }
+}
+
+@keyframes trungthu-face {
+  0%,
+  48% {
+    transform: scaleX(1);
+  }
+  48.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes trungthu-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Ba nhát giã rồi nghỉ tay: vồ chạm bột ở 14%, 36% và 58%. */
+@keyframes trungthu-pound {
+  0%,
+  2% {
+    transform: rotate(0deg);
+  }
+  9%,
+  11% {
+    transform: rotate(-44deg);
+  }
+  14%,
+  16% {
+    transform: rotate(0deg);
+  }
+  30%,
+  33% {
+    transform: rotate(-46deg);
+  }
+  36%,
+  38% {
+    transform: rotate(0deg);
+  }
+  52%,
+  55% {
+    transform: rotate(-46deg);
+  }
+  58%,
+  62% {
+    transform: rotate(0deg);
+  }
+  76%,
+  92% {
+    transform: rotate(-30deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes trungthu-dough {
+  0%,
+  13% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.1, 0.7);
+  }
+  20% {
+    transform: scale(0.92, 1.25);
+  }
+  26%,
+  35% {
+    transform: scale(1);
+  }
+  37% {
+    transform: scale(1.1, 0.7);
+  }
+  42% {
+    transform: scale(0.92, 1.25);
+  }
+  48%,
+  57% {
+    transform: scale(1);
+  }
+  59% {
+    transform: scale(1.1, 0.7);
+  }
+  64% {
+    transform: scale(0.92, 1.25);
+  }
+  70%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes trungthu-nod {
+  0%,
+  14%,
+  36%,
+  58% {
+    transform: rotate(7deg);
+  }
+  8%,
+  31%,
+  53% {
+    transform: rotate(-5deg);
+  }
+  78%,
+  90% {
+    transform: rotate(-8deg);
+  }
+  100% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes trungthu-glow {
+  0%,
+  26%,
+  52%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  13%,
+  40%,
+  74% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Hai bản hình cách nhau 110 trên 48 đơn vị của cửa đèn nên vòng lặp liền mạch. */
+@keyframes trungthu-shades {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-229.1667%, 0, 0);
+  }
+}
+
+@keyframes trungthu-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes trungthu-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  14% {
+    opacity: 0.95;
+    transform: translate3d(8px, calc(var(--trungthu-rise) * 0.14), 0) scale(0.95);
+  }
+  40% {
+    transform: translate3d(-8px, calc(var(--trungthu-rise) * 0.4), 0) scale(1);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translate3d(10px, calc(var(--trungthu-rise) * 0.7), 0) scale(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4px, var(--trungthu-rise), 0) scale(0.6);
+  }
+}
+
+@keyframes trungthu-hang {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--trungthu-hang)), 16px, 0);
+  }
+  11% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--trungthu-hang)), -10px, 0);
+  }
+  21% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--trungthu-hang)), 8px, 0);
+  }
+  31% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--trungthu-hang)), -12px, 0);
+  }
+  43%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--trungthu-hang)), 10px, 0);
+  }
+}
+
+@keyframes trungthu-cuoi {
+  0%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--trungthu-cuoi)), 18px, 0) rotate(-4deg);
+  }
+  60% {
+    transform: translate3d(calc(76cqw - 0.4 * var(--trungthu-cuoi)), -10px, 0) rotate(5deg);
+  }
+  70% {
+    transform: translate3d(calc(52cqw - 0.5 * var(--trungthu-cuoi)), 12px, 0) rotate(-5deg);
+  }
+  80% {
+    transform: translate3d(calc(27cqw - 0.6 * var(--trungthu-cuoi)), -12px, 0) rotate(5deg);
+  }
+  92%,
+  100% {
+    transform: translate3d(calc(-1.2 * var(--trungthu-cuoi)), 14px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes trungthu-gift {
+  0%,
+  21% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  23% {
+    opacity: 1;
+    transform: translate3d(0, 10px, 0) scale(1);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(0, var(--trungthu-drop), 0) scale(1);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, var(--trungthu-drop), 0) scale(1);
+  }
+}
+
+@keyframes trungthu-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-110px, 0, 0);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  60.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

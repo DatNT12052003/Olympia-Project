@@ -8,7 +8,8 @@ import { Link } from 'react-router';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { ChevronLeftIcon, UploadIcon } from '../../components/icons';
+import { UploadIcon } from '../../components/icons';
+import { PageHeader } from '../../components/PageHeader';
 import { SelectField, TextField } from '../../components/TextField';
 import { useImportQuestions, useQuestionSets } from '../../features/question-bank/qb-api';
 import {
@@ -269,15 +270,10 @@ export function QuestionImportPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <Link
-          to="/ngan-hang"
-          className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold"
-        >
-          <ChevronLeftIcon /> Ngân hàng câu hỏi
-        </Link>
-        <h1 className="text-[28px] font-bold leading-tight">Nhập câu hỏi từ file</h1>
-      </header>
+      <PageHeader
+        backTo={{ to: '/ngan-hang', label: 'Ngân hàng câu hỏi' }}
+        title="Nhập câu hỏi từ file"
+      />
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

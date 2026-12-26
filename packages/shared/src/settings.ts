@@ -10,6 +10,22 @@ import { type MediaKind, MEDIA_RULES } from './questions.js';
 export const REACTION_PALETTE = ['👍', '❤️', '😂', '🔥', '👏', '😮', '🎉', '💯'] as const;
 export type Reaction = (typeof REACTION_PALETTE)[number];
 
+/** Theme giao diện của toàn hệ thống (DL-061). Thêm theme: khai báo ở đây và ở web `features/theme`. */
+export const UI_THEMES = [
+  'default',
+  'christmas',
+  'tet',
+  'pirate',
+  'ninja',
+  'trungthu',
+  'halloween',
+  'quockhanh',
+  'thongnhat',
+  'hungvuong',
+] as const;
+export type UiTheme = (typeof UI_THEMES)[number];
+export const DEFAULT_UI_THEME: UiTheme = 'default';
+
 const MB = 1024 * 1024;
 
 const int = (min: number, max: number, unit: string) =>
@@ -39,6 +55,8 @@ export const systemSettingsSchema = z.object({
     .array(z.enum(REACTION_PALETTE))
     .min(1, 'Cần bật ít nhất một reaction.')
     .refine((list) => new Set(list).size === list.length, 'Reaction bị trùng.'),
+  /** Theme giao diện của mọi trang, kể cả phòng thi và khách (DL-061). */
+  theme: z.enum(UI_THEMES),
 });
 export type SystemSettings = z.infer<typeof systemSettingsSchema>;
 
@@ -64,6 +82,8 @@ export const publicSettingsSchema = z.object({
     video: z.number().int(),
     audio: z.number().int(),
   }),
+  /** Web và API có thể lệch phiên bản: thiếu hoặc lạ thì dùng theme mặc định, không bỏ cả cấu hình. */
+  theme: z.enum(UI_THEMES).catch(DEFAULT_UI_THEME),
 });
 export type PublicSettings = z.infer<typeof publicSettingsSchema>;
 

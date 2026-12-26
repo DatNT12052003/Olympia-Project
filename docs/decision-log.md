@@ -78,6 +78,8 @@
 | DL-057 | 2026-12-24 | Nghiệp vụ  | Hết giờ thì tự gửi phương án người chơi đã chọn mà chưa bấm gửi | Đã chấp nhận    |
 | DL-058 | 2026-12-24 | Nghiệp vụ  | Nhập câu hỏi từ Excel/CSV: tách file ở trình duyệt, xem trước và báo lỗi theo dòng, lưu trong một transaction | Đề xuất         |
 | DL-059 | 2026-12-24 | Nghiệp vụ  | Soạn câu hỏi ngay trong bộ đề theo từng vòng; form rút gọn; dán nhiều câu từ văn bản | Đề xuất         |
+| DL-060 | 2026-12-24 | Nghiệp vụ  | Header chung và menu bên trái theo vai trò; Super Admin chỉ có giao diện quản trị | Đề xuất         |
+| DL-061 | 2026-12-24 | Nghiệp vụ  | Super Admin chọn theme cho toàn hệ thống (Giáng sinh, Tết, Hải tặc, Ninja, Trung thu, Halloween, Quốc khánh, 30/4 - 1/5, Giỗ Tổ Hùng Vương…); hình tự vẽ, không dùng nhân vật có bản quyền | Đề xuất         |
 
 ---
 
@@ -432,6 +434,46 @@
 - **Phương án thay thế:** Trình hướng dẫn từng bước (dài hơn khi soạn nhiều câu); chỉ rút gọn form mà giữ hai nơi tách rời (không bỏ được các bước chọn lại bộ và vòng).
 - **Hệ quả:** Khác board `QuestionBank` (thứ tự và tên tab) và `QuestionEditor` (các ô phân loại gập lại); trang bộ đề chưa có board. Cập nhật canvas sau khi dùng thử ổn.
 - **Liên quan:** Mục 5.1–5.3 đặc tả; DL-034, DL-058.
+
+### DL-060 – Header chung và menu bên trái theo vai trò
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án.
+- **Trạng thái:** Đề xuất (đã cài đặt, chủ dự án đang dùng thử).
+- **Bối cảnh:** Trang chủ và trang tài khoản dùng thanh ngang, trang Host dùng menu bên trái, trang quản trị dùng một menu bên trái khác, nên khó biết đang ở đâu. Super Admin thấy cả phần tổ chức thi dù chỉ cần quản trị.
+- **Quyết định:**
+  - Mọi trang quản lý dùng chung một khung: header trên cùng (tên ứng dụng, Vào phòng, tài khoản) và menu bên trái. Trên điện thoại và máy tính bảng, menu mở bằng nút "Menu" ở header.
+  - Host thấy Trang chủ, Phòng thi, Ngân hàng câu hỏi, Kịch bản, Lịch sử trận.
+  - **Super Admin chỉ có giao diện quản trị.** Mở trang chủ hay các trang tổ chức thi thì được đưa về `/quan-tri`. Muốn tổ chức thi thì dùng một tài khoản khác.
+  - Manager thấy cả hai nhóm, vì Manager thường cũng là người tổ chức thi trong tổ chức mình.
+  - Khách chưa đăng nhập chỉ có header với Vào phòng, Đăng nhập, Đăng ký.
+  - Chỉ có **một** component header, cùng chiều cao, lề và vị trí tên ứng dụng ở mọi trang, kể cả đăng nhập, vào phòng, kết quả trận và các trình soạn thảo. Trình soạn thảo cũng có menu bên trái; nút Lưu và liên kết quay lại nằm ở đầu nội dung (`PageHeader`).
+  - Màn trong phòng (sảnh chờ, trận đấu) giữ thanh thông tin riêng của trận.
+- **Phương án thay thế:** Một menu gộp cho mọi vai trò (đã thử; Super Admin vẫn thấy phần tổ chức thi); chỉ dùng thanh ngang (không đủ chỗ cho các mục).
+- **Hệ quả:** Chỉ đổi giao diện. Ma trận quyền ở mục 2.2 và backend vẫn cho Super Admin tạo câu hỏi, phòng, kịch bản. Tài khoản Host được nâng lên Super Admin sẽ không còn mở được bộ đề, phòng của mình trên giao diện cho tới khi hạ vai trò. Khác canvas: các board quản lý chưa có header; `Login`, `Register` đặt tên ứng dụng trong panel navy; `CreateRoom`, `ScriptBuilder`, `QuestionEditor` có header riêng chứa nút Lưu và không có menu. Cập nhật canvas sau khi dùng thử ổn.
+- **Liên quan:** Mục 2.2 và 15 đặc tả; BR-ROLE-05.
+
+### DL-061 – Theme giao diện do Super Admin chọn
+
+- **Ngày / Người quyết định:** 2026-12-24, chủ dự án yêu cầu.
+- **Trạng thái:** Đề xuất (đã cài đặt phần đổi theme, theme Giáng sinh, Tết Nguyên đán, Hải tặc, Ninja, Trung thu, Halloween, Quốc khánh, 30/4 - 1/5 và Giỗ Tổ Hùng Vương, chủ dự án đang dùng thử).
+- **Bối cảnh:** Muốn web đổi không khí theo dịp (Giáng sinh, Tết, Quốc khánh) hoặc theo sở thích của trẻ (hải tặc, ninja), nhưng không làm khó người đang thi.
+- **Quyết định:**
+  - Theme là một khóa trong cấu hình hệ thống (DL-049), giá trị thuộc danh sách có sẵn `UI_THEMES`. Super Admin chọn ở `/quan-tri/cau-hinh`, bấm để xem thử trên máy mình rồi mới áp dụng cho cả web. Mỗi lần đổi được ghi nhật ký.
+  - Áp dụng cho mọi trang, mọi vai trò và khách. Trang đang mở nhận theme mới khi tải lại, hoặc khi quay lại tab sau hơn một phút; không đổi giữa chừng khi người chơi đang nhìn màn thi.
+  - Theme chỉ ghi đè token màu và thêm hình trang trí nằm sau nội dung hoặc ở mép màn hình. Hình động (ông già Noel phát quà, xe tuần lộc, múa lân, rồng, pháo hoa...) có ở trang chủ, đăng nhập, vào phòng, sảnh chờ và trang kết quả; trang quản lý chỉ có vài hạt mờ và hình ở menu, header. Đang thi thì chỉ còn phong cảnh tối đứng yên và vài hạt mờ; trả lời đúng có vài biểu tượng của theme rơi xuống rồi hết ngay. Hình lớn bay ngang của theme Tết (rồng) chỉ có ở trang chủ và trang tài khoản, nơi bầu trời trống; ở trang nhiều thẻ và nút nó bị che thành từng khúc. Pháo hoa, mây và đèn trời nằm ở mép hoặc nửa dưới để không rối phần chữ đầu trang. Bật "giảm chuyển động" thì trang trí đứng yên.
+  - Màu ghế thi giữ nguyên ở mọi theme. Đúng luôn là xanh lá, sai luôn là cam, kèm viền và chữ; chỉ độ đậm của nền được chỉnh cho tách khỏi nền sân khấu.
+  - Theme Tết dùng nền đỏ mận ngả tím và nền "sai" nâu cam để cam (sai), đỏ (nguy hiểm) vẫn tách khỏi nền; nút chính trên trang quản lý là đỏ đậm, nút nguy hiểm vẫn là nền đỏ nhạt chữ đỏ. Không vẽ con giáp để dùng được mọi năm.
+  - Theme Hải tặc dùng quanh năm: xanh biển ngả lục lam (khác navy mặc định và xanh thông của Giáng sinh) và vàng kho báu. Khinh khí cầu và hải âu theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống; tàu chỉ to ở trang chủ trên máy tính, nơi khác thu nhỏ để buồm không che chữ sát mép biển.
+  - Theme Ninja dùng quanh năm: tím đêm trăng ngả xanh (khác đỏ mận của Tết) và vàng. Lá phong rơi mờ hơn tuyết, hoa vì lá đặc nằm sau chữ sẽ khó đọc. Diều và hạc giấy theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống. Ninja mặc áo màu tươi, băng trán in phi tiêu, không dùng kiểu trang phục hay biểu tượng của nhân vật anime.
+  - Theme Trung thu dùng xanh đêm rằm, sáng và tươi hơn navy mặc định, kèm cam đèn lồng; nút chính trên trang quản lý là cam cháy. Con lân trong đám rước dùng lại của theme Tết. Chị Hằng, chú Cuội và đèn trời ở giữa màn hình theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
+  - Theme Halloween dùng tím sẫm ngả mận (đỏ hơn tím của Ninja) và điểm nhấn cam bí ngô thay cho vàng; nút chính trên trang quản lý là tím nho. Chân trời chỉ sáng cam ở sát mép dưới để liên kết màu cam trên nền đêm vẫn đủ tương phản. Trẻ em là người chơi chính nên mọi nhân vật (ma, phù thủy, quái vật, bộ xương) đều vẽ vui, không máu me, không hù dọa. Bé phù thủy cưỡi chổi, xe bí ngô và dơi ở giữa màn hình theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
+  - Theme Quốc khánh dùng đỏ cờ và vàng sao (đỏ thuần, tươi hơn đỏ mận của Tết); ban ngày trời xanh. Quốc kỳ vẽ đúng tỉ lệ 2:3, sao vàng năm cánh, không cho rơi cùng các hạt trang trí và không đặt chữ lên cờ. Không vẽ lãnh tụ hay nhân vật có thật, không vẽ bản đồ, không vẽ vũ khí; trang phục các vùng miền vẽ giản lược. Cột cờ đặt lệch sang phải để mặt trời và lá cờ không nằm sau dòng liên kết ở trang đăng nhập. Phi đội, trực thăng, bé nhảy dù và chim bồ câu ở giữa màn hình theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
+  - Theme 30/4 - 1/5 dùng xanh áo công nhân và vàng nắng (xanh ngả da trời, tươi hơn navy của theme mặc định). Ý chính là đoàn tụ và lao động: tàu Thống Nhất chạy từ trái sang phải theo thứ tự Hồ Gươm, cầu Hiền Lương (nửa phía bắc xanh, nửa phía nam vàng), Dinh Độc Lập; người lao động đủ nghề ở phía trước. Áp dụng cùng quy tắc quốc kỳ của theme Quốc khánh; không vẽ vũ khí, xe tăng, bản đồ hay nhân vật có thật. Tàu và đoàn xe trên đường thay nhau chạy, máy bay kéo băng chữ và màn drone (ban đêm, từ cỡ màn hình `sm`) cũng thay nhau và chỉ có ở nơi bầu trời trống.
+  - Theme Giỗ Tổ Hùng Vương dùng nâu đồng và vàng như mặt trống đồng, khác hẳn các theme đỏ; nền "sai" là đỏ gạch để tách khỏi nâu. Cảnh chính là đền Hùng trên núi Nghĩa Lĩnh, xung quanh là truyền thuyết thời Hùng Vương (bọc trăm trứng, Lang Liêu, Sơn Tinh Thủy Tinh, Mai An Tiêm, Thánh Gióng) vẽ như các bé hóa trang. Không vẽ Vua Hùng vì là đối tượng thờ cúng; không vẽ bản đồ; Thánh Gióng cầm tre đằng ngà, không có gươm hay cảnh đánh giặc. Đoàn rước kiệu và đoàn sính lễ (voi chín ngà, ngựa chín hồng mao, gà chín cựa) thay nhau đi trên đường. Thánh Gióng và đàn chim Lạc cũng thay nhau bay, theo cùng quy tắc với rồng, chỉ có ở nơi bầu trời trống.
+  - Hình do dự án tự vẽ. Theme gợi anime (hải tặc, ninja) **không** dùng nhân vật, logo, tên hay hình lấy từ phim vì web mở công khai.
+- **Phương án đã cân nhắc:** Mỗi người tự chọn theme (chưa cần, có thể thêm sau); Super Admin tự nhập mã màu (dễ ra màu khó đọc); tự đổi theo ngày (để sau).
+- **Hệ quả:** Giao diện không được viết thẳng mã màu mà phải dùng token. Hình cử động phải ghép từ các mảnh trong `features/theme/rig.tsx` (chỉ đổi `transform`/`opacity`, không gắn animation bên trong SVG) để điện thoại yếu không phải vẽ lại liên tục. Test kiểm tra độ tương phản của từng theme. Không cần migration. Khác canvas: màn `Main` chỉ có bảng màu mặc định; trang Cấu hình chưa có board.
+- **Liên quan:** DL-049, DL-054, DL-060; mục 15.1 đặc tả.
 
 ---
 

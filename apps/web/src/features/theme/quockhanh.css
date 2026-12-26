@@ -1,0 +1,541 @@
+/*
+ * Chuyển động của theme Quốc khánh (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `theme-rock` và `theme-beat` (themes.css): lắc chậm và nhịp nhanh, hai đầu lắc là --a và --b.
+ * - Hai tốp diễu hành dùng chung chu kỳ --quockhanh-run, lệch nhau nửa vòng.
+ * - Phi đội, trực thăng và bé nhảy dù dùng chung chu kỳ --quockhanh-fly: mỗi lúc chỉ có một hình lớn trên
+ *   trời, dù bung đúng lúc phi đội bay qua giữa màn hình.
+ */
+.quockhanh-sky {
+  container-type: inline-size;
+  --quockhanh-run: 56s;
+  --quockhanh-fly: 60s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --quockhanh-h: max(10cqw, 128px);
+  --quockhanh-jets: 190px;
+  --quockhanh-copter: 92px;
+  --quockhanh-drop: 44px;
+}
+
+.quockhanh-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .quockhanh-sky {
+    --quockhanh-run: 76s;
+    --quockhanh-h: max(10cqw, 160px);
+    --quockhanh-jets: 400px;
+    --quockhanh-copter: 176px;
+    --quockhanh-drop: 120px;
+  }
+}
+
+/* Chỉ sáng vàng ở sát chân trời: chữ và liên kết màu vàng của trang nằm tới khoảng 84% chiều cao. */
+.quockhanh-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 20%,
+    rgb(150 22 24 / 0.5) 52%,
+    rgb(178 40 28 / 0.72) 82%,
+    rgb(255 168 58 / 0.88) 100%
+  );
+}
+
+.quockhanh-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(150 34 24 / 0.42) 100%);
+}
+
+.quockhanh-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 16%,
+    rgb(206 236 252 / 0.85) 58%,
+    rgb(166 219 247 / 0.95) 86%,
+    rgb(214 240 246) 100%
+  );
+}
+
+.quockhanh-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--quockhanh-h) * 10);
+  height: var(--quockhanh-h);
+  transform: translateX(-50%);
+}
+
+/* Mặt đường ở đơn vị 160 trên 240 của cảnh, nơi đoàn diễu hành đi qua. */
+.quockhanh-lane {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--quockhanh-h) * 78 / 240);
+  height: 0;
+}
+
+.quockhanh-parade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--quockhanh-h) * 2.3);
+  height: calc(var(--quockhanh-h) * 0.36);
+  transform: translate3d(calc(50cqw - var(--quockhanh-h) * 1.15), 0, 0);
+}
+
+.quockhanh-parade-late {
+  transform: translate3d(calc(var(--quockhanh-h) * -2.6), 0, 0);
+}
+
+.quockhanh-ripple {
+  transform: skewY(var(--rest));
+}
+
+.quockhanh-step {
+  transform: rotate(16deg);
+}
+
+.quockhanh-step-back {
+  transform: rotate(-16deg);
+}
+
+.quockhanh-jets {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: var(--quockhanh-jets);
+  transform: translate3d(calc(100cqw - var(--quockhanh-jets) - 16px), 0, 0);
+}
+
+.quockhanh-copter {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  width: var(--quockhanh-copter);
+  transform: translate3d(24px, 0, 0);
+}
+
+.quockhanh-diver {
+  opacity: 0;
+}
+
+.quockhanh-balloon {
+  position: absolute;
+  opacity: 0;
+}
+
+.quockhanh-firework {
+  position: absolute;
+  width: calc(var(--size) * 118px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Điện thoại: chữ phủ gần hết bề ngang nên pháo hoa phải nhỏ và mờ hơn. */
+  opacity: 0.45;
+}
+
+@media (min-width: 40rem) {
+  .quockhanh-firework {
+    width: calc(var(--size) * 200px);
+    opacity: 0.85;
+  }
+}
+
+.quockhanh-mini {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 150px;
+  height: 46px;
+  opacity: 0;
+}
+
+.quockhanh-bank {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 14px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Mỗi dải cờ chỉ nghiêng thêm một chút; các dải lồng nhau cộng dồn thành sóng chạy ra đuôi cờ. */
+  .quockhanh-ripple {
+    --t: 12s;
+    --a: skewY(-11deg);
+    --b: skewY(11deg);
+  }
+
+  .quockhanh-parade {
+    animation: quockhanh-parade var(--quockhanh-run) linear infinite;
+  }
+  .quockhanh-parade-late {
+    animation-delay: calc(var(--quockhanh-run) * -0.5);
+  }
+  .quockhanh-bob {
+    --t: 6s;
+    --a: translateY(0) rotate(-1.5deg);
+    --b: translateY(-5%) rotate(1.5deg);
+    transform-origin: 50% 100%;
+  }
+  .quockhanh-step {
+    --t: 6s;
+    --a: rotate(30deg);
+    --b: rotate(-28deg);
+  }
+  .quockhanh-step-back {
+    --t: 6s;
+    --a: rotate(-28deg);
+    --b: rotate(30deg);
+  }
+  .quockhanh-roll {
+    --t: 9s;
+    --a: translateY(0) rotate(-0.4deg);
+    --b: translateY(-1.2%) rotate(0.4deg);
+  }
+  .quockhanh-wheel {
+    animation: quockhanh-spin 5s linear infinite;
+  }
+  .quockhanh-star {
+    --t: 14s;
+    --a: rotate(-5deg) scale(0.97);
+    --b: rotate(5deg) scale(1.05);
+  }
+
+  .quockhanh-body {
+    --t: 15s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .quockhanh-head {
+    --t: 17s;
+    --a: rotate(-5deg);
+    --b: rotate(5deg);
+  }
+  .quockhanh-wave {
+    --t: 7s;
+    --a: rotate(-14deg);
+    --b: rotate(18deg);
+  }
+  .quockhanh-hold {
+    --t: 9s;
+    --a: rotate(-8deg);
+    --b: rotate(11deg);
+  }
+  .quockhanh-horn {
+    --t: 8s;
+    --a: rotate(3deg);
+    --b: rotate(-7deg);
+  }
+  .quockhanh-gong {
+    --t: 7s;
+    --a: rotate(-8deg);
+    --b: rotate(8deg);
+  }
+  .quockhanh-beat-left {
+    --t: 4s;
+    --a: rotate(0deg);
+    --b: rotate(26deg);
+  }
+  .quockhanh-beat-right {
+    --t: 4s;
+    --a: rotate(-26deg);
+    --b: rotate(0deg);
+  }
+  .quockhanh-ride {
+    --t: 8s;
+    --a: translateY(0) rotate(-2deg);
+    --b: translateY(-2.4%) rotate(2deg);
+  }
+  .quockhanh-cheer {
+    --t: 6s;
+    --a: rotate(-12deg);
+    --b: rotate(16deg);
+  }
+  .quockhanh-blink {
+    animation: quockhanh-blink 4.8s linear infinite;
+  }
+  .quockhanh-note {
+    animation: quockhanh-note 5s ease-out infinite;
+  }
+  .quockhanh-crowd {
+    --t: 6s;
+    --a: translateY(0);
+    --b: translateY(-1.6%);
+  }
+  .quockhanh-sun {
+    animation: quockhanh-spin 90s linear infinite;
+  }
+
+  .quockhanh-flap {
+    --t: 6s;
+    --a: rotate(8deg) scaleY(1.05);
+    --b: rotate(-20deg) scaleY(-0.35);
+  }
+  .quockhanh-flap-far {
+    --t: 6s;
+    --a: rotate(6deg) scaleY(1);
+    --b: rotate(-16deg) scaleY(-0.3);
+  }
+  .quockhanh-wander {
+    animation: quockhanh-wander 23s ease-in-out infinite;
+  }
+  .quockhanh-cloud {
+    animation: quockhanh-cloud 52s ease-in-out infinite alternate;
+  }
+  .quockhanh-balloon {
+    animation: quockhanh-balloon 40s linear infinite;
+  }
+  .quockhanh-burst {
+    animation: quockhanh-burst 12s cubic-bezier(0.1, 0.7, 0.3, 1) infinite;
+  }
+  .quockhanh-burst-star {
+    animation-name: quockhanh-burst-star;
+  }
+
+  .quockhanh-jets {
+    animation: quockhanh-jets var(--quockhanh-fly) linear 2s backwards infinite;
+  }
+  .quockhanh-copter {
+    animation: quockhanh-copter var(--quockhanh-fly) linear 2s backwards infinite;
+  }
+  .quockhanh-diver {
+    animation: quockhanh-diver var(--quockhanh-fly) linear 2s backwards infinite;
+  }
+  .quockhanh-hover {
+    --t: 13s;
+    --a: translateY(-1.6%) rotate(-2deg);
+    --b: translateY(1.6%) rotate(2deg);
+  }
+  .quockhanh-smoke {
+    --t: 11s;
+    --a: scaleY(0.86) rotate(-0.6deg);
+    --b: scaleY(1.16) rotate(0.6deg);
+  }
+  .quockhanh-swing {
+    --t: 14s;
+    --a: rotate(-7deg);
+    --b: rotate(7deg);
+  }
+  .quockhanh-rotor {
+    --t: 1.6s;
+    --a: scaleX(1);
+    --b: scaleX(0.12);
+  }
+  .quockhanh-tailrotor {
+    animation: quockhanh-spin 0.7s linear infinite;
+  }
+
+  .quockhanh-mini {
+    animation: quockhanh-mini 30s linear 4s backwards infinite;
+  }
+}
+
+/* Đi hết màn hình trong nửa vòng, nửa vòng còn lại nhường đường cho tốp kia. */
+@keyframes quockhanh-parade {
+  0% {
+    transform: translate3d(calc(var(--quockhanh-h) * -2.35), 0, 0);
+  }
+  54%,
+  100% {
+    transform: translate3d(calc(100cqw + var(--quockhanh-h) * 0.1), 0, 0);
+  }
+}
+
+@keyframes quockhanh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes quockhanh-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes quockhanh-note {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14%, 0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(0, 4%, 0) scale(1) rotate(-8deg);
+  }
+  60% {
+    opacity: 0.9;
+    transform: translate3d(3%, -8%, 0) scale(1.05) rotate(10deg);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-2%, -18%, 0) scale(0.9) rotate(-6deg);
+  }
+}
+
+@keyframes quockhanh-wander {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  22% {
+    transform: translate3d(-46px, -30px, 0) rotate(5deg);
+  }
+  45% {
+    transform: translate3d(-10px, -60px, 0) rotate(-4deg);
+  }
+  70% {
+    transform: translate3d(30px, -20px, 0) rotate(5deg);
+  }
+}
+
+@keyframes quockhanh-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes quockhanh-balloon {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) rotate(-4deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(18px, -8vh, 0) rotate(5deg);
+  }
+  60% {
+    transform: translate3d(-12px, -19vh, 0) rotate(-5deg);
+  }
+  86% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -34vh, 0) rotate(4deg);
+  }
+}
+
+@keyframes quockhanh-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  1% {
+    opacity: 1;
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08) translateY(5%);
+  }
+}
+
+/* Ngôi sao ở giữa nở chậm hơn và ở lại lâu hơn vòng tia. */
+@keyframes quockhanh-burst-star {
+  0%,
+  1.5% {
+    opacity: 0;
+    transform: scale(0.05) rotate(-24deg);
+  }
+  3% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  26%,
+  100% {
+    opacity: 0;
+    transform: scale(1.18) translateY(5%);
+  }
+}
+
+@keyframes quockhanh-jets {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--quockhanh-jets)), 22px, 0) rotate(-3deg);
+  }
+  12% {
+    transform: translate3d(calc(33cqw - 0.75 * var(--quockhanh-jets)), -8px, 0) rotate(-1deg);
+  }
+  24% {
+    transform: translate3d(calc(66cqw - 0.45 * var(--quockhanh-jets)), -4px, 0) rotate(1.5deg);
+  }
+  38%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--quockhanh-jets)), -30px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes quockhanh-copter {
+  0%,
+  52% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--quockhanh-copter)), 10px, 0) rotate(-3deg);
+  }
+  63% {
+    transform: translate3d(calc(76cqw - 0.4 * var(--quockhanh-copter)), -10px, 0) rotate(-4deg);
+  }
+  74% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--quockhanh-copter)), 6px, 0) rotate(-2deg);
+  }
+  85% {
+    transform: translate3d(calc(25cqw - 0.6 * var(--quockhanh-copter)), -10px, 0) rotate(-4deg);
+  }
+  97%,
+  100% {
+    transform: translate3d(calc(-1.2 * var(--quockhanh-copter)), 6px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes quockhanh-diver {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.25);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(-50%, 6px, 0) scale(1);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(-50%, var(--quockhanh-drop), 0) scale(1);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, calc(var(--quockhanh-drop) + 10px), 0) scale(1);
+  }
+}
+
+@keyframes quockhanh-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-160px, 0, 0);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  52.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

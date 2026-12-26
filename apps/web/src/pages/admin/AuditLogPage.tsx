@@ -1,11 +1,13 @@
-import { AUDIT_ACTION_LABELS, type AuditLogEntry } from '@olympia/shared';
+import { AUDIT_ACTION_LABELS, type AuditLogEntry, UI_THEMES } from '@olympia/shared';
 import { useState } from 'react';
+import { z } from 'zod';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Card';
 import { SelectField } from '../../components/TextField';
 import { useAuditLogs } from '../../features/admin/admin-api';
 import { formatDateTime } from '../../features/results/results-format';
+import { THEMES } from '../../features/theme/themes';
 import { errorMessage } from '../../lib/api-client';
 
 const PAGE_SIZE = 50;
@@ -21,6 +23,8 @@ const CATEGORIES = [
   ['system', 'Cấu hình hệ thống'],
 ] as const;
 
+const themeChangeSchema = z.object({ from: z.enum(UI_THEMES), to: z.enum(UI_THEMES) });
+
 /** Tóm tắt chi tiết (lý do, thay đổi) để hiển thị một dòng. */
 function summarize(entry: AuditLogEntry): string {
   const d = entry.details;
@@ -33,8 +37,11 @@ function summarize(entry: AuditLogEntry): string {
     const value = d[key];
     if (typeof value === 'string' && value) parts.push(`Lý do: ${value}`);
   }
+  const theme = themeChangeSchema.safeParse(d.theme).data;
+  if (theme) parts.push(`Theme: ${THEMES[theme.from].label} → ${THEMES[theme.to].label}`);
   if (entry.action === 'user.update' || entry.action === 'system.settings_update') {
-    parts.push(`Thay đổi: ${Object.keys(d).join(', ')}`);
+    const keys = Object.keys(d).filter((key) => !(theme && key === 'theme'));
+    if (keys.length > 0) parts.push(`Thay đổi: ${keys.join(', ')}`);
   }
   return parts.join(' · ');
 }
@@ -50,7 +57,7 @@ export function AuditLogPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[28px] font-bold">Nhật ký quản trị</h1>
+        <h1 className="text-[28px] font-bold leading-tight">Nhật ký quản trị</h1>
         <p className="mt-1 text-sm text-slate-600">
           Nhật ký được lưu 12 tháng rồi tự động xóa (chính sách dữ liệu DL-008).
         </p>

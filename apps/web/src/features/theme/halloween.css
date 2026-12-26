@@ -1,0 +1,621 @@
+/*
+ * Chuyển động của theme Halloween (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và opacity,
+ * chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp vào
+ * một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - `theme-rock` và `theme-beat` (themes.css): lắc chậm và nhịp nhanh, hai đầu lắc là --a và --b.
+ * - Cuộc rượt đuổi, hướng quay mặt và hai nét mặt của con ma dùng chung chu kỳ --halloween-run.
+ * - Bé phù thủy, xe bí ngô và gói kẹo dùng chung chu kỳ --halloween-fly: mỗi lúc chỉ có một hình lớn trên
+ *   trời, kẹo rơi đúng lúc phù thủy tới giữa màn hình.
+ */
+.halloween-sky {
+  container-type: inline-size;
+  --halloween-run: 44s;
+  --halloween-fly: 60s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --halloween-h: max(10cqw, 128px);
+  --halloween-broom: 104px;
+  --halloween-coach: 76px;
+  --halloween-drop: 40px;
+}
+
+.halloween-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .halloween-sky {
+    --halloween-run: 58s;
+    --halloween-h: max(10cqw, 160px);
+    --halloween-broom: 194px;
+    --halloween-coach: 152px;
+    --halloween-drop: 120px;
+  }
+}
+
+/* Chỉ sáng cam ở sát chân trời: chữ và liên kết màu cam của trang nằm tới khoảng 84% chiều cao. */
+.halloween-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 22%,
+    rgb(92 40 136 / 0.42) 52%,
+    rgb(140 54 102 / 0.7) 84%,
+    rgb(255 140 60 / 0.85) 100%
+  );
+}
+
+.halloween-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(110 48 120 / 0.42) 100%);
+}
+
+.halloween-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 22%,
+    rgb(252 224 236 / 0.75) 66%,
+    rgb(255 205 158 / 0.9) 100%
+  );
+}
+
+.halloween-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--halloween-h) * 10);
+  height: var(--halloween-h);
+  transform: translateX(-50%);
+}
+
+/* Mặt đồi ở đơn vị 150 trên 240 của cảnh, nơi cuộc rượt đuổi đi qua. */
+.halloween-lane {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--halloween-h) * 89 / 240);
+  height: 0;
+}
+
+.halloween-parade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--halloween-h) * 2.3);
+  height: calc(var(--halloween-h) * 0.36);
+  transform: translate3d(calc(50cqw - var(--halloween-h) * 1.15), 0, 0);
+}
+
+/* Sương là một dải lặp trượt đúng một ô nên vòng lặp liền mạch. */
+.halloween-fog {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--halloween-h) * 0.1);
+  height: calc(var(--halloween-h) * 0.32);
+  overflow: hidden;
+}
+
+.halloween-fog > div {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  right: -720px;
+  background:
+    radial-gradient(closest-side, rgb(236 214 255 / 0.75), transparent) 0 60% / 720px 74% repeat-x,
+    radial-gradient(closest-side, rgb(255 226 206 / 0.6), transparent) 330px 100% / 720px 88%
+      repeat-x;
+}
+
+.halloween-step {
+  transform: rotate(18deg);
+}
+
+.halloween-step-back {
+  transform: rotate(-18deg);
+}
+
+.halloween-scared {
+  opacity: 0;
+}
+
+.halloween-broom {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: var(--halloween-broom);
+  transform: translate3d(calc(100cqw - var(--halloween-broom) - 24px), 0, 0);
+}
+
+.halloween-coach {
+  position: absolute;
+  left: 0;
+  width: var(--halloween-coach);
+  transform: translate3d(24px, 0, 0);
+}
+
+.halloween-gift {
+  opacity: 0;
+}
+
+.halloween-mini {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 128px;
+  height: 48px;
+  opacity: 0;
+}
+
+.halloween-bank {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 14px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .halloween-parade {
+    animation: halloween-parade var(--halloween-run) linear infinite;
+  }
+  .halloween-face {
+    animation: halloween-face var(--halloween-run) linear infinite;
+  }
+  .halloween-parade .halloween-cheeky {
+    animation: halloween-cheeky var(--halloween-run) linear infinite;
+  }
+  .halloween-parade .halloween-scared {
+    animation: halloween-scared var(--halloween-run) linear infinite;
+  }
+  .halloween-bob {
+    --t: 5s;
+    --a: translateY(0) rotate(3deg);
+    --b: translateY(-7%) rotate(6deg);
+    transform-origin: 50% 100%;
+  }
+  .halloween-step {
+    --t: 5s;
+    --a: rotate(38deg);
+    --b: rotate(-34deg);
+  }
+  .halloween-step-back {
+    --t: 5s;
+    --a: rotate(-34deg);
+    --b: rotate(38deg);
+  }
+  .halloween-boo {
+    --t: 8s;
+    --a: rotate(-14deg);
+    --b: rotate(16deg);
+  }
+  .halloween-boo-right {
+    --t: 8s;
+    --a: rotate(14deg);
+    --b: rotate(-16deg);
+  }
+  .halloween-hover {
+    --t: 18s;
+    --a: translateY(-4%) rotate(-3deg);
+    --b: translateY(4%) rotate(3deg);
+  }
+
+  .halloween-body {
+    --t: 15s;
+    --a: rotate(-2.4deg);
+    --b: rotate(2.4deg);
+  }
+  .halloween-head {
+    --t: 17s;
+    --a: rotate(-5deg);
+    --b: rotate(5deg);
+  }
+  .halloween-wave {
+    --t: 7s;
+    --a: rotate(-14deg);
+    --b: rotate(18deg);
+  }
+  .halloween-bucket {
+    --t: 9s;
+    --a: rotate(-14deg);
+    --b: rotate(12deg);
+  }
+  .halloween-cape {
+    --t: 11s;
+    --a: rotate(-3deg) scaleX(0.96);
+    --b: rotate(6deg) scaleX(1.06);
+  }
+  .halloween-blink {
+    animation: halloween-blink 4.8s linear infinite;
+  }
+
+  .halloween-groove {
+    --t: 7s;
+    --a: rotate(-6deg);
+    --b: rotate(6deg);
+  }
+  .halloween-bop {
+    --t: 7s;
+    --a: rotate(7deg);
+    --b: rotate(-7deg);
+  }
+  .halloween-arm {
+    --t: 7s;
+    --a: rotate(-10deg);
+    --b: rotate(16deg);
+  }
+  .halloween-arm-right {
+    --t: 7s;
+    --a: rotate(-14deg);
+    --b: rotate(14deg);
+  }
+  .halloween-kick {
+    --t: 7s;
+    --a: rotate(0deg);
+    --b: rotate(16deg);
+  }
+  .halloween-kick-right {
+    --t: 7s;
+    --a: rotate(-16deg);
+    --b: rotate(0deg);
+  }
+
+  .halloween-tail {
+    --t: 13s;
+    --a: rotate(-8deg);
+    --b: rotate(14deg);
+  }
+  .halloween-stir {
+    --t: 13s;
+    --a: rotate(-9deg);
+    --b: rotate(9deg);
+  }
+  .halloween-fire {
+    animation: halloween-fire 4s ease-in-out infinite;
+  }
+  .halloween-bubble {
+    animation: halloween-bubble 5s ease-in-out infinite;
+  }
+  .halloween-flicker {
+    animation: halloween-flicker 6s ease-in-out infinite;
+  }
+  .halloween-peek {
+    animation: halloween-peek 11s ease-in-out infinite;
+  }
+  .halloween-jelly {
+    --t: 7s;
+    --a: scale(1.05, 0.9);
+    --b: translateY(-6%) scale(0.95, 1.1);
+  }
+
+  .halloween-bough {
+    --t: 26s;
+    --a: rotate(-1.3deg);
+    --b: rotate(1.6deg);
+  }
+  .halloween-dangle {
+    --t: 19s;
+    --a: rotate(-6deg);
+    --b: rotate(6deg);
+  }
+  .halloween-yoyo {
+    animation: halloween-yoyo 12s ease-in-out infinite;
+  }
+
+  .halloween-flap {
+    --t: 4s;
+    --a: rotate(-16deg) scaleY(1.05);
+    --b: rotate(22deg) scaleY(0.8);
+  }
+  .halloween-flap-left {
+    --t: 4s;
+    --a: rotate(16deg) scaleY(1.05);
+    --b: rotate(-22deg) scaleY(0.8);
+  }
+  .halloween-wander {
+    animation: halloween-wander 23s ease-in-out infinite;
+  }
+  .halloween-cloud {
+    animation: halloween-cloud 52s ease-in-out infinite alternate;
+  }
+  .halloween-fog > div {
+    animation: halloween-fog 48s linear infinite;
+  }
+
+  .halloween-broom {
+    animation: halloween-broom var(--halloween-fly) linear 2s backwards infinite;
+  }
+  .halloween-coach {
+    animation: halloween-coach var(--halloween-fly) linear 2s backwards infinite;
+  }
+  .halloween-gift {
+    animation: halloween-gift var(--halloween-fly) linear 2s backwards infinite;
+  }
+  .halloween-gift-swing {
+    --t: 12s;
+    --a: rotate(-9deg);
+    --b: rotate(9deg);
+  }
+  .halloween-stream {
+    --t: 10s;
+    --a: rotate(-5deg) scaleX(0.97);
+    --b: rotate(5deg) scaleX(1.05);
+  }
+  .halloween-greet {
+    --t: 8s;
+    --a: rotate(-10deg);
+    --b: rotate(10deg);
+  }
+
+  .halloween-mini {
+    animation: halloween-mini 30s linear 4s backwards infinite;
+  }
+}
+
+/* Ma đuổi các bé sang phải, ra khỏi màn hình rồi các bé đuổi ma chạy về. */
+@keyframes halloween-parade {
+  0% {
+    transform: translate3d(calc(var(--halloween-h) * -2.35), 0, 0);
+  }
+  46%,
+  50% {
+    transform: translate3d(calc(100cqw + var(--halloween-h) * 0.05), 0, 0);
+  }
+  96%,
+  100% {
+    transform: translate3d(calc(var(--halloween-h) * -2.35), 0, 0);
+  }
+}
+
+@keyframes halloween-face {
+  0%,
+  48% {
+    transform: scaleX(1);
+  }
+  48.01%,
+  99.99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes halloween-cheeky {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  48.01%,
+  99.99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes halloween-scared {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  48.01%,
+  99.99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes halloween-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes halloween-flicker {
+  0%,
+  26%,
+  52%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  13%,
+  40%,
+  74% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes halloween-fire {
+  0%,
+  30%,
+  62%,
+  100% {
+    transform: scale(1, 0.86);
+  }
+  14%,
+  46%,
+  80% {
+    transform: scale(1.05, 1.18);
+  }
+}
+
+@keyframes halloween-bubble {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6%, 0) scale(0.3);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  70% {
+    opacity: 0.95;
+    transform: translate3d(3%, -22%, 0) scale(1.05);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate3d(3%, -25%, 0) scale(1.5);
+  }
+}
+
+/* Thập thò, rồi thò hẳn lên hù một cái. */
+@keyframes halloween-peek {
+  0%,
+  12% {
+    transform: translateY(18%) scale(0.85);
+  }
+  18%,
+  26% {
+    transform: translateY(2%) rotate(-2deg);
+  }
+  32%,
+  44% {
+    transform: translateY(18%) scale(0.85);
+  }
+  48% {
+    transform: translateY(-32%) scale(1.06);
+  }
+  52%,
+  66% {
+    transform: translateY(-26%) rotate(3deg);
+  }
+  59% {
+    transform: translateY(-26%) rotate(-3deg);
+  }
+  78%,
+  100% {
+    transform: translateY(18%) scale(0.85);
+  }
+}
+
+@keyframes halloween-yoyo {
+  0%,
+  100% {
+    transform: translateY(-34%);
+  }
+  30%,
+  40% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-14%);
+  }
+  72% {
+    transform: translateY(-4%);
+  }
+}
+
+@keyframes halloween-wander {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  22% {
+    transform: translate3d(-46px, -34px, 0) rotate(6deg);
+  }
+  45% {
+    transform: translate3d(14px, -66px, 0) rotate(-5deg);
+  }
+  70% {
+    transform: translate3d(30px, -18px, 0) rotate(7deg);
+  }
+}
+
+@keyframes halloween-cloud {
+  from {
+    transform: translate3d(-30px, 0, 0);
+  }
+  to {
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+@keyframes halloween-fog {
+  to {
+    transform: translate3d(-720px, 0, 0);
+  }
+}
+
+@keyframes halloween-broom {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--halloween-broom)), 20px, 0) rotate(-4deg);
+  }
+  11% {
+    transform: translate3d(calc(25cqw - 0.7 * var(--halloween-broom)), -16px, 0) rotate(3deg);
+  }
+  21% {
+    transform: translate3d(calc(50cqw - 0.5 * var(--halloween-broom)), 8px, 0) rotate(-3deg);
+  }
+  31% {
+    transform: translate3d(calc(75cqw - 0.3 * var(--halloween-broom)), -18px, 0) rotate(3deg);
+  }
+  41%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--halloween-broom)), 6px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes halloween-coach {
+  0%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--halloween-coach)), 18px, 0);
+  }
+  60% {
+    transform: translate3d(calc(76cqw - 0.4 * var(--halloween-coach)), -10px, 0);
+  }
+  70% {
+    transform: translate3d(calc(52cqw - 0.5 * var(--halloween-coach)), 12px, 0);
+  }
+  80% {
+    transform: translate3d(calc(27cqw - 0.6 * var(--halloween-coach)), -12px, 0);
+  }
+  92%,
+  100% {
+    transform: translate3d(calc(-1.2 * var(--halloween-coach)), 14px, 0);
+  }
+}
+
+@keyframes halloween-gift {
+  0%,
+  21% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.3);
+  }
+  23% {
+    opacity: 1;
+    transform: translate3d(-50%, 10px, 0) scale(1);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(-50%, var(--halloween-drop), 0) scale(1);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, var(--halloween-drop), 0) scale(1);
+  }
+}
+
+@keyframes halloween-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-134px, 0, 0);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  52.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

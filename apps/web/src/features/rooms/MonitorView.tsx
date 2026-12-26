@@ -6,6 +6,7 @@ import { AvStatusNote, AvTile, SpeakerToggle } from '../av/av-ui';
 import { PlayersList } from './MemberLobby';
 import { CONTROL_MODE_LABELS, initials, SEAT_BG, VISIBILITY_LABELS } from './room-format';
 import { PlayerStateLabel, SeatChip } from './room-ui';
+import { ThemeSceneSpace } from '../theme/ThemeDecor';
 
 /**
  * Thanh giám sát của Super Admin/Manager (BR-ROLE-04, 15.2): luôn hiện trên sảnh chờ và màn trận,
@@ -57,8 +58,8 @@ export function MonitorLobby({ state }: { state: RoomState }) {
   const seats = Array.from({ length: state.room.maxPlayers }, (_, i) => i + 1);
   return (
     <>
-      <header className="border-b border-[#1E3A75]">
-        <div className="mx-auto max-w-[1320px] px-4 py-3.5 sm:px-6">
+      <header className="border-b border-stage-750">
+        <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
           <p className="text-xs text-stage-200 sm:text-[13px]">
             Sảnh chờ{state.room.code ? ` · Mã phòng ${state.room.code}` : ''} · Host{' '}
             {state.host.displayName}
@@ -69,12 +70,12 @@ export function MonitorLobby({ state }: { state: RoomState }) {
           </h1>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-wrap items-start gap-6 px-4 py-5 sm:px-6 sm:py-6">
         <section aria-label="Video" className="flex min-w-0 flex-[999_1_600px] flex-col gap-4">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
             <article
               aria-label={`Host: ${state.host.displayName}`}
-              className="relative flex h-[150px] items-center justify-center overflow-hidden rounded-2xl border-2 border-accent-400 bg-[#1E3A75]"
+              className="relative flex h-[150px] items-center justify-center overflow-hidden rounded-2xl border-2 border-accent-400 bg-stage-750"
             >
               <AvTile
                 target={{ role: 'host' }}
@@ -95,7 +96,7 @@ export function MonitorLobby({ state }: { state: RoomState }) {
                 <article
                   key={seat}
                   aria-label={`Vị trí ${seat}: ${player.displayName}`}
-                  className="relative flex h-[150px] items-center justify-center overflow-hidden rounded-2xl border-2 border-stage-700 bg-[#1E3A75]"
+                  className="relative flex h-[150px] items-center justify-center overflow-hidden rounded-2xl border-2 border-stage-700 bg-stage-750"
                 >
                   <AvTile
                     target={{ participantId: player.id }}
@@ -156,6 +157,7 @@ export function MonitorLobby({ state }: { state: RoomState }) {
           </section>
         </aside>
       </main>
+      <ThemeSceneSpace />
     </>
   );
 }

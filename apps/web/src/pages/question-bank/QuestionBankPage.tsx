@@ -351,7 +351,7 @@ function QuestionsTab() {
                 {items.map((question) => (
                   <tr
                     key={question.id}
-                    className={`border-t border-slate-100 ${selected.has(question.id) ? 'bg-[#F5F7FF]' : ''}`}
+                    className={`border-t border-slate-100 ${selected.has(question.id) ? 'bg-brand-50/60' : ''}`}
                   >
                     <td className="px-4 py-3.5">
                       <input
@@ -633,7 +633,7 @@ export function QuestionBankPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="text-[28px] font-bold leading-tight">Ngân hàng câu hỏi</h1>
         <div className="flex flex-wrap gap-2.5">
           <Link

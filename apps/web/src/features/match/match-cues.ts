@@ -77,6 +77,9 @@ export function detectCues(prev: MatchView | null, next: MatchView): DetectedCue
 
 const TICK_SECONDS = 5;
 
+/** Viền sáng và quà rơi khi trả lời đúng của theme xong trong khoảng này. */
+const RESULT_FLASH_MS = 2700;
+
 /**
  * Phát âm thanh/hiệu ứng theo diễn biến trận (11.4). Tắt khi kịch bản tắt hiệu ứng âm thanh hoặc
  * người xem tự tắt; nháy màn hình kết quả vẫn hiện (trừ khi giảm chuyển động).
@@ -101,7 +104,7 @@ export function useMatchCues(view: MatchView | null, clockOffset: number) {
 
   useEffect(() => {
     if (!flash) return;
-    const timer = setTimeout(() => setFlash(null), 900);
+    const timer = setTimeout(() => setFlash(null), RESULT_FLASH_MS);
     return () => clearTimeout(timer);
   }, [flash]);
 

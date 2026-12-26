@@ -21,7 +21,7 @@ import {
   updateProfile,
 } from '../features/auth/auth-api';
 import { roleLabel } from '../features/auth/role-labels';
-import { useAuth } from '../features/auth/use-auth';
+import { isAdminOnly, useAuth } from '../features/auth/use-auth';
 import { errorMessage } from '../lib/api-client';
 import { logout } from '../lib/auth-session';
 import { type FieldErrors, validate } from '../lib/form-errors';
@@ -248,8 +248,8 @@ export function AccountPage() {
   if (!user) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-[28px] font-bold leading-tight">Tài khoản</h1>
         <Button
           variant="secondary"
@@ -264,15 +264,17 @@ export function AccountPage() {
       {/* key: nạp lại giá trị form khi tài khoản thay đổi. */}
       <ProfileForm key={user.id} user={user} />
       <ChangePasswordForm />
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Lịch sử và thống kê</h2>
-        <p className="mt-1.5 text-sm text-slate-600">
-          Xem các trận đã thi, số trận thắng và tỷ lệ trả lời đúng theo môn.
-        </p>
-        <Link to="/lich-su" className="mt-3 inline-block font-semibold">
-          Mở lịch sử trận
-        </Link>
-      </section>
+      {!isAdminOnly(user) && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-slate-900">Lịch sử và thống kê</h2>
+          <p className="mt-1.5 text-sm text-slate-600">
+            Xem các trận đã thi, số trận thắng và tỷ lệ trả lời đúng theo môn.
+          </p>
+          <Link to="/lich-su" className="mt-3 inline-block font-semibold">
+            Mở lịch sử trận
+          </Link>
+        </section>
+      )}
       <DeleteAccountSection />
     </div>
   );

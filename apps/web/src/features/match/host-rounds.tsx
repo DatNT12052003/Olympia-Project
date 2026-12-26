@@ -81,7 +81,7 @@ export function HostQuestionCard({
       </div>
       <QuestionMedia question={question} />
       {question.answerType === 'short_answer' ? (
-        <p className="rounded-xl border-2 border-green-500 bg-[#0F3B2A] px-4 py-3.5 text-base">
+        <p className="rounded-xl border-2 border-green-500 bg-correct-900 px-4 py-3.5 text-base">
           <span className="text-xs font-bold text-green-300">Đáp án · chỉ Host thấy: </span>
           {correctText(question)}
         </p>
@@ -696,7 +696,7 @@ export function ObstaclePanel({
         <section
           key={guess.seat}
           role="alert"
-          className="flex flex-wrap items-center gap-4 rounded-[18px] border-2 border-accent-400 bg-[#3A2A0A] px-5 py-[18px]"
+          className="flex flex-wrap items-center gap-4 rounded-[18px] border-2 border-accent-400 bg-accent-950 px-5 py-[18px]"
         >
           <div className="min-w-0 flex-[1_1_320px]">
             <h2 className="text-sm font-bold text-amber-300">
@@ -751,7 +751,7 @@ export function ObstaclePanel({
             <div
               key={row.index}
               className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2.5 ${
-                isCurrent ? 'border-2 border-accent-400 bg-[#1B3170]' : 'border border-stage-700'
+                isCurrent ? 'border-2 border-accent-400 bg-stage-active' : 'border border-stage-700'
               }`}
             >
               <span className="w-[110px] text-sm font-bold">
@@ -975,7 +975,7 @@ export function FinishPanel({
       {question && main && main.state !== 'none' && main.state !== 'answered' && (
         <p
           className={`flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-[15px] ${
-            main.state === 'correct' ? 'bg-[#0F3B2A]' : 'bg-[#3B1D24]'
+            main.state === 'correct' ? 'bg-correct-900' : 'bg-wrong-900'
           }`}
         >
           {turnName}{' '}
@@ -1105,7 +1105,7 @@ export function FinishOrder({ view, round }: { view: MatchView; round: FinishVie
             key={seat}
             className={`flex justify-between rounded-[10px] px-2.5 py-2 ${
               i === round.turn && round.phase !== 'done'
-                ? 'border border-accent-400 bg-[#1B3170]'
+                ? 'border border-accent-400 bg-stage-active'
                 : ''
             }`}
           >

@@ -1,0 +1,348 @@
+/*
+ * Màu của từng theme (DL-061): ghi đè token trong src/index.css khi <html data-theme="...">.
+ * Không đổi màu ghế thi; nền đúng/sai chỉ chỉnh độ đậm để tách khỏi nền sân khấu của theme.
+ */
+@theme {
+  --animate-theme-fall: theme-fall linear infinite;
+  --animate-theme-sway: theme-sway 9s ease-in-out infinite alternate;
+  --animate-theme-twinkle: theme-twinkle 2.4s ease-in-out infinite alternate;
+
+  /* Mỗi lớp rơi đúng một ô lặp nên vòng lặp không bị giật. */
+  @keyframes theme-fall {
+    to {
+      transform: translate3d(0, var(--theme-tile), 0);
+    }
+  }
+
+  @keyframes theme-sway {
+    from {
+      transform: translate3d(-14px, 0, 0);
+    }
+    to {
+      transform: translate3d(14px, 0, 0);
+    }
+  }
+
+  @keyframes theme-twinkle {
+    from {
+      opacity: 0.25;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * Nhịp lắc dùng chung cho hình ghép mảnh (rig.tsx): `theme-rock` lắc chậm 5 nhịp mỗi vòng, `theme-beat`
+ * nhanh 10 nhịp mỗi vòng. Mỗi hình tự đặt hai đầu lắc --a, --b và độ dài vòng --t.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-rock {
+    animation: theme-rock var(--t, 12s) ease-in-out infinite;
+  }
+  .theme-beat {
+    animation: theme-beat var(--t, 5s) ease-in-out infinite;
+  }
+}
+
+@keyframes theme-rock {
+  0%,
+  20%,
+  40%,
+  60%,
+  80%,
+  100% {
+    transform: var(--a);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: var(--b);
+  }
+}
+
+@keyframes theme-beat {
+  0%,
+  10%,
+  20%,
+  30%,
+  40%,
+  50%,
+  60%,
+  70%,
+  80%,
+  90%,
+  100% {
+    transform: var(--a);
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  45%,
+  55%,
+  65%,
+  75%,
+  85%,
+  95% {
+    transform: var(--b);
+  }
+}
+
+/* Giáng sinh: xanh thông, vàng, điểm đỏ ở phần trang trí. */
+[data-theme='christmas'] {
+  --color-canvas: #f5f8f5;
+
+  --color-brand-50: #e9f5ee;
+  --color-brand-100: #d2eadd;
+  --color-brand-600: #13694a;
+  --color-brand-700: #0d4f38;
+
+  --color-stage-active: #17513f;
+  --color-stage-selected: #1f5f4a;
+  --color-stage-200: #cde4da;
+  --color-stage-500: #37846a;
+  --color-stage-700: #2c6a56;
+  --color-stage-750: #1b4f40;
+  --color-stage-800: #0f3a30;
+  --color-stage-900: #07261f;
+
+  --color-accent-400: #fbcb4a;
+  --color-accent-500: #e8b22b;
+  --color-accent-950: #40300c;
+
+  --color-correct-900: #166534;
+  --color-wrong-900: #5a2412;
+}
+
+/*
+ * Tết Nguyên đán: đỏ mận và vàng. Nền sân khấu ngả tím để cam (sai) và đỏ (nguy hiểm) không lẫn vào;
+ * nền "sai" là nâu cam.
+ */
+[data-theme='tet'] {
+  --color-canvas: #fdf8f1;
+
+  --color-brand-50: #fdf0ee;
+  --color-brand-100: #fadfdb;
+  --color-brand-600: #a81f2d;
+  --color-brand-700: #861522;
+
+  --color-stage-active: #6c1c30;
+  --color-stage-selected: #7d263b;
+  --color-stage-200: #f4d3d0;
+  --color-stage-500: #b4506a;
+  --color-stage-700: #8b2f47;
+  --color-stage-750: #6d1d32;
+  --color-stage-800: #571425;
+  --color-stage-900: #3b0a16;
+
+  --color-accent-400: #ffce47;
+  --color-accent-500: #efb526;
+  --color-accent-950: #45290a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #7c3a06;
+}
+
+/*
+ * Hải tặc: xanh biển sâu ngả lục lam và vàng kho báu. Khác navy của theme mặc định và xanh thông của
+ * Giáng sinh.
+ */
+[data-theme='pirate'] {
+  --color-canvas: #f2fafd;
+
+  --color-brand-50: #e6f5fa;
+  --color-brand-100: #cbe9f3;
+  --color-brand-600: #0b6586;
+  --color-brand-700: #094d68;
+
+  --color-stage-active: #10506d;
+  --color-stage-selected: #165f7f;
+  --color-stage-200: #c6e4ef;
+  --color-stage-500: #3b8cab;
+  --color-stage-700: #26708f;
+  --color-stage-750: #14506c;
+  --color-stage-800: #0b3b52;
+  --color-stage-900: #052635;
+
+  --color-accent-400: #ffc94d;
+  --color-accent-500: #eeb02a;
+  --color-accent-950: #42300a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
+
+/* Ninja: tím đêm trăng và vàng ấm. Tím ngả xanh để không lẫn với đỏ mận của Tết. */
+[data-theme='ninja'] {
+  --color-canvas: #f9f6fe;
+
+  --color-brand-50: #f2edfc;
+  --color-brand-100: #e2d8f8;
+  --color-brand-600: #5f3dab;
+  --color-brand-700: #492d88;
+
+  --color-stage-active: #452f80;
+  --color-stage-selected: #523993;
+  --color-stage-200: #dcd0f5;
+  --color-stage-500: #8a68cf;
+  --color-stage-700: #6547a6;
+  --color-stage-750: #453079;
+  --color-stage-800: #311f60;
+  --color-stage-900: #1e1140;
+
+  --color-accent-400: #ffc857;
+  --color-accent-500: #f0ae30;
+  --color-accent-950: #42300a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
+
+/*
+ * Trung thu: xanh đêm rằm (sáng và tươi hơn navy của theme mặc định) và cam đèn lồng. Nút chính trên trang
+ * quản lý là cam cháy.
+ */
+[data-theme='trungthu'] {
+  --color-canvas: #fffaf2;
+
+  --color-brand-50: #fff2e4;
+  --color-brand-100: #fee1c6;
+  --color-brand-600: #b5480e;
+  --color-brand-700: #8f370a;
+
+  --color-stage-active: #2a3d94;
+  --color-stage-selected: #3249a6;
+  --color-stage-200: #ced8f8;
+  --color-stage-500: #6681de;
+  --color-stage-700: #3d54b0;
+  --color-stage-750: #283a8c;
+  --color-stage-800: #1c2b74;
+  --color-stage-900: #111c52;
+
+  --color-accent-400: #ffc247;
+  --color-accent-500: #f2a627;
+  --color-accent-950: #45290a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
+
+/*
+ * Halloween: tím sẫm ngả mận và cam bí ngô. Tím ngả đỏ hơn Ninja, điểm nhấn cam thay cho vàng; nút chính
+ * trên trang quản lý là tím nho.
+ */
+[data-theme='halloween'] {
+  --color-canvas: #fdf8f4;
+
+  --color-brand-50: #faeefa;
+  --color-brand-100: #f3d9f2;
+  --color-brand-600: #8a2a86;
+  --color-brand-700: #6c1d6a;
+
+  --color-stage-active: #4e2964;
+  --color-stage-selected: #5a3072;
+  --color-stage-200: #ead4f2;
+  --color-stage-500: #a067ba;
+  --color-stage-700: #74448c;
+  --color-stage-750: #4a2660;
+  --color-stage-800: #341a46;
+  --color-stage-900: #1f0d2b;
+
+  --color-accent-400: #ffa03c;
+  --color-accent-500: #f2872a;
+  --color-accent-950: #45230a;
+
+  --color-correct-900: #17603a;
+  --color-wrong-900: #7a3210;
+}
+
+/*
+ * Quốc khánh: đỏ cờ và vàng sao. Đỏ thuần, tươi hơn đỏ mận của Tết; vàng ngả chanh như ngôi sao trên cờ.
+ * Nền "sai" là nâu ô liu để không lẫn vào đỏ.
+ */
+[data-theme='quockhanh'] {
+  --color-canvas: #fffaf4;
+
+  --color-brand-50: #fff0ec;
+  --color-brand-100: #ffdfd8;
+  --color-brand-600: #c0181c;
+  --color-brand-700: #981014;
+
+  --color-stage-active: #8c1616;
+  --color-stage-selected: #9c1d1b;
+  --color-stage-200: #ffd9cc;
+  --color-stage-500: #d8574a;
+  --color-stage-700: #a82a26;
+  --color-stage-750: #8a1816;
+  --color-stage-800: #761010;
+  --color-stage-900: #560909;
+
+  --color-accent-400: #ffdf2e;
+  --color-accent-500: #f6c416;
+  --color-accent-950: #47300a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #6b4307;
+}
+
+/*
+ * 30/4 - 1/5: xanh áo công nhân và vàng nắng sớm. Xanh ngả da trời, tươi hơn navy của theme mặc định, không
+ * ngả tím như Trung thu hay lục lam như Hải tặc.
+ */
+[data-theme='thongnhat'] {
+  --color-canvas: #f6fbff;
+
+  --color-brand-50: #e8f3fd;
+  --color-brand-100: #cfe5fa;
+  --color-brand-600: #0b5cad;
+  --color-brand-700: #08478a;
+
+  --color-stage-active: #0f5296;
+  --color-stage-selected: #125799;
+  --color-stage-200: #cfe5fb;
+  --color-stage-500: #4a93dc;
+  --color-stage-700: #2369b4;
+  --color-stage-750: #0e4f93;
+  --color-stage-800: #0b4480;
+  --color-stage-900: #07305e;
+
+  --color-accent-400: #ffd02e;
+  --color-accent-500: #f5b51c;
+  --color-accent-950: #45320a;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #7a3210;
+}
+
+/*
+ * Giỗ Tổ Hùng Vương: nâu đồng và vàng như mặt trống đồng. Nâu ngả cam, khác hẳn các theme đỏ; nền "sai" là đỏ
+ * gạch đậm để tách khỏi nâu, viền cam vẫn giữ nguyên.
+ */
+[data-theme='hungvuong'] {
+  --color-canvas: #fdf9f0;
+
+  --color-brand-50: #fbf1df;
+  --color-brand-100: #f5dfbc;
+  --color-brand-600: #945010;
+  --color-brand-700: #743c0a;
+
+  --color-stage-active: #724219;
+  --color-stage-selected: #7a481c;
+  --color-stage-200: #f4dcb8;
+  --color-stage-500: #c08444;
+  --color-stage-700: #8a5424;
+  --color-stage-750: #6e4018;
+  --color-stage-800: #5a3214;
+  --color-stage-900: #3d200c;
+
+  --color-accent-400: #ffc94a;
+  --color-accent-500: #f2ac20;
+  --color-accent-950: #432a08;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #8c2a0c;
+}

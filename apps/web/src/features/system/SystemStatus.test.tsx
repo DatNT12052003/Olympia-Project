@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { mockApi } from '../../test/mock-api';
 import { jsonResponse, renderApp } from '../../test/render';
 
 function systemStatusRegion() {
@@ -54,19 +55,22 @@ describe('SystemStatus', () => {
   });
 
   it('báo lỗi kết nối và cho phép thử lại', async () => {
-    const fetchMock = vi
-      .fn<() => Promise<Response>>()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce(jsonResponse({ status: 'ok', checks: { database: 'up' } }));
-    vi.stubGlobal('fetch', fetchMock);
+    let online = false;
+    const { requests } = mockApi({
+      'GET /health/ready': () =>
+        online
+          ? jsonResponse({ status: 'ok', checks: { database: 'up' } })
+          : Promise.reject(new TypeError('Failed to fetch')),
+    });
 
     renderApp();
 
     expect(await screen.findByText('Không kết nối được máy chủ.')).toBeInTheDocument();
+    online = true;
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
 
     expect(await screen.findByText('Hệ thống hoạt động bình thường.')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requests.filter((r) => r.path === '/health/ready')).toHaveLength(2);
   });
 
   it('báo lỗi khi phản hồi không đúng định dạng', async () => {

@@ -15,7 +15,7 @@ type Tone = 'closed' | 'active' | 'solved' | 'unsolved' | 'keyword';
 
 const TILE_TONE: Record<Tone, string> = {
   closed: 'bg-stage-900',
-  active: 'bg-[#3A53A0]',
+  active: 'bg-stage-500',
   solved: 'bg-green-700',
   unsolved: 'bg-orange-800',
   keyword: 'border border-stage-700 bg-stage-800 text-stage-200',
@@ -103,7 +103,7 @@ export function PlayerObstacleBoard({
               type="button"
               aria-label={`Hàng ${row.index} · ${row.letters} chữ`}
               onClick={() => onPick(row.index)}
-              className={`${layout} min-h-12 touch-manipulation border-2 border-accent-400 bg-[#1B3170] hover:bg-stage-700 active:scale-[0.99]`}
+              className={`${layout} min-h-12 touch-manipulation border-2 border-accent-400 bg-stage-active hover:bg-stage-700 active:scale-[0.99]`}
             >
               <span className="w-[72px] shrink-0 text-sm font-bold lg:w-24 lg:text-base">
                 {name}
@@ -120,7 +120,7 @@ export function PlayerObstacleBoard({
             key={row.index}
             className={`${layout} py-1 ${
               row.status === 'active'
-                ? 'border-2 border-accent-400 bg-[#1B3170]'
+                ? 'border-2 border-accent-400 bg-stage-active'
                 : 'border border-stage-700'
             }`}
           >

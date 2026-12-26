@@ -152,7 +152,7 @@ function RevealedQuestion({
     <div className="flex min-w-0 flex-col gap-2.5">
       <OptionsReview question={question} mySeat={mySeat} />
       {answer && (
-        <p className="rounded-[14px] border-2 border-green-500 bg-[#0F3B2A] p-3.5 text-lg">
+        <p className="rounded-[14px] border-2 border-green-500 bg-correct-900 p-3.5 text-lg">
           Đáp án: <b>{answer}</b>
         </p>
       )}
