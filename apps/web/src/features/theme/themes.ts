@@ -1,6 +1,7 @@
 import { UI_THEMES, type UiTheme } from '@olympia/shared';
 import * as christmas from './christmas';
 import * as halloween from './halloween';
+import * as hungvuong from './hungvuong';
 import * as ninja from './ninja';
 import * as pirate from './pirate';
 import * as quockhanh from './quockhanh';
@@ -77,6 +78,13 @@ export const THEMES: Record<UiTheme, ThemeDefinition> = {
       'Xanh công nhân và vàng nắng, tàu Thống Nhất chạy vào Dinh Độc Lập, người lao động đủ nghề, màn drone.',
     colors: { stage: '#07305e', panel: '#0b4480', accent: '#ffd02e', brand: '#0b5cad' },
     decor: { ...thongnhat, hasScene: true, confetti: ['👷', '⚙️', '🌾', '🕊️', '⭐'] },
+  },
+  hungvuong: {
+    label: 'Giỗ Tổ Hùng Vương',
+    description:
+      'Nâu đồng và vàng, đền Hùng trên núi Nghĩa Lĩnh, đoàn rước kiệu, voi chín ngà, Thánh Gióng và chim Lạc.',
+    colors: { stage: '#3d200c', panel: '#5a3214', accent: '#ffc94a', brand: '#945010' },
+    decor: { ...hungvuong, hasScene: true, confetti: ['🐘', '🐓', '🍉', '🥚', '🪶'] },
   },
 };
 

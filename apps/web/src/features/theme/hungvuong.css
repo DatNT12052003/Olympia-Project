@@ -1,0 +1,454 @@
+/*
+ * Chuyển động của theme Giỗ Tổ Hùng Vương (DL-061), cùng nguyên tắc với christmas.css: chỉ đổi transform và
+ * opacity, chỉ gắn vào phần tử HTML hoặc thẻ <svg> ngoài cùng (xem rig.tsx), động tác nhanh gộp nhiều nhịp
+ * vào một vòng lặp dài. Tư thế viết ngoài khối `prefers-reduced-motion` là hình đứng yên.
+ *
+ * - Lắc người, gật đầu, chớp mắt, bước chân, vỗ cánh và mây dùng lại các lớp `quockhanh-*` (quockhanh.css).
+ * - Đoàn rước kiệu và đoàn sính lễ dùng chung chu kỳ --hungvuong-run: đoàn này đi hết thì đoàn kia mới tới.
+ * - Thánh Gióng và đàn chim Lạc dùng chung chu kỳ --hungvuong-fly, mỗi lúc chỉ có một hình lớn trên trời.
+ */
+.hungvuong-sky {
+  container-type: inline-size;
+  --hungvuong-run: 60s;
+  --hungvuong-row: 70s;
+  --hungvuong-fly: 64s;
+  /* Cảnh cao 1/10 bề ngang; mọi thứ trên mặt đất tính theo chiều cao này nên luôn khớp nhau. */
+  --hungvuong-h: max(10cqw, 128px);
+  --hungvuong-parade: calc(var(--hungvuong-h) * 2.2);
+  --hungvuong-gifts: calc(var(--hungvuong-h) * 1.9);
+  --hungvuong-boat: calc(var(--hungvuong-h) * 0.92);
+  --hungvuong-giong: 150px;
+  --hungvuong-flock: 190px;
+}
+
+.hungvuong-strip {
+  container-type: inline-size;
+}
+
+@media (min-width: 40rem) {
+  .hungvuong-sky {
+    --hungvuong-run: 84s;
+    --hungvuong-row: 96s;
+    --hungvuong-h: max(10cqw, 160px);
+    --hungvuong-giong: 280px;
+    --hungvuong-flock: 360px;
+  }
+}
+
+/* Chỉ sáng vàng ở sát chân trời: chữ và liên kết màu vàng của trang nằm tới khoảng 84% chiều cao. */
+.hungvuong-dusk {
+  background: linear-gradient(
+    to bottom,
+    transparent 16%,
+    rgb(104 52 16 / 0.55) 52%,
+    rgb(126 62 20 / 0.72) 84%,
+    rgb(206 118 48 / 0.85) 94%,
+    rgb(255 190 96 / 0.92) 100%
+  );
+}
+
+.hungvuong-dusk-still {
+  background: linear-gradient(to bottom, transparent 40%, rgb(140 78 28 / 0.4) 100%);
+}
+
+.hungvuong-day {
+  background: linear-gradient(
+    to bottom,
+    transparent 16%,
+    rgb(222 243 238 / 0.85) 56%,
+    rgb(176 226 224 / 0.95) 84%,
+    rgb(255 240 200) 100%
+  );
+}
+
+.hungvuong-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--hungvuong-h) * 10);
+  height: var(--hungvuong-h);
+  transform: translateX(-50%);
+}
+
+.hungvuong-lane {
+  position: absolute;
+  inset-inline: 0;
+  height: 0;
+}
+
+/* Mặt sông ở đơn vị 160 và mặt đường ở đơn vị 190 trên 240 của cảnh. */
+.hungvuong-lane-river {
+  bottom: calc(var(--hungvuong-h) * 82 / 240);
+}
+
+.hungvuong-lane-road {
+  bottom: calc(var(--hungvuong-h) * 53 / 240);
+}
+
+.hungvuong-boat-run {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--hungvuong-boat);
+  transform: translate3d(calc(50cqw - var(--hungvuong-boat) * 1.3), 0, 0);
+}
+
+.hungvuong-parade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--hungvuong-parade);
+  height: calc(var(--hungvuong-h) * 0.5);
+  transform: translate3d(calc(50cqw - var(--hungvuong-parade) * 0.5), 0, 0);
+}
+
+.hungvuong-gifts {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--hungvuong-gifts);
+  height: calc(var(--hungvuong-h) * 0.5);
+  transform: translate3d(calc(100cqw + 10px), 0, 0);
+}
+
+.hungvuong-show {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 250px;
+  height: 0;
+}
+
+/* Theo bề ngang của nền chứ không theo màn hình, để ô xem trước ở trang cấu hình cũng vừa. */
+@container (min-width: 40rem) {
+  .hungvuong-show {
+    bottom: 390px;
+  }
+}
+
+.hungvuong-giong {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hungvuong-giong);
+  transform: translate3d(calc(100cqw - var(--hungvuong-giong) - 24px), 0, 0);
+}
+
+.hungvuong-flock {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: var(--hungvuong-flock);
+  transform: translate3d(calc(100cqw + 10px), 0, 0);
+}
+
+/* Người bật "giảm chuyển động" không thấy vòng âm thanh và cá đang nhảy. */
+.hungvuong-sound,
+.hungvuong-leap {
+  opacity: 0;
+}
+
+.hungvuong-mini {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: 150px;
+  opacity: 0;
+}
+
+.hungvuong-waves {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 12px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hungvuong-parade {
+    animation: hungvuong-parade var(--hungvuong-run) linear infinite;
+  }
+  .hungvuong-gifts {
+    animation: hungvuong-gifts var(--hungvuong-run) linear infinite;
+    animation-delay: calc(var(--hungvuong-run) * -0.5);
+  }
+  .hungvuong-boat-run {
+    animation: hungvuong-boat-run var(--hungvuong-row) linear infinite;
+    animation-delay: calc(var(--hungvuong-row) * -0.3);
+  }
+  .hungvuong-boat {
+    --t: 13s;
+    --a: translateY(0) rotate(-1deg);
+    --b: translateY(-2.5%) rotate(1deg);
+  }
+  .hungvuong-paddle {
+    --t: 9s;
+    --a: rotate(-5deg);
+    --b: rotate(6deg) translateY(-3%);
+  }
+  .hungvuong-kieu {
+    --t: 6s;
+    --a: translateY(0) rotate(-0.8deg);
+    --b: translateY(-2%) rotate(0.8deg);
+  }
+
+  .hungvuong-stride {
+    --t: 9s;
+    --a: rotate(15deg);
+    --b: rotate(-13deg);
+  }
+  .hungvuong-stride-back {
+    --t: 9s;
+    --a: rotate(-13deg);
+    --b: rotate(15deg);
+  }
+  .hungvuong-lumber {
+    --t: 6s;
+    --a: translateY(0) rotate(-0.8deg);
+    --b: translateY(-1.8%) rotate(0.8deg);
+  }
+  .hungvuong-trunk {
+    --t: 15s;
+    --a: rotate(-5deg);
+    --b: rotate(7deg);
+  }
+  .hungvuong-ear {
+    --t: 11s;
+    --a: rotate(-4deg) scaleX(1);
+    --b: rotate(6deg) scaleX(0.86);
+  }
+
+  .hungvuong-gallop {
+    --t: 5s;
+    --a: rotate(-12deg);
+    --b: rotate(20deg);
+  }
+  .hungvuong-gallop-back {
+    --t: 5s;
+    --a: rotate(18deg);
+    --b: rotate(-14deg);
+  }
+  .hungvuong-fire {
+    --t: 3s;
+    --a: scale(0.86, 0.9);
+    --b: scale(1.16, 1.08);
+  }
+  .hungvuong-wake {
+    --t: 9s;
+    --a: translate3d(0, 0, 0) scale(0.97);
+    --b: translate3d(-3%, 1%, 0) scale(1.04);
+  }
+
+  .hungvuong-crown {
+    --t: 19s;
+    --a: rotate(-3deg);
+    --b: rotate(3.5deg);
+  }
+  .hungvuong-flag {
+    --t: 8s;
+    --a: skewY(-6deg) scaleX(0.94);
+    --b: skewY(6deg) scaleX(1.02);
+  }
+  .hungvuong-shade {
+    --t: 13s;
+    --a: rotate(-3deg);
+    --b: rotate(3deg);
+  }
+  .hungvuong-fan {
+    --t: 9s;
+    --a: rotate(-16deg);
+    --b: rotate(14deg);
+  }
+  .hungvuong-beat {
+    --t: 5s;
+    --a: rotate(-14deg);
+    --b: rotate(12deg);
+  }
+  .hungvuong-sound {
+    animation: hungvuong-sound 1s ease-out infinite;
+  }
+  .hungvuong-egg {
+    --t: 10s;
+    --a: rotate(-3.5deg);
+    --b: rotate(3.5deg);
+  }
+  /* Bé thụt xuống vỏ trứng rồi ló lên lại. */
+  .hungvuong-peek {
+    animation: hungvuong-peek 6.6s ease-in-out infinite;
+  }
+
+  .hungvuong-rise {
+    animation: hungvuong-rise 14s ease-in-out infinite;
+  }
+  .hungvuong-swell {
+    --t: 16s;
+    --a: scaleY(0.94) skewX(3deg);
+    --b: scaleY(1.05) skewX(-4deg);
+  }
+  .hungvuong-leap {
+    animation: hungvuong-leap 7s linear infinite;
+  }
+
+  .hungvuong-giong {
+    animation: hungvuong-giong var(--hungvuong-fly) linear 2s backwards infinite;
+  }
+  .hungvuong-flock {
+    animation: hungvuong-flock var(--hungvuong-fly) linear 2s backwards infinite;
+  }
+  .hungvuong-mini {
+    animation: hungvuong-mini 34s linear 3s backwards infinite;
+  }
+}
+
+/* Đi hết màn hình trong nửa vòng, nửa vòng còn lại nhường cho đoàn kia. */
+@keyframes hungvuong-parade {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--hungvuong-parade)), 0, 0);
+  }
+  52%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--hungvuong-parade)), 0, 0);
+  }
+}
+
+@keyframes hungvuong-gifts {
+  0% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--hungvuong-gifts)), 0, 0);
+  }
+  52%,
+  100% {
+    transform: translate3d(calc(-1.05 * var(--hungvuong-gifts)), 0, 0);
+  }
+}
+
+@keyframes hungvuong-boat-run {
+  0% {
+    transform: translate3d(calc(-1.05 * var(--hungvuong-boat)), 0, 0);
+  }
+  88%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--hungvuong-boat)), 0, 0);
+  }
+}
+
+@keyframes hungvuong-sound {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes hungvuong-peek {
+  0%,
+  46%,
+  100% {
+    transform: translateY(0);
+  }
+  58%,
+  70% {
+    transform: translateY(15%);
+  }
+  80% {
+    transform: translateY(-3%);
+  }
+}
+
+@keyframes hungvuong-rise {
+  0%,
+  100% {
+    transform: translateY(14%);
+  }
+  40%,
+  70% {
+    transform: translateY(0);
+  }
+  44%,
+  52%,
+  60% {
+    transform: translate3d(0.8%, 0, 0);
+  }
+  48%,
+  56%,
+  64% {
+    transform: translate3d(-0.8%, 0, 0);
+  }
+}
+
+@keyframes hungvuong-leap {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translate3d(0, 10%, 0) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  33% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(-8%, -34%, 0) rotate(-16deg);
+    animation-timing-function: ease-in;
+  }
+  56% {
+    opacity: 1;
+  }
+  59%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-18%, 10%, 0) rotate(-58deg);
+  }
+}
+
+/* Bay từ mặt đất chếch lên trời. */
+@keyframes hungvuong-giong {
+  0% {
+    transform: translate3d(calc(-1.1 * var(--hungvuong-giong)), 34px, 0) rotate(-5deg);
+  }
+  16% {
+    transform: translate3d(calc(33cqw - 0.7 * var(--hungvuong-giong)), 6px, 0) rotate(-2deg);
+  }
+  32% {
+    transform: translate3d(calc(66cqw - 0.4 * var(--hungvuong-giong)), -8px, 0) rotate(-5deg);
+  }
+  46%,
+  100% {
+    transform: translate3d(calc(100cqw + 0.1 * var(--hungvuong-giong)), -46px, 0) rotate(-9deg);
+  }
+}
+
+@keyframes hungvuong-flock {
+  0%,
+  50% {
+    transform: translate3d(calc(100cqw + 0.05 * var(--hungvuong-flock)), 16px, 0);
+  }
+  63% {
+    transform: translate3d(calc(66cqw - 0.4 * var(--hungvuong-flock)), -8px, 0);
+  }
+  78% {
+    transform: translate3d(calc(33cqw - 0.7 * var(--hungvuong-flock)), 10px, 0);
+  }
+  96%,
+  100% {
+    transform: translate3d(calc(-1.1 * var(--hungvuong-flock)), -14px, 0);
+  }
+}
+
+@keyframes hungvuong-mini {
+  0% {
+    opacity: 1;
+    transform: translate3d(-160px, 0, 0);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(100cqw, 0, 0);
+  }
+  56.1%,
+  100% {
+    opacity: 0;
+    transform: translate3d(100cqw, 0, 0);
+  }
+}

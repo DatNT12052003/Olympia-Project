@@ -70,6 +70,7 @@ for (const theme of [
   'halloween',
   'quockhanh',
   'thongnhat',
+  'hungvuong',
 ])
   test(`theme ${theme}: đổi màu, không tràn ngang, không chặn thao tác (DL-061)`, async ({
     page,

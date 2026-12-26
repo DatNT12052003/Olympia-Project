@@ -1,5 +1,5 @@
 import type { UiTheme } from '@olympia/shared';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Badge } from '../../components/Card';
@@ -8,20 +8,42 @@ import { useUpdateSystemSettings } from '../admin/admin-api';
 import { THEME_LIST, THEMES, type ThemeDefinition } from './themes';
 import { previewTheme } from './use-theme';
 
+/** Chuyển thành `true` khi phần tử sắp vào màn hình, sau đó giữ nguyên. */
+function useSeen() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!ref.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+
 /**
- * Hình thu nhỏ của màn thi trong theme: vẽ nền ở cỡ thật rồi thu còn một nửa. Đứng yên và `memo` vì
- * trang vẽ cùng lúc cảnh của mọi theme; bấm chọn thì cả trang chạy thử theme đó.
+ * Hình thu nhỏ của màn thi trong theme: vẽ nền ở cỡ thật rồi thu còn một nửa. Mỗi cảnh có hàng trăm hình
+ * nên chỉ vẽ khi cuộn tới, đứng yên và `memo`; bấm chọn thì cả trang chạy thử theme đó.
  */
 const ThemeSample = memo(function ThemeSample({ theme }: { theme: ThemeDefinition }) {
   const { stage, panel, accent, brand } = theme.colors;
+  const [ref, seen] = useSeen();
   const Backdrop = theme.decor?.Backdrop;
   return (
     <span
+      ref={ref}
       aria-hidden="true"
       className="relative isolate flex h-36 flex-col gap-2 overflow-hidden rounded-xl p-3"
       style={{ background: stage }}
     >
-      {Backdrop && (
+      {seen && Backdrop && (
         <span className="absolute top-0 left-0 -z-10 block size-[200%] origin-top-left scale-50 [&_*]:animate-none!">
           <Backdrop variant="full" openSky />
         </span>

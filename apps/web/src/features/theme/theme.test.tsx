@@ -55,6 +55,7 @@ describe('Theme giao diện (DL-061)', () => {
     'halloween',
     'quockhanh',
     'thongnhat',
+    'hungvuong',
   ])('khách thấy theme %s; lần tải sau dùng ngay theme đã nhớ', async (theme) => {
     mockApi({ 'GET /settings/public': () => publicSettings(theme) });
     renderApp('/vao-phong');
@@ -180,6 +181,8 @@ describe('Hiệu ứng ăn mừng theo theme', () => {
     expect(show('quockhanh', 'wrong')).toBe('');
     expect(show('thongnhat', 'correct')).toContain('👷');
     expect(show('thongnhat', 'wrong')).toBe('');
+    expect(show('hungvuong', 'correct')).toContain('🐘');
+    expect(show('hungvuong', 'wrong')).toBe('');
   });
 
   it('theme mặc định giữ nguyên: chỉ viền sáng và pháo giấy màu', () => {

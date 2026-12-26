@@ -317,3 +317,32 @@
   --color-correct-900: #14532d;
   --color-wrong-900: #7a3210;
 }
+
+/*
+ * Giỗ Tổ Hùng Vương: nâu đồng và vàng như mặt trống đồng. Nâu ngả cam, khác hẳn các theme đỏ; nền "sai" là đỏ
+ * gạch đậm để tách khỏi nâu, viền cam vẫn giữ nguyên.
+ */
+[data-theme='hungvuong'] {
+  --color-canvas: #fdf9f0;
+
+  --color-brand-50: #fbf1df;
+  --color-brand-100: #f5dfbc;
+  --color-brand-600: #945010;
+  --color-brand-700: #743c0a;
+
+  --color-stage-active: #724219;
+  --color-stage-selected: #7a481c;
+  --color-stage-200: #f4dcb8;
+  --color-stage-500: #c08444;
+  --color-stage-700: #8a5424;
+  --color-stage-750: #6e4018;
+  --color-stage-800: #5a3214;
+  --color-stage-900: #3d200c;
+
+  --color-accent-400: #ffc94a;
+  --color-accent-500: #f2ac20;
+  --color-accent-950: #432a08;
+
+  --color-correct-900: #14532d;
+  --color-wrong-900: #8c2a0c;
+}
